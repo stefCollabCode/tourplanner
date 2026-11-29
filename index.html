@@ -228,7 +228,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.42 „Höhenlinie“ · 29.11.2026';
+const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.43 „Höhenlinie“ · 29.11.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -562,18 +562,23 @@ function drawRelief(){const cv=$('#route canvas.relief');if(!cv)return;const key
   jobs.push(new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{ctx.drawImage(im,Math.round(tx*256-X0),Math.round(ty*256-Y0));res(1)};im.onerror=()=>res(0);im.src=u}))}
  Promise.all(jobs).then(r=>{delete RELIEF[key+'-busy'];if(!r.some(Boolean))return;let src;try{src=ctx.getImageData(0,0,W,Hh).data}catch(e){return}
   const E=new Float32Array(W*Hh),ok=new Uint8Array(W*Hh);for(let i=0;i<W*Hh;i++){const j=i*4;if(src[j+3]){E[i]=src[j]*256+src[j+1]+src[j+2]/256-32768;ok[i]=1}}
-  const res=40075016.7*Math.cos(+cv.dataset.lat*Math.PI/180)/(256*n),ZF=1.8,ca=Math.cos(Math.PI/4),L=[-ca*Math.SQRT1_2,ca*Math.SQRT1_2,Math.sin(Math.PI/4)],FL=L[2];
+  const res=40075016.7*Math.cos(+cv.dataset.lat*Math.PI/180)/(256*n),ca=Math.cos(Math.PI/4),L=[-ca*Math.SQRT1_2,ca*Math.SQRT1_2,Math.sin(Math.PI/4)],FL=L[2];
   const out=new ImageData(W,Hh),o=out.data,at=(x,y)=>E[Math.min(Hh-1,Math.max(0,y))*W+Math.min(W-1,Math.max(0,x))];
-  const dk=DARK.matches,PAPER=dk?[30,37,33]:[243,239,230],INK=dk?[8,10,9]:[70,72,62],LINE=dk?[88,99,90]:[185,174,151],HI=dk?[150,160,148]:[255,255,255];
+  /* Gelände-Anpassung: Überhöhung aus der Steilheit an Land (90. Perzentil → 0,3; 1,8…8), Höhenlinien-Abstand aus der Höhenspanne */
+  const G=[],HL=[];for(let y=1;y<Hh-1;y+=2)for(let x=1;x<W-1;x+=2){const i=y*W+x;if(!ok[i]||E[i]<-10)continue;G.push(Math.hypot(E[i+1]-E[i-1],E[i-W]-E[i+W])/(2*res));HL.push(E[i])}
+  const pq=(A,p)=>{if(!A.length)return 0;const s=Float32Array.from(A).sort();return s[Math.min(s.length-1,Math.floor(p*s.length))]};
+  const ZF=Math.min(8,Math.max(1.8,.54/Math.max(pq(G,.9),1e-6))),IV=[25,50,100,250].find(v=>pq(HL,.95)/v<=6)||250;
+  const dk=DARK.matches,PAPER=dk?[30,37,33]:[243,239,230],INK=dk?[8,10,9]:[70,72,62],LINE=dk?[88,99,90]:[185,174,151],HI=dk?[150,160,148]:[255,255,255],WAT=dk?[24,32,36]:[222,229,228];
   for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const i=y*W+x,j=i*4;if(!ok[i]){o[j+3]=0;continue}
+   if(E[i]<-10){o[j]=WAT[0];o[j+1]=WAT[1];o[j+2]=WAT[2];o[j+3]=255;continue}
    const dx=(at(x+1,y)-at(x-1,y))/(2*res)*ZF,dn=(at(x,y-1)-at(x,y+1))/(2*res)*ZF,len=Math.hypot(dx,dn,1);
    const sh=(-dx*L[0]-dn*L[1]+L[2])/len,dark=Math.max(0,FL-sh)*1.35,lite=Math.max(0,sh-FL)*.9,e=E[i];
    let c=PAPER.map((v,k)=>v+(INK[k]-v)*Math.min(.62,dark));c=c.map((v,k)=>v+(HI[k]-v)*Math.min(.5,lite));
    if(e>2400)c=c.map((v,k)=>v+(HI[k]-v)*Math.min(.35,(e-2400)/2500));
-   const b=Math.floor(e/250);if(b>0&&(Math.floor(at(x+1,y)/250)!==b||Math.floor(at(x,y+1)/250)!==b))c=c.map((v,k)=>v+(LINE[k]-v)*.45);
+   const b=Math.floor(e/IV);if(b>0&&(Math.floor(at(x+1,y)/IV)!==b||Math.floor(at(x,y+1)/IV)!==b))c=c.map((v,k)=>v+(LINE[k]-v)*.45);
    o[j]=c[0];o[j+1]=c[1];o[j+2]=c[2];o[j+3]=255}
-  RELIEF[key]=out;const c2=$('#route canvas.relief');if(c2&&c2.dataset.key+(DARK.matches?'|d':'')===key)paintRelief(c2,out)})}
-function paintRelief(cv,img){cv.width=img.width;cv.height=img.height;cv.getContext('2d').putImageData(img,0,0);cv.classList.add('on')}
+  out.zf=ZF;out.iv=IV;RELIEF[key]=out;const c2=$('#route canvas.relief');if(c2&&c2.dataset.key+(DARK.matches?'|d':'')===key)paintRelief(c2,out)})}
+function paintRelief(cv,img){if(img.zf){cv.dataset.zf=img.zf.toFixed(2);cv.dataset.iv=img.iv}cv.width=img.width;cv.height=img.height;cv.getContext('2d').putImageData(img,0,0);cv.classList.add('on')}
 function mapHi(k){document.querySelectorAll('#route [data-rk]').forEach(e=>{const r=+e.dataset.rk;e.classList.toggle('hi',k===r);e.classList.toggle('dim',k!=null&&k!==r)});const m=$('#route .tmap');if(m)layoutMap(m,k)}
 const EMPTYSVG=`<svg viewBox="0 0 240 110" aria-hidden="true"><path d="M0 100 L40 70 L60 82 L100 30 L130 62 L150 50 L190 88 L240 60 L240 110 L0 110Z" fill="#3a6b52" opacity=".15"/><path d="M0 100 L40 70 L60 82 L100 30 L130 62 L150 50 L190 88 L240 60" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="30" r="5" fill="var(--acc)"/></svg>`;
 function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();IO=null}
