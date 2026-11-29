@@ -149,9 +149,10 @@ footer{padding:26px 18px 10px;color:var(--mut);font-size:12px;text-align:center}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--mut)}
 label.f input,label.f select,label.f textarea{padding:10px 12px;border:1px solid var(--fbd);border-radius:12px;background:var(--field);color:var(--ink);font-weight:400;font-size:16px;width:100%}
 label.f input:focus,label.f select:focus,label.f textarea:focus,.wgrid input:focus{outline:2px solid rgba(255,90,54,.25);border-color:var(--acc)}
+.modal>form.sform{width:min(440px,96vw)}.fname{display:flex;align-items:center;gap:6px}.fname input{flex:1;min-width:0}.fname span{color:var(--mut);font-weight:700}
 label.f input.bad{border-color:var(--danger);background:var(--errbg)}
 label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.chk{display:flex;gap:8px;align-items:center;min-height:32px;font-size:14px;font-weight:700;color:var(--mut)}
-.fsec{grid-column:1/-1;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);font-weight:800;margin-top:10px}
+.fsec{grid-column:1/-1;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);font-weight:800;margin-top:10px}.fsec:first-child{margin-top:0}
 .kbox{grid-column:1/-1;background:var(--kbg);border:1px solid var(--kbd);border-radius:14px;padding:12px 14px;font-size:13.5px;color:var(--kfg);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .kbox p{margin:0;flex:1 1 280px}.kbox.err{background:var(--errbg);border-color:var(--errbd);color:var(--danger)}
 .kbox.srch{background:var(--warn-soft);border-color:var(--srchbd);color:var(--warn)}
@@ -224,11 +225,17 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  <div class="dlg-foot"><button type="button" class="btn danger" data-act="d-del">Tag löschen</button><button type="button" class="btn sm" data-act="d-up" title="Tag nach vorne">↑</button><button type="button" class="btn sm" data-act="d-down" title="Tag nach hinten">↓</button><div class="spacer"></div><button type="button" class="btn ghost" data-act="d-cancel">Abbrechen</button><button type="button" class="btn primary" data-act="d-save">Speichern</button></div>
 </form></div>
 
+<div class="modal" id="mSave" hidden><form onsubmit="return false" class="sform">
+ <div class="dlg-head"><h3>Speichern</h3><button type="button" class="btn ghost" data-act="s-cancel" aria-label="Schließen">✕</button></div>
+ <div class="dlg-body"><label class="f">Name<span class="fname"><input id="sName" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><span>.json</span></span></label></div>
+ <div class="dlg-foot"><div class="spacer"></div><button type="button" class="btn ghost" data-act="s-cancel">Abbrechen</button><button type="button" class="btn primary" data-act="s-ok" id="sOk">Speichern</button></div>
+</form></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.43 „Höhenlinie“ · 29.11.2026';
+const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.45 „Höhenlinie“ · 29.11.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -632,13 +639,14 @@ function wizRender(){const t=W.t;
  $('#wBack').style.visibility=W.step>1?'visible':'hidden';$('#wNext').style.display=W.step<3?'':'none';$('#wSave').className='btn'+(W.step===3?' primary':'');$('#wSave').textContent=W.mode==='new'?'Reise anlegen':'Speichern';
  const B=$('#wBody');
  if(W.step===1){const rides=t.days.filter(d=>d.type==='ride').length;
-  B.innerHTML=`<div class="fgrid"><label class="f s4">Name der Reise *<input id="wName" value="${esc(t.name)}" placeholder="z. B. Alpencross 2027"></label>
+  B.innerHTML=`<div class="fgrid">
+  <div class="fsec">Route aus Komoot</div><label class="f s4">Link zur Komoot-Sammlung oder Tour<input id="wKomoot" value="${esc(t.komoot)}" placeholder="https://www.komoot.com/de-de/collection/…"></label>
+  <div class="kbox" id="wKbox"><p id="wKmsg">${rides?rides+' Etappen übernommen. Erneut laden aktualisiert km, Zeit und Höhenmeter; eigene Ortsnamen und Unterkünfte bleiben.':'Die Sammlung muss in Komoot öffentlich sein. Je Tour entsteht eine Etappe, sortiert nach „Tag 1, Tag 2 …“ im Tournamen.'}</p><button type="button" class="btn primary sm" data-act="w-import" id="wImp">⟳ Etappen aus Komoot laden</button></div>
+  <div class="fsec">Reise</div><label class="f s4">Name der Reise *<input id="wName" value="${esc(t.name)}" placeholder="z. B. Alpencross 2027"></label>
   <div class="s4 dates">${W.mode==='new'?`<label class="f">Anreise<input type="date" id="wArrD" value="${esc(t.arrDate||'')}"></label><label class="f">Rückreise<input type="date" id="wEnd" value="${esc(t.endDate||'')}"></label>
   <label class="f">Start<input type="date" id="wStart" value="${esc(t.first||'')}"></label><label class="f">Ruhetag<input type="date" id="wRest" value="${esc(t.restDate||'')}"></label>`:`<label class="f">Start<input type="date" id="wStart" value="${esc(t.start)}"></label><span></span>`}
   <label class="f">Personen<input type="number" min="1" max="30" id="wPers" value="${esc(t.persons)}"></label><label class="f">Zimmer<input type="number" min="1" max="20" id="wRooms" value="${esc(t.rooms??1)}"></label>
   <label class="f">Zelt<select id="wTent"><option value="nein">nein</option><option value="ja"${t.tent?' selected':''}>ja</option></select></label><label class="f">Zelte<input type="number" min="1" max="20" id="wTents" value="${esc(t.tents??1)}"${t.tent?'':' disabled'}></label></div>
-  <div class="fsec">Route aus Komoot</div><label class="f s4">Link zur Komoot-Sammlung oder Tour<input id="wKomoot" value="${esc(t.komoot)}" placeholder="https://www.komoot.com/de-de/collection/…"></label>
-  <div class="kbox" id="wKbox"><p id="wKmsg">${rides?rides+' Etappen übernommen. Erneut laden aktualisiert km, Zeit und Höhenmeter; eigene Ortsnamen und Unterkünfte bleiben.':'Die Sammlung muss in Komoot öffentlich sein. Je Tour entsteht eine Etappe, sortiert nach „Tag 1, Tag 2 …“ im Tournamen.'}</p><button type="button" class="btn primary sm" data-act="w-import" id="wImp">⟳ Etappen aus Komoot laden</button></div>
   <label class="f s4">Beschreibung<textarea id="wNotes" rows="2" placeholder="Kurzbeschreibung für die Übersicht">${esc(t.notes)}</textarea></label></div>`}
  else if(W.step===2){B.innerHTML=`<p class="muted" style="margin-top:0">Daten werden aus dem ersten Tag berechnet. Ortsnamen aus OpenStreetMap bitte prüfen.</p>${t.days.map((d,i)=>`<div class="wrow" data-row="${i}" style="border-left:5px solid ${cColor(d.country)}">
   <div class="wrh"><b>${i+1}</b><span class="muted">${dayDate(t,i)?wdOf(dayDate(t,i)).slice(0,2)+' '+dShort(dayDate(t,i)):'–'}</span><select data-k="type" aria-label="Art">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}"${d.type===k?' selected':''}>${v}</option>`).join('')}</select><div class="spacer"></div>
@@ -757,13 +765,19 @@ async function syncTrip(){const t=cur(),ref=parseKomoot(t.komoot);if(!ref)return
 
 /* ---------- JSON ---------- */
 function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-function exportJSON(){const t=cur();if(!t)return;const name=slug(t.name)+'_'+new Date().toISOString().slice(0,10)+'.json',text=JSON.stringify(t,null,1);
- /* Touch-Gerät mit Datei-Teilen (z. B. iPhone): Teilen-Menü, dort „In Dateien sichern“; sonst Download */
+/* Reise speichern: erst Dateiname (gemerkt je Reise), dann Datei */
+const fileBase=s=>String(s||'').normalize('NFC').replace(/\.json$/i,'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\s+/g,' ').trim().slice(0,80).replace(/^[.\s-]+|[.\s]+$/g,'');
+function exportJSON(){const t=cur();if(!t)return;$('#sName').value=fileBase(t.file)||fileBase(t.name)||'Reise';$('#sName').classList.remove('bad');openM('mSave');setTimeout(()=>{const i=$('#sName');i.select()},40)}
+function saveFile(){const t=cur();if(!t)return;const base=fileBase($('#sName').value);if(!base){const i=$('#sName');i.classList.add('bad');i.focus();toast('Bitte einen Namen eingeben.');return}
+ t.file=base;save();closeM('mSave');const name=base+'.json',text=JSON.stringify(t,null,1),done=()=>toast('Gespeichert: '+name);
+ /* Touch-Gerät mit Datei-Teilen (iPhone/iPad): Teilen-Menü nur mit der Datei – ohne title, sonst legt „In Dateien sichern“ eine zusätzliche .txt an */
  let f=null;try{f=new File([text],name,{type:'application/json'})}catch(e){}
- if(f&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:t.name}).then(()=>toast('Reise gespeichert.')).catch(e=>{if(e&&e.name!=='AbortError'){download(name,text,'application/json');toast('Reise gespeichert.')}});return}
- download(name,text,'application/json');toast('Reise gespeichert.')}
+ if(f&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(done).catch(e=>{if(e&&e.name!=='AbortError'){download(name,text,'application/json');done()}});return}
+ /* Rechner mit Speichern-Dialog (Chrome/Edge): Ort/Name wählen, Überschreiben fragt der Browser */
+ if(window.showSaveFilePicker&&isSecureContext){showSaveFilePicker({suggestedName:name,types:[{description:'Reise',accept:{'application/json':['.json']}}]}).then(async h=>{const w=await h.createWritable();await w.write(text);await w.close();toast('Gespeichert: '+h.name)}).catch(e=>{if(e&&e.name!=='AbortError'){download(name,text,'application/json');done()}});return}
+ download(name,text,'application/json');done()}
 function importJSON(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const list=Array.isArray(j.trips)?j.trips:j.days?[j]:null;if(!list)throw new Error('Keine Reisen in der Datei');
- let n=0;list.forEach(x=>{const t=fixTrip(x);const k=S.trips.findIndex(y=>y.id===t.id);if(k>=0){if(!confirm(`„${t.name}“ gibt es schon. Überschreiben? (Abbrechen = als Kopie anlegen)`)){t.id=uid();t.name+=' (Import)';S.trips.push(t)}else S.trips[k]=t}else S.trips.push(t);S.active=t.id;n++});
+ let n=0;list.forEach(x=>{const t=fixTrip(x);if(list.length===1&&fileBase(file.name))t.file=fileBase(file.name);const k=S.trips.findIndex(y=>y.id===t.id);if(k>=0){if(!confirm(`„${t.name}“ gibt es schon. Überschreiben? (Abbrechen = als Kopie anlegen)`)){t.id=uid();t.name+=' (Import)';delete t.file;S.trips.push(t)}else S.trips[k]=t}else S.trips.push(t);S.active=t.id;n++});
  save();render();toast(n+' Reise(n) geladen.')}catch(e){toast('Datei nicht lesbar: '+e.message,6000)}};r.readAsText(file)}
 
 /* ---------- Ereignisse ---------- */
@@ -787,8 +801,8 @@ function act(a,el){const t=cur();
   toast(old?(old.status==='reserviert'?`Gewählt: ${nm}. „${old.name||'Bisherige'}“ war gebucht und steht jetzt als Option „reserviert“ – ggf. stornieren.`:`Gewählt: ${nm}. Die bisherige Unterkunft bleibt als Option.`):`Gewählt: ${nm} – Status prüfen und speichern.`,6500);break}
  case 'add-day':{const d=newDay(el.dataset.type);t.days.push(d);frameDays(t);save();render();dayOpen(t.days.length-1);break}
  case 'sync':syncTrip();break;
- case 'export':exportJSON();break;case 'import':$('#fileImp').click();break;
- case 'dup':{const c=clone(t);c.id=uid();c.name+=' (Kopie)';c.days.forEach(d=>d.id=uid());S.trips.push(c);S.active=c.id;save();render();toast('Kopie angelegt.');break}
+ case 'export':exportJSON();break;case 's-ok':saveFile();break;case 's-cancel':closeM('mSave');break;case 'import':$('#fileImp').click();break;
+ case 'dup':{const c=clone(t);c.id=uid();c.name+=' (Kopie)';delete c.file;c.days.forEach(d=>d.id=uid());S.trips.push(c);S.active=c.id;save();render();toast('Kopie angelegt.');break}
  case 'del-trip':if(confirm(`Reise „${t.name}“ wirklich löschen? Vorher ggf. „JSON sichern“.`)){S.trips=S.trips.filter(x=>x.id!==t.id);S.active=S.trips[0]?.id||null;save();render();toast('Reise gelöscht.')}break;
  case 'todo-add':{const v=$('#todoIn').value.trim();if(!v)break;t.todos.push({id:uid(),text:v,done:false});save();render();$('#todoIn').focus();break}
  case 'todo-del':t.todos=t.todos.filter(x=>x.id!==el.dataset.id);save();render();break;}}
@@ -826,6 +840,8 @@ async function addrRun(card){if(!D||!document.body.contains(card))return;const q
 document.addEventListener('focusin',e=>{const el=e.target;if(!el.getBoundingClientRect||el.closest('.tabs,.top,.modal'))return;requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),tb=document.querySelector('.tabs'),hd=document.querySelector('.top');
  const lo=tb?tb.getBoundingClientRect().top-8:innerHeight,hi=hd?hd.getBoundingClientRect().bottom+8:0;if(r.bottom>lo)scrollBy({top:r.bottom-lo,behavior:'instant'});else if(r.top<hi)scrollBy({top:r.top-hi,behavior:'instant'})})});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-act][role=button]:not(button)')){e.preventDefault();act(e.target.dataset.act,e.target);return}
+ if(e.key==='Escape'&&!$('#mSave').hidden){closeM('mSave');return}
+ if(e.key==='Enter'&&e.target.id==='sName'){e.preventDefault();saveFile();return}
  if(e.key==='Escape'){if(!$('#mDay').hidden){closeM('mDay');D=null}else if(!$('#mWiz').hidden){closeM('mWiz');W=null}}
  else if(e.key==='Enter'&&e.target.id==='todoIn'){e.preventDefault();act('todo-add')}});
 function tabSpy(){const ids=['tour','route','naechte','todo','mehr'];let cur='tour';ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*.45)cur=id});if(cur==='todo')cur='naechte';document.querySelectorAll('.tabs a[data-go]').forEach(a=>a.classList.toggle('on',a.dataset.go===cur))}
