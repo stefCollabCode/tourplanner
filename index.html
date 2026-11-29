@@ -40,7 +40,7 @@ main{max-width:1280px;margin:0 auto}
 #ridge{display:block;width:100%;height:auto;margin-top:10px;touch-action:pan-y}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut);margin:6px 0 0}.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .hint{margin:10px 0 0;font-size:13.5px;color:var(--mut);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.rail{position:relative;display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 18px 12px;scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
+.rail{position:relative;display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 18px 12px;scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
 .rail::-webkit-scrollbar{display:none}
 .day{flex:0 0 86%;max-width:400px;scroll-snap-align:center;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px 18px 16px 22px;position:relative;overflow:hidden;transition:transform .35s,opacity .35s}
 .day::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
@@ -235,7 +235,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.45 „Höhenlinie“ · 29.11.2026';
+const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.46 „Höhenlinie“ · 29.11.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
