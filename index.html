@@ -185,7 +185,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  body{padding-bottom:110px}
  .tabs{left:50%;right:auto;transform:translateX(-50%);width:460px}
  #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;padding:0 28px}
- .ridgebox,.rail,.empty-wrap{grid-column:1/-1}
+ .ridgebox,.rail,.empty-wrap,#route{grid-column:1/-1}
  .ridgebox{padding:4px 0 0}.rail{margin:0 -28px;padding-left:28px;padding-right:28px;scroll-padding:0 28px}
  section.blk{padding-left:0;padding-right:0}
  .top{padding-left:28px;padding-right:28px}
@@ -228,7 +228,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.41 „Höhenlinie“ · 29.11.2026';
+const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.42 „Höhenlinie“ · 29.11.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -470,12 +470,15 @@ function dayCard(t,d,i){const R=rideList(t),k=R.findIndex(r=>r.i===i),ride=k>=0,
 /* Karte: Relief aus Höhendaten (Terrain Tiles, Terrarium-Format) im Browser schattiert – ohne Ortsnamen; Route aus Komoot, Etappen anklickbar */
 const TERR='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 function merc(la,lo,z){const n=256*2**z,r=la*Math.PI/180;return [(lo+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n]}
-function mapHTML(t){const R=rideList(t);const segs=R.map(r=>Array.isArray(r.d.ll)&&r.d.ll.length>1?r.d.ll:(r.d.sLat!=null&&r.d.eLat!=null?[[r.d.sLat,r.d.sLng],[r.d.eLat,r.d.eLng]]:null));
+function mapHTML(t,cw){const R=rideList(t);const segs=R.map(r=>Array.isArray(r.d.ll)&&r.d.ll.length>1?r.d.ll:(r.d.sLat!=null&&r.d.eLat!=null?[[r.d.sLat,r.d.sLng],[r.d.eLat,r.d.eLng]]:null));
  const all=segs.filter(Boolean).flat();if(all.length<2)return '';
  const la=all.map(p=>p[0]),lo=all.map(p=>p[1]),N=Math.max(...la),S_=Math.min(...la),E=Math.max(...lo),Wl=Math.min(...lo);
  let z=12;for(;z>4;z--){const a=merc(N,Wl,z),b=merc(S_,E,z);if(b[1]-a[1]<=1000&&b[0]-a[0]<=900)break}
  const a=merc(N,Wl,z),b=merc(S_,E,z);let w=b[0]-a[0],h=b[1]-a[1];const pad=Math.max(w,h)*.09;let X0=a[0]-pad,Y0=a[1]-pad;w+=2*pad;h+=2*pad+Math.max(w,h)*.06;
- if(w<h*.72){X0-=(h*.72-w)/2;w=h*.72}if(h<w*.75){Y0-=(w*.75-h)/2;h=w*.75}
+ /* Seitenverhältnis: bevorzugt 0,75…1,39 je nach Route; mit Breite cw höchstens so hoch, dass die Karte ganz sichtbar ist */
+ const ra=Math.min(1/.72,Math.max(.75,h/w)),T=cw>0?Math.min(ra,Math.max(320,innerHeight-330)/cw):ra;
+ if(h/w>T){X0-=(h/T-w)/2;w=h/T}else{Y0-=(w*T-h)/2;h=w*T}
+ while(Math.max(w,h)>2048&&z>4){z--;X0/=2;Y0/=2;w/=2;h/=2}
  const pc=(x,y)=>[((x-X0)/w*100),((y-Y0)/h*100)];const P=p=>{const m=merc(p[0],p[1],z);return [m[0]-X0,m[1]-Y0]};
  const latc=(N+S_)/2,key=[z,X0.toFixed(1),Y0.toFixed(1),w.toFixed(1),h.toFixed(1)].join('|');
  let svg='',lab='';
@@ -491,6 +494,7 @@ function mapHTML(t){const R=rideList(t);const segs=R.map(r=>Array.isArray(r.d.ll
 /* Etappen-Schilder: Seite wählen, die keine Ortsnamen und anderen Schilder verdeckt, und im Kartenrahmen halten */
 /* Karte beschriften: Namen, Schilder; bei kompakter Karte Namen danach um die Schilder herum neu setzen */
 function layoutMap(m,k){placePins(m,k);placeBadges(m);if(m.classList.contains('cmp'))placePins(m,k,[...m.querySelectorAll('.mbadge')].map(e=>e.getBoundingClientRect()))}
+function mapFit(){const p=$('#route .mpanel'),t=cur();if(!p||!t||!p.querySelector('.tmap'))return;const h=mapHTML(t,p.clientWidth);if(h)p.innerHTML=h}
 function layoutBadges(){const m=$('#route .tmap');if(!m)return;layoutMap(m,MAPSEL);
  if(!m.classList.contains('cmp')&&badgeClash(m)){m.classList.add('cmp');layoutMap(m,MAPSEL)}}
 /* Ortsnamen nach Rang setzen: Start/Ziel, Ruhetag-Orte, übrige; angetippte Etappe (k) zuerst und immer sichtbar.
@@ -599,7 +603,7 @@ function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();I
   <button type="button" class="tile" data-act="dup"><b>⧉</b>Duplizieren</button>
   <button type="button" class="tile danger" data-act="del-trip"><b>✕</b>Reise löschen</button></div></section>`;
  MAPSEL=SEL;if(R.length)$('#ridge').innerHTML=ridgeSVG(t,SEL);
- layoutBadges();drawRelief();
+ mapFit();layoutBadges();drawRelief();
  const rail=$('#rail');const pick=()=>{if(Date.now()<LOCK)return;const mid=rail.scrollLeft+rail.clientWidth/2;let best=null,bd=1e9;rail.querySelectorAll('.day').forEach(c=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=c}});
   if(!best)return;rail.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===best));const k=+best.dataset.k,nk=k>=0?k:null;if(nk!==SEL)setSel(nk)};
  rail.addEventListener('scroll',()=>{clearTimeout(pick.h);pick.h=setTimeout(pick,90)},{passive:true});
@@ -821,7 +825,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
  else if(e.key==='Enter'&&e.target.id==='todoIn'){e.preventDefault();act('todo-add')}});
 function tabSpy(){const ids=['tour','route','naechte','todo','mehr'];let cur='tour';ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*.45)cur=id});if(cur==='todo')cur='naechte';document.querySelectorAll('.tabs a[data-go]').forEach(a=>a.classList.toggle('on',a.dataset.go===cur))}
 addEventListener('scroll',()=>{clearTimeout(tabSpy.h);tabSpy.h=setTimeout(tabSpy,80)},{passive:true});
-let rzW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rzW)<40)return;rzW=innerWidth;clearTimeout(topo.h);topo.h=setTimeout(()=>{topo();if(cur())setSel(SEL);layoutBadges()},200)});
+let rzW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rzW)<40)return;rzW=innerWidth;clearTimeout(topo.h);topo.h=setTimeout(()=>{topo();if(cur()){mapFit();setSel(SEL)}layoutBadges();drawRelief()},200)});
 $('#ver').textContent=VERSION;S.trips.forEach(syncBD);topo();render();
 DARK.addEventListener('change',()=>{if(cur())setSel(SEL);drawRelief()});
 /* App-Fassung (mit Manifest): Service Worker für Start ohne Netz, dauerhaften Speicher anfragen */
