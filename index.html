@@ -235,7 +235,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.46 „Höhenlinie“ · 29.11.2026';
+const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.47 „Höhenlinie“ · 29.11.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -589,7 +589,7 @@ function paintRelief(cv,img){if(img.zf){cv.dataset.zf=img.zf.toFixed(2);cv.datas
 function mapHi(k){document.querySelectorAll('#route [data-rk]').forEach(e=>{const r=+e.dataset.rk;e.classList.toggle('hi',k===r);e.classList.toggle('dim',k!=null&&k!==r)});const m=$('#route .tmap');if(m)layoutMap(m,k)}
 const EMPTYSVG=`<svg viewBox="0 0 240 110" aria-hidden="true"><path d="M0 100 L40 70 L60 82 L100 30 L130 62 L150 50 L190 88 L240 60 L240 110 L0 110Z" fill="#3a6b52" opacity=".15"/><path d="M0 100 L40 70 L60 82 L100 30 L130 62 L150 50 L190 88 L240 60" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="30" r="5" fill="var(--acc)"/></svg>`;
 function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();IO=null}
- if(!t){$('#tDates').textContent='';A.innerHTML=`<div class="empty-wrap"><div class="empty">${EMPTYSVG}<h2>Noch keine Reise</h2><p>Lege eine Reise an und übernimm die Etappen aus deiner Komoot-Sammlung – der Grat entsteht dann von selbst.</p><button type="button" class="btn primary" data-act="new">+ Neue Reise</button> <button type="button" class="btn" data-act="import">JSON laden</button></div></div>`;return}
+ if(!t){$('#tDates').textContent='';A.innerHTML=`<div class="empty-wrap"><div class="empty">${EMPTYSVG}<h2>Noch keine Reise</h2><p>Lege eine Reise an und übernimm die Etappen aus deiner Komoot-Sammlung – der Grat entsteht dann von selbst.</p><button type="button" class="btn primary" data-act="new">+ Neue Reise</button> <button type="button" class="btn" data-act="import">Reise laden</button></div></div>`;return}
  const T=totals(t),R=rideList(t),op=openPoints(t),first=t.days.length?dayDate(t,0):'',last=t.days.length?dayDate(t,t.days.length-1):'';
  $('#tDates').textContent=(first?wdOf(first).slice(0,2)+' '+dShort(first)+' – '+wdOf(last).slice(0,2)+' '+dShort(last)+last.slice(0,4):'Datum offen')+' · '+nf(num(t.persons))+' Personen'+((num(t.rooms)||1)>1?' · '+nf(num(t.rooms))+' Zimmer':'');
  if(SEL!=null&&SEL>=R.length)SEL=null;const o=readout(t,SEL);const countries=[...new Set(R.map(r=>r.d.country).filter(Boolean))];
@@ -803,7 +803,7 @@ function act(a,el){const t=cur();
  case 'sync':syncTrip();break;
  case 'export':exportJSON();break;case 's-ok':saveFile();break;case 's-cancel':closeM('mSave');break;case 'import':$('#fileImp').click();break;
  case 'dup':{const c=clone(t);c.id=uid();c.name+=' (Kopie)';delete c.file;c.days.forEach(d=>d.id=uid());S.trips.push(c);S.active=c.id;save();render();toast('Kopie angelegt.');break}
- case 'del-trip':if(confirm(`Reise „${t.name}“ wirklich löschen? Vorher ggf. „JSON sichern“.`)){S.trips=S.trips.filter(x=>x.id!==t.id);S.active=S.trips[0]?.id||null;save();render();toast('Reise gelöscht.')}break;
+ case 'del-trip':if(confirm(`Reise „${t.name}“ wirklich löschen? Vorher ggf. „Reise speichern“.`)){S.trips=S.trips.filter(x=>x.id!==t.id);S.active=S.trips[0]?.id||null;save();render();toast('Reise gelöscht.')}break;
  case 'todo-add':{const v=$('#todoIn').value.trim();if(!v)break;t.todos.push({id:uid(),text:v,done:false});save();render();$('#todoIn').focus();break}
  case 'todo-del':t.todos=t.todos.filter(x=>x.id!==el.dataset.id);save();render();break;}}
 document.addEventListener('click',e=>{const g=e.target.closest('#ridge [data-rk],#route [data-rk]');if(g){const k=+g.dataset.rk;if(g.closest('#route')&&MAPSEL!==k){MAPSEL=k;mapHi(k);return}const c=document.querySelector(`#rail .day[data-k="${k}"]`);if(g.closest('#route'))scrollTo({top:0,behavior:'smooth'});LOCK=Date.now()+900;setSel(k);if(c){const r=$('#rail');r.scrollTo({left:c.offsetLeft-(r.clientWidth-c.clientWidth)/2,behavior:'smooth'})}markOn();return}
