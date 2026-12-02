@@ -7,8 +7,8 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Bikepacking">
 <title>Bikepacking Planer</title>
 <style>
-:root{color-scheme:light dark;--paper:#f3efe6;--paper2:#ebe5d8;--card:#fffdf8;--field:#fff;--card2:#faf7f0;--ink:#17201b;--on-ink:#fff;--mut:#5f6559;--acc-tx:#b8401c;--on-acc:#fff;--fbd:#7f8479;--phc:#6b7064;--ph:#b3ab9a;--dim:#5d6359;--grey:#9a9a8e;--rt:#8f938b;--rtb:#7d8179;--halo:#fffdf8;--attr:#4b5048;--attr-bg:rgba(255,253,248,.8);--glass:rgba(255,255,255,.65);--fade:rgba(243,239,230,0);--tint1:rgba(243,239,230,.12);--tint2:rgba(243,239,230,.55);--okbg:#e6f2ea;--kbg:#eef5ef;--kbd:#d3e5d8;--kfg:#25553d;--errbg:#fff6f5;--errbd:#f3c9c4;--srchbd:#f6d5c9;--tabs:rgba(23,32,27,.9);--scrim:rgba(23,32,27,.42);--handle:rgba(23,32,27,.2);--topo:#b9ae97;--rg-on:#17201b;--rg-off:#a3a397;--rg-tx:#9a9a8e;--rg-sep:rgba(23,32,27,.14);--line:rgba(23,32,27,.12);--acc:#ff5a36;--ok:#276b49;--warn:#a33a1f;--warn-soft:#fff1ec;--info:#3d5878;--info-soft:#eef2f7;--danger:#b42318;--r:22px;--safe:env(safe-area-inset-bottom,0px);--sh:0 1px 0 var(--line),0 18px 40px -24px rgba(23,32,27,.35)}
-@media(prefers-color-scheme:dark){:root{--paper:#121714;--paper2:#1a201c;--card:#1c2420;--field:#232c27;--card2:#18201c;--ink:#ece8de;--on-ink:#121714;--mut:#a8aea2;--acc-tx:#ff7a5c;--on-acc:#121714;--fbd:#7a8277;--phc:#949b90;--ph:#6f776c;--dim:#c3c8bb;--grey:#8b9286;--rt:#7c8479;--rtb:#5f675d;--halo:#121714;--attr:#c3c8bb;--attr-bg:rgba(18,23,20,.8);--glass:rgba(28,36,32,.7);--fade:rgba(18,23,20,0);--tint1:rgba(18,23,20,.10);--tint2:rgba(18,23,20,.55);--line:rgba(236,232,222,.14);--acc:#ff7a5c;--ok:#6cc795;--warn:#ffa58a;--warn-soft:#3a221b;--info:#a9c2e0;--info-soft:#1f2a36;--danger:#ff8f85;--okbg:#1d3326;--kbg:#1a2c22;--kbd:#2c4636;--kfg:#9fd6b5;--errbg:#3a1f1d;--errbd:#6b3530;--srchbd:#5a3427;--tabs:rgba(10,13,11,.92);--scrim:rgba(0,0,0,.6);--handle:rgba(236,232,222,.25);--topo:#3a443d;--rg-on:#ece8de;--rg-off:#5f675d;--rg-tx:#8b9286;--rg-sep:rgba(236,232,222,.16);--sh:0 1px 0 var(--line),0 18px 40px -24px rgba(0,0,0,.7)}}
+:root{color-scheme:light dark;--paper:#f3efe6;--paper2:#ebe5d8;--card:#fffdf8;--field:#fff;--card2:#faf7f0;--ink:#17201b;--on-ink:#fff;--mut:#5f6559;--acc-tx:#b8401c;--on-acc:#fff;--fbd:#7f8479;--phc:#6b7064;--ph:#b3ab9a;--dim:#5d6359;--grey:#9a9a8e;--rt:#8f938b;--rtb:#7d8179;--halo:#fffdf8;--attr:#4b5048;--attr-bg:rgba(255,253,248,.8);--glass:rgba(255,255,255,.65);--fade:rgba(243,239,230,0);--tint1:rgba(243,239,230,.12);--tint2:rgba(243,239,230,.55);--okbg:#e6f2ea;--kbg:#eef5ef;--kbd:#d3e5d8;--kfg:#25553d;--errbg:#fff6f5;--errbd:#f3c9c4;--srchbd:#f6d5c9;--tabs:rgba(23,32,27,.9);--scrim:rgba(23,32,27,.42);--handle:rgba(23,32,27,.2);--topo:#b9ae97;--rg-on:#17201b;--rg-off:#a3a397;--rg-tx:#9a9a8e;--rg-sep:rgba(23,32,27,.14);--dot-ok:#276b49;--dot-req:#a8660f;--dot-open:#b42318;--dot-idea:#7f8479;--sun-trk:#e4ddcf;--sun-day:#f3cf86;--sun-ride:#e3a03a;--line:rgba(23,32,27,.12);--acc:#ff5a36;--ok:#276b49;--warn:#a33a1f;--warn-soft:#fff1ec;--info:#3d5878;--info-soft:#eef2f7;--danger:#b42318;--r:22px;--safe:env(safe-area-inset-bottom,0px);--sh:0 1px 0 var(--line),0 18px 40px -24px rgba(23,32,27,.35)}
+@media(prefers-color-scheme:dark){:root{--paper:#121714;--paper2:#1a201c;--card:#1c2420;--field:#232c27;--card2:#18201c;--ink:#ece8de;--on-ink:#121714;--mut:#a8aea2;--acc-tx:#ff7a5c;--on-acc:#121714;--fbd:#7a8277;--phc:#949b90;--ph:#6f776c;--dim:#c3c8bb;--grey:#8b9286;--rt:#7c8479;--rtb:#5f675d;--halo:#121714;--attr:#c3c8bb;--attr-bg:rgba(18,23,20,.8);--glass:rgba(28,36,32,.7);--fade:rgba(18,23,20,0);--tint1:rgba(18,23,20,.10);--tint2:rgba(18,23,20,.55);--line:rgba(236,232,222,.14);--acc:#ff7a5c;--ok:#6cc795;--warn:#ffa58a;--warn-soft:#3a221b;--info:#a9c2e0;--info-soft:#1f2a36;--danger:#ff8f85;--okbg:#1d3326;--kbg:#1a2c22;--kbd:#2c4636;--kfg:#9fd6b5;--errbg:#3a1f1d;--errbd:#6b3530;--srchbd:#5a3427;--tabs:rgba(10,13,11,.92);--scrim:rgba(0,0,0,.6);--handle:rgba(236,232,222,.25);--topo:#3a443d;--rg-on:#ece8de;--rg-off:#5f675d;--rg-tx:#8b9286;--rg-sep:rgba(236,232,222,.16);--dot-ok:#6cc795;--dot-req:#e0a43a;--dot-open:#ff8f85;--dot-idea:#949b90;--sun-trk:#2e3732;--sun-day:#8c6c2e;--sun-ride:#e3a03a;--sh:0 1px 0 var(--line),0 18px 40px -24px rgba(0,0,0,.7)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .ic{width:1em;height:1em;vertical-align:-.14em;flex:0 0 auto}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html{scroll-behavior:smooth;scroll-padding-top:84px;scroll-padding-bottom:100px}
@@ -32,7 +32,7 @@ main{max-width:1280px;margin:0 auto}
 .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--mut);font-weight:700;margin:0 0 6px}
 .ridgebox{padding:4px 18px 0}
 .readout{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.readout .side{min-height:2.8em;white-space:nowrap}
+.readout .side{min-height:calc(17px*1.4 + 14px*1.4 + 6px);white-space:nowrap}
 @media(min-width:640px){.readout{flex-direction:row;align-items:flex-end;gap:22px}.readout .big{min-width:5.6ch}}
 .readout .big{font-size:clamp(56px,17vw,124px);font-weight:800;line-height:.82;letter-spacing:-.06em}
 .readout .big sup{font-size:.27em;letter-spacing:0;font-weight:700;vertical-align:top;margin-left:4px;color:var(--mut)}
@@ -47,27 +47,23 @@ main{max-width:1280px;margin:0 auto}
 .day:not(.on){transform:scale(.96)}
 #rail .day{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.day.flash{box-shadow:var(--sh),0 0 0 3px var(--acc-tx)}.rail.dragging{scroll-snap-type:none}.day.drag{z-index:5;opacity:.92;box-shadow:0 24px 50px -18px rgba(0,0,0,.45);transition:none}.day.ins-b{box-shadow:var(--sh),-8px 0 0 -2px var(--acc-tx)}.day.ins-a{box-shadow:var(--sh),8px 0 0 -2px var(--acc-tx)}
 .day.rest,.day.travel{background:var(--card2)}
-.meta{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+.kmt{display:inline-grid;place-items:center;width:30px;height:30px;margin:-7px 0 -7px 8px;vertical-align:middle;border-radius:50%;background:var(--paper);border:1px solid var(--line);color:var(--ink);font-size:16px}.kmt:focus-visible{outline:2px solid var(--acc-tx);outline-offset:2px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
 .dest{font-size:clamp(34px,10vw,44px);font-weight:800;letter-spacing:-.05em;line-height:.98;margin:10px 0 3px;overflow-wrap:break-word;word-break:normal;hyphens:manual}
 .travel .dest,.rest .dest{color:var(--dim)}
 .from{font-size:14px;color:var(--mut)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 8px}
 .stats div{background:var(--paper);border-radius:14px;padding:8px 8px 6px;min-width:0}
 .stats b{display:block;font-size:19px;font-weight:800}.stats small{font-size:11px;color:var(--mut)}
+.sunl{margin:14px 0 0}.sunv{display:grid;align-items:end;font-size:13px;line-height:1.2;white-space:nowrap}.sunv>*{text-align:center}.sunv b{font-weight:800}.sunv .buf{font-size:12px;font-weight:600;color:var(--attr)}.sunv .buf.neg{color:var(--acc-tx)}.sunt{position:relative;height:12px;margin-top:4px}.sunt::before{content:'';position:absolute;left:0;right:0;top:4px;height:4px;border-radius:2px;background:var(--sun-trk)}.sunt i{position:absolute;top:4px;height:4px;border-radius:2px;background:var(--sun-day)}.sunt b{position:absolute;top:1px;height:10px;border-radius:5px;background:var(--sun-ride)}.sunk{position:relative;height:16px;font-size:10.5px;color:var(--mut);margin-top:3px;white-space:nowrap}.sunk span{position:absolute;transform:translateX(-50%)}.sunk .l{left:0;transform:none}.sunk .r{right:0;transform:none}
 .mini{display:block;width:100%;height:58px}
 .minil{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin-top:2px}
-.stay{display:flex;gap:12px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.stay{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--paper);position:relative;min-height:66px}.stay.q{background:var(--warn-soft);border:1.5px dashed var(--acc-tx);padding:10.5px 12.5px}.stay .bed{flex:none;width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;color:var(--ink);font-size:22px}.stay.q .bed{background:var(--card);color:var(--acc-tx)}.stay .si{min-width:0;flex:1}.stay .sn{font-size:12.5px;color:var(--mut)}.stay .nml{display:inline-block;padding:4px 0;margin:-4px 0;color:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}.stay .nml span{font-size:.85em;color:var(--mut)}
 .stay .nm{font-weight:700;font-size:15px;line-height:1.2}.stay .sub{font-size:12.5px;color:var(--mut);margin-top:2px}
-.stamp{flex:0 0 auto;width:66px;height:66px;border-radius:50%;display:grid;place-content:center;text-align:center;font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;transform:rotate(-12deg);line-height:1.2;overflow:hidden;padding:0 4px}
-.stamp b{display:block;font-size:15px;letter-spacing:-.02em}
-.stamp.ok{border:2.5px solid var(--ok);color:var(--ok);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4.5px var(--ok)}
-.stamp.open{border:2.5px dashed var(--acc-tx);color:var(--acc-tx)}
-.stamp.sp{border:2.5px dashed var(--ok);color:var(--ok)}
-.stamp.none{border:2px dotted var(--grey);color:var(--grey)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;box-sizing:border-box}.dot.ok{background:var(--dot-ok)}.dot.req{border:2px solid var(--dot-req);background:linear-gradient(90deg,var(--dot-req) 50%,transparent 50%)}.dot.open{border:2px solid var(--dot-open)}.dot.idea{border:2px dashed var(--dot-idea)}
 .note{margin-top:10px;font-size:13px;background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:8px 10px}.note.shift{font-weight:700;border:1.5px solid var(--warn)}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .pill,.chip{display:inline-flex;align-items:center;gap:4px;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--paper);border:1px solid var(--line);cursor:pointer;white-space:nowrap}
-.pill.k{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
 .day[data-act]{cursor:pointer}.day[data-act]:hover{box-shadow:var(--sh),0 0 0 2px var(--line)}.day[data-act]:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .pill:active,.chip:active,.tile:active,.btn:active,.plus:active{transform:scale(.96)}
 .addcard{flex:0 0 150px;align-self:stretch;display:flex;flex-direction:column;gap:8px;justify-content:center;padding:14px;border-radius:var(--r);border:2px dashed var(--handle);scroll-snap-align:center}.addcard .btn{justify-content:center}
@@ -114,7 +110,7 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 .todo li[data-act]{cursor:pointer}
 .todo li b{display:block;font-weight:650}.todo li span{display:block;color:var(--mut);font-size:13px}
 .ring{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:2px solid var(--acc)}
-.todo li.soft .ring{border-color:var(--info);border-style:dashed}
+.todo li.soft .ring{border-color:var(--info);border-style:dashed}.todo li.req .ring{border-color:var(--dot-req);background:linear-gradient(90deg,var(--dot-req) 50%,transparent 50%)}
 .ck{position:relative;display:grid;cursor:pointer}.ck input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.ck .ring{border-color:var(--mut)}
 .ck input:focus-visible+.ring{outline:2px solid var(--acc);outline-offset:2px}
 .todo li.done{color:var(--mut)}.todo li.done b{text-decoration:line-through;font-weight:500}
@@ -145,7 +141,7 @@ footer{padding:26px 18px 10px;color:var(--mut);font-size:12px;text-align:center}
 .steps{display:flex;gap:6px;padding:12px 22px 0;flex-wrap:wrap}
 .steps span{font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--paper);color:var(--mut)}
 .steps span.on{background:var(--ink);color:var(--on-ink)}.steps span.done{background:var(--okbg);color:var(--ok)}
-.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.place{display:grid;grid-template-columns:3fr 2fr;gap:12px}.place.pair{grid-template-columns:1fr 1fr;align-items:end}.place>*{min-width:0}.note-f{display:block;margin-top:10px}.tbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;min-width:0}.tbtns .btn{width:100%;height:46px;justify-content:center}.stack{display:flex;flex-direction:column;gap:12px;min-width:0}.stack>*{min-width:0}input[type=date]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;line-height:normal;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:0}input[type=date]::-webkit-datetime-edit,input[type=date]::-webkit-datetime-edit-fields-wrapper{padding:0;line-height:normal}input[type=date]::-webkit-calendar-picker-indicator{margin:0;padding:0;cursor:pointer}label.f input:not([type=checkbox]),label.f select{height:46px;box-sizing:border-box}.dates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media(max-width:359px){.dates{grid-template-columns:minmax(0,1fr)}}label.f input,label.f select{min-width:0;max-width:100%}.fgrid .s2{grid-column:span 2}.fgrid .s4{grid-column:span 4}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.place{display:grid;grid-template-columns:3fr 2fr;gap:12px}.place.pair{grid-template-columns:1fr 1fr;align-items:end}.place>*{min-width:0}.note-f{display:block;margin-top:10px}.tbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;min-width:0}.tbtns .btn{width:100%;height:46px;justify-content:center}.stack{display:flex;flex-direction:column;gap:12px;min-width:0}.stack>*{min-width:0}input[type=date],input[type=time]{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;line-height:normal;text-align:left}input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:0}input[type=date]::-webkit-datetime-edit,input[type=date]::-webkit-datetime-edit-fields-wrapper,input[type=time]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit-fields-wrapper{padding:0;line-height:normal}input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator{margin:0;padding:0;cursor:pointer}label.f input:not([type=checkbox]),label.f select{height:46px;box-sizing:border-box}.dates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media(max-width:359px){.dates{grid-template-columns:minmax(0,1fr)}}label.f input,label.f select{min-width:0;max-width:100%}.fgrid .s2{grid-column:span 2}.fgrid .s4{grid-column:span 4}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--mut)}
 label.f input,label.f select,label.f textarea{padding:10px 12px;border:1px solid var(--fbd);border-radius:12px;background:var(--field);color:var(--ink);font-weight:400;font-size:16px;width:100%}
 label.f input:focus,label.f select:focus,label.f textarea:focus,.wgrid input:focus{outline:2px solid rgba(255,90,54,.25);border-color:var(--acc)}
@@ -235,7 +231,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.50 „Höhenlinie“ · 29.11.2026';
+const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.54 „Höhenlinie“ · 01.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -248,7 +244,7 @@ const eur=x=>nf(x,2)+' €';
 const hm=m=>m==null?'–':Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
 /* Symbole wie in Komoot: ↗ bergauf, ↘ bergab, Uhr = Zeit (SVG, Farbe folgt der Schrift) */
 const SV=(p,t)=>`<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">${p}</svg><span class="sr">${t}</span>`;
-const IC={tent:'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 13.5h14M2.6 13.5L8 4.2l5.4 9.3M8 4.2L6.2 1.8M8 4.2l1.8-2.4M6.2 13.5L8 10.2l1.8 3.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',warn:'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l6.6 11.6H1.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 6.2v3.4M8 11.4v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',up:SV('<path d="M4 12L12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>','bergauf'),
+const IC={bed:'<svg class="ic" viewBox="0 0 16 14" aria-hidden="true"><path d="M2 12V5M2 9h12v3M14 12V9a2 2 0 0 0-2-2H7v2M4.5 7.2a1.2 1.2 0 1 0 0 .01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',route:'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="12.5" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12.5" cy="3.5" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.3 11.6c3-1 1.4-4.2 4-5.2 1-.4 1.6-.9 1.8-1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 2.2"/></svg>',tent:'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 13.5h14M2.6 13.5L8 4.2l5.4 9.3M8 4.2L6.2 1.8M8 4.2l1.8-2.4M6.2 13.5L8 10.2l1.8 3.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',warn:'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l6.6 11.6H1.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 6.2v3.4M8 11.4v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',up:SV('<path d="M4 12L12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>','bergauf'),
  dn:SV('<path d="M4 4l8 8M12 6v6H6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>','bergab'),
  time:SV('<circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.6V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>','Zeit')};
 const parseHM=s=>{s=String(s??'').trim();if(!s)return null;const m=s.match(/^(\d+)\s*[:h]\s*(\d{1,2})/);if(m)return +m[1]*60+ +m[2];const n=num(s);return n==null?null:Math.round(n*60)};
@@ -271,8 +267,8 @@ const safeUrl=s=>isUrl(s)?String(s).trim():'';
 const newAcc=()=>({name:'',addr:'',link:'',pp:null,bf:'',status:'offen',by:'',kind:''});
 const newCand=()=>({name:'',addr:'',link:'',pp:null,bf:'',status:'Idee',by:'',kind:''});
 const ASTAT=['offen','angefragt','gebucht','spontan','entfällt'],CSTAT=['Idee','angefragt','reserviert','abgesagt'];
-const newDay=(type='ride')=>({id:uid(),type,from:'',to:'',km:null,min:null,up:null,dn:null,diff:'',country:'',tour:'',note:'',sLat:null,sLng:null,eLat:null,eLng:null,alt:null,ll:null,acc:newAcc(),cands:[]});
-const newTrip=()=>({id:uid(),name:'',start:'',persons:2,rooms:1,tent:false,tents:1,komoot:'',notes:'',days:[],todos:[]});
+const newDay=(type='ride')=>({id:uid(),type,from:'',to:'',km:null,min:null,up:null,dn:null,diff:'',country:'',tour:'',note:'',sLat:null,sLng:null,eLat:null,eLng:null,alt:null,ll:null,go:'',acc:newAcc(),cands:[]});
+const newTrip=()=>({id:uid(),name:'',start:'',persons:2,rooms:1,tent:false,tents:1,komoot:'',notes:'',go:'09:00',days:[],todos:[]});
 function fixTrip(t){t=Object.assign(newTrip(),t||{});t.days=(t.days||[]).map(d=>{d=Object.assign(newDay(d.type||'ride'),d);delete d.sub;delete d.rooms;d.acc=Object.assign(newAcc(),d.acc||{});delete d.acc.storno;delete d.acc.note;d.cands=(d.cands||[]).map(c=>{c=Object.assign(newCand(),c);delete c.storno;delete c.note;delete c.bdate;return c});return d});t.todos=t.todos||[];return t}
 let S=load();
 function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.trips)){s.trips=s.trips.map(fixTrip);if(EXAMPLE)s.trips.forEach(t=>t.days.forEach(d=>{const e=d.tour&&!d.alt&&EXAMPLE.days.find(x=>x.tour===d.tour);if(e){d.alt=e.alt;d.ll=e.ll}}));if(!s.trips.find(t=>t.id===s.active))s.active=s.trips[0]?.id||null;return s}}catch(e){}
@@ -310,7 +306,7 @@ function openPoints(t){const o=[];
   if(d.type==='ride'&&d.km==null)o.push({b:L+': Streckendaten fehlen',s:'Komoot-Tour verknüpfen und „Werte laden“.',i});
   if(hasNight(t,i)){const a=d.acc,sh=shiftOf(t,i);if(sh)o.push({b:L+': umbuchen',s:shiftTxt(t,i,sh),i});
    if(!a.name&&a.status!=='spontan')o.push({b:L+': Unterkunft in '+(d.to||d.from||'?')+' fehlt',s:d.cands.length?d.cands.length+' Option(en) gesammelt':'Suchlinks im Tag nutzen',i});
-   else if(a.status==='angefragt')o.push({b:L+': Antwort ausstehend – '+a.name,s:d.note||'',i});
+   else if(a.status==='angefragt')o.push({b:L+': Antwort ausstehend – '+a.name,s:d.note||'',i,req:1});
    else if(a.status==='offen')o.push({b:L+': noch nicht gebucht',s:a.name,i});
    if(a.name&&a.pp==null)o.push({b:L+': Preis fehlt',s:a.name,i});
    d.cands.forEach(c=>{if(c.status==='reserviert')o.push({b:L+': '+(c.name||'Option')+' reserviert – wählen oder stornieren',i})});}
@@ -455,7 +451,7 @@ function ridgeSVG(t,sel){const R=rideList(t);if(!R.length)return '';const RW=100
  if(hp)body+=`<circle cx="${hp.x}" cy="${hp.y}" r="${sm?3.5*F:5}" fill="var(--acc)" pointer-events="none"/><text x="${hp.x+(hp.x>RW-120?-9:9)}" y="${hp.y-6}" text-anchor="${hp.x>RW-120?'end':'start'}" font-size="${sm?11*F:13}" font-weight="800" fill="var(--acc-tx)" pointer-events="none">${nf(hp.a)} m</text>`;
  return h+'</defs>'+body}
 function readout(t,sel){const T=totals(t),R=rideList(t);
- if(sel==null||!R[sel])return {lbl:'Gesamte Tour',big:nf(T.km,1)+'<sup>km</sup>',side:`<b>${IC.up} ${nf(T.up)} hm</b> · ${IC.dn} ${nf(T.dn)} hm<br>${IC.time} ${hm(T.min)} h · ${T.rides} Etappe${T.rides===1?'':'n'}`};
+ if(sel==null||!R[sel])return {lbl:'Gesamte Tour',big:nf(T.km,1)+'<sup>km</sup>',side:`<b>${IC.up} ${nf(T.up)} hm</b> · ${T.rides} Etappe${T.rides===1?'':'n'} · ${T.nights} ${T.nights===1?'Nacht':'Nächte'}`};
  const r=R[sel].d;return {lbl:`Etappe ${sel+1} · ${dayLabel(t,R[sel].i)}`,big:nf(r.km,1)+'<sup>km</sup>',side:`<b>${IC.up} ${nf(r.up)} hm</b> · ${IC.dn} ${nf(r.dn)} hm<br>${IC.time} ${hm(r.min)} h${r.diff?' · '+esc(r.diff):''}${r.alt&&r.alt.length?'':' · Profil geschätzt'}`}}
 function setSel(k){const t=cur();if(!t)return;SEL=k;const o=readout(t,k);$('#rLbl').textContent=o.lbl;$('#rKm').innerHTML=o.big;$('#rSide').innerHTML=o.side;const s=$('#ridge');if(s){s.innerHTML=ridgeSVG(t,k);ridgeShow(k,true)}MAPSEL=k;mapHi(k)}
 function ridgeEdge(){const w=$('#rwrap');if(!w)return;const m=w.scrollWidth-w.clientWidth;w.classList.toggle('rs',m>1);w.classList.toggle('fl',w.scrollLeft>1);w.classList.toggle('fr',w.scrollLeft<m-1)}
@@ -467,10 +463,31 @@ let RDR=null;
 document.addEventListener('mousedown',e=>{const w=e.target.closest&&e.target.closest('#rwrap.rs');if(!w||e.button!==0)return;RDR={w,x:e.clientX,sl:w.scrollLeft,mv:false};e.preventDefault()});
 document.addEventListener('mousemove',e=>{if(!RDR)return;const dx=e.clientX-RDR.x;if(!RDR.mv&&Math.abs(dx)>5){RDR.mv=true;RDR.w.classList.add('grab')}if(RDR.mv)RDR.w.scrollLeft=RDR.sl-dx});
 document.addEventListener('mouseup',()=>{if(!RDR)return;if(RDR.mv)NOCLICK=Date.now()+300;RDR.w.classList.remove('grab');RDR=null});
-function stampHTML(t,d,i){const a=d.acc;if(!hasNight(t,i))return `<div class="stamp none">keine<br>Nacht</div>`;const dd=dayDate(t,i),dt=dd?dd.slice(8,10)+'.'+dd.slice(5,7):'Tag '+(i+1),pl=esc(String(d.to||d.from||'').slice(0,10));
- if(shiftOf(t,i))return `<div class="stamp open">umbuchen<b>${dt}</b>${pl}</div>`;
- if(a.status==='spontan')return `<div class="stamp sp">spontan<b>${dt}</b>${pl}</div>`;
- return a.status==='gebucht'?`<div class="stamp ok">gebucht<b>${dt}</b>${pl}</div>`:`<div class="stamp open">${esc(a.status==='offen'&&!a.name?'suchen':a.status)}<b>${dt}</b>${pl}</div>`}
+/* Ampel: Form + Farbe, Status als Text für Bildschirmleser; abgesagt wie offen */
+const DOT={gebucht:'ok',spontan:'ok',reserviert:'ok',angefragt:'req',Idee:'idea'};
+const dotHTML=st=>`<span class="dot ${DOT[st]||'open'}" title="${esc(st||'offen')}" aria-hidden="true"></span><span class="sr">${esc(st||'offen')}</span>`;
+/* Nacht: „Nacht · Fr → Sa“; gestrichelt, solange nicht gebucht (oder umbuchen) */
+function stayHTML(t,d,i){const a=d.acc,dd=dayDate(t,i),q=!!shiftOf(t,i)||!['gebucht','spontan'].includes(a.status),camp=a.kind==='camp';
+ const wd=x=>wdOf(x).slice(0,2),sn=dd?`Nacht · ${wd(dd)} → ${wd(addDays(dd,1))}`:'Nacht';
+ const sub=[[a.pp!=null?eur(num(a.pp))+' p. P.':'',camp?'Camping':a.bf==='ja'?'Frühstück inkl.':a.bf==='nein'?'ohne Frühstück':''],[a.by?esc(a.by):'',d.cands.length?d.cands.length+' Option(en)':'']].map(z=>z.filter(Boolean).join(' · ')).filter(Boolean).map(x=>`<div class="sub">${x}</div>`).join('');
+ return `<div class="stay${q?' q':''}"><div class="bed">${camp?IC.tent:IC.bed}</div><div class="si"><div class="sn">${sn}</div><div class="nm">${a.name&&safeUrl(a.link)?`<a class="nml" href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener">${esc(a.name)}<span aria-hidden="true"> ↗</span></a>`:a.name?esc(a.name):a.status==='spontan'?'Platz vor Ort':'Unterkunft noch offen'}</div>${sub}</div></div>`}
+/* Tageslicht am Etappenziel: NOAA „General Solar Position Calculations“ (gml.noaa.gov/grad/solcalc/solareqns.PDF), Zenit 90,833°; Uhrzeit des Geräts */
+const GO='09:00',toMin=s=>{const m=String(s||'').match(/^(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null},goOf=(t,d)=>(d&&d.go)||t.go||GO,hmS=m=>(m<0?'−':'')+hm(Math.abs(Math.round(m)));
+function sunTimes(iso,lat,lng){if(!iso||lat==null||lng==null)return null;const [y,mo,da]=iso.split('-').map(Number),u=Date.UTC(y,mo-1,da);if(isNaN(u))return null;
+ const L=(y%4===0&&y%100!==0)||y%400===0?366:365,N=Math.round((u-Date.UTC(y,0,1))/864e5)+1,g=2*Math.PI/L*(N-1),
+ eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),
+ dc=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),
+ p=lat*Math.PI/180,c=Math.cos(90.833*Math.PI/180)/(Math.cos(p)*Math.cos(dc))-Math.tan(p)*Math.tan(dc);if(!(c>-1&&c<1))return null;
+ const ha=Math.acos(c)*180/Math.PI,m0=new Date(y,mo-1,da).getTime(),loc=m=>Math.round((u+m*6e4-m0)/6e4);
+ return {rise:loc(720-4*(lng+ha)-eq),set:loc(720-4*(lng-ha)-eq)}}
+function sunHTML(t,d,i){const s=sunTimes(dayDate(t,i),num(d.eLat??d.sLat),num(d.eLng??d.sLng)),min=num(d.min);if(!s||!(min>0))return '';
+ const s0=toMin(goOf(t,d))??540,s1=s0+min,buf=s.set-s1,lo=Math.min(240,s.rise-30,s0),hi=Math.max(1320,s.set+30,s1),P=m=>(m-lo)/(hi-lo)*100,f=x=>x.toFixed(2);
+ const cols=buf>=0?`${s0-lo}fr minmax(max-content,${min}fr) minmax(max-content,${buf}fr) ${hi-s.set}fr`:`${s0-lo}fr minmax(max-content,${min}fr) max-content ${hi-s1}fr`;
+ const tr='☀\uFE0E '+hm(s.rise),ts='☾\uFE0E '+hm(s.set),tg='Start '+hm(s0),te=hm(s1),W=x=>x.length*2+1;
+ const cs=Math.max(P(s0),W(tr)+W(tg)/2),up=100-W(ts)-W(te)/2,ce=Math.min(Math.max(P(s1),cs+W(tg)/2+W(te)/2),up),showE=ce>=cs+W(tg)/2+W(te)/2-.01;
+ return `<div class="sunl"><div class="sunv" style="grid-template-columns:${cols}"><span></span><b>${hm(min)} h</b><span class="buf${buf<0?' neg':''}">Puffer ${hmS(buf)} h</span><span></span></div>
+ <div class="sunt" aria-hidden="true"><i style="left:${f(P(s.rise))}%;width:${f(P(s.set)-P(s.rise))}%"></i><b style="left:${f(P(s0))}%;width:${f(P(s1)-P(s0))}%"></b></div>
+ <div class="sunk"><span class="l">${tr}</span><span class="g" style="left:${f(cs)}%">${tg}</span>${showE?`<span class="e" style="left:${f(ce)}%">${te}</span>`:''}<span class="r">${ts}</span></div></div>`}
 function miniSVG(d){const p=profOf(d),a=p.alt,mn=Math.min(...a),mx=Math.max(...a),W=300,H=58,c=cColor(d.country);
  const pts=a.map((v,j)=>[(j/(a.length-1)*W).toFixed(1),(H-3-(v-mn)/((mx-mn)||1)*(H-10)).toFixed(1)]).map(q=>q.join(',')).join(' ');
  return `<svg class="mini" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}" fill="${c}" opacity=".18"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" vector-effect="non-scaling-stroke" ${p.real?'':'stroke-dasharray="5 4"'}/></svg>
@@ -478,13 +495,13 @@ function miniSVG(d){const p=profOf(d),a=p.alt,mn=Math.min(...a),mx=Math.max(...a
 function dayCard(t,d,i){const R=rideList(t),k=R.findIndex(r=>r.i===i),ride=k>=0,a=d.acc,night=hasNight(t,i),date=dayDate(t,i);
  const dest=d.type==='rest'?(d.to||d.from):(d.to||d.from);
  return `<article class="day ${d.type}" data-act="day" data-i="${i}" data-k="${k}" style="--c:${cColor(d.country)}" tabindex="0" role="button" aria-label="${esc((ride?'Etappe '+(k+1):dayName(t,i))+' '+(dest||''))} bearbeiten">
- <div class="meta"><span>${ride?'Etappe '+(k+1):dayName(t,i)}</span><span>${date?wdOf(date).slice(0,2)+' '+dShort(date):'Tag '+(i+1)}</span></div>
+ <div class="meta"><span>${ride?'Etappe '+(k+1):dayName(t,i)}${ride&&d.tour?`<a class="kmt" href="${tourUrl(d.tour)}" target="_blank" rel="noopener" aria-label="Etappe ${k+1} in Komoot öffnen" title="Etappe in Komoot">${IC.route}</a>`:''}</span><span>${date?wdOf(date).slice(0,2)+' '+dShort(date):'Tag '+(i+1)}</span></div>
  <div class="dest">${dest?esc(dest).replace(/\//g,'/<wbr>'):'<span class="ph">Ort offen</span>'}</div>
  <div class="from">${ride?(d.from?'aus '+esc(d.from):'<span class="ph">Start offen</span>'):esc(d.from&&d.to&&d.from!==d.to?d.from+' → '+d.to:'')}${d.country?' · '+esc(d.country):''}</div>
- ${ride?`<div class="stats num"><div><b>${d.km!=null?nf(d.km,1):'–'}</b><small>km</small></div><div><b>${hm(d.min)}</b><small>${IC.time} h</small></div><div><b>${nf(d.up)}</b><small>${IC.up} hm</small></div><div><b>${nf(d.dn)}</b><small>${IC.dn} hm</small></div></div>${d.km!=null?miniSVG(d):''}`:''}
- ${night?`<div class="stay">${stampHTML(t,d,i)}<div><div class="nm">${a.kind==='camp'?IC.tent+' ':''}${a.name?esc(a.name):a.status==='spontan'?'Platz vor Ort':'Unterkunft noch offen'}</div>${[[a.pp!=null?eur(num(a.pp))+' p. P.':'',a.kind==='camp'?'Camping':a.bf==='ja'?'Frühstück inkl.':a.bf==='nein'?'ohne Frühstück':''],[a.by?esc(a.by):'',d.cands.length?d.cands.length+' Option(en)':'']].map(z=>z.filter(Boolean).join(' · ')).filter(Boolean).map(x=>`<div class="sub">${x}</div>`).join('')}</div></div>`:''}
- ${(()=>{const sh=night&&shiftOf(t,i);return sh?`<div class="note shift" role="status">${IC.warn} ${esc(shiftTxt(t,i,sh))}</div>`:''})()}${d.note?`<div class="note">${esc(d.note)}</div>`:''}
- <div class="acts">${d.tour?`<a class="pill k" href="${tourUrl(d.tour)}" target="_blank" rel="noopener">Komoot ↗</a>`:''}${safeUrl(a.link)?`<a class="pill" href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener">Unterkunft ↗</a>`:''}${night?searchLinks(t,i):''}</div></article>`}
+ ${ride?sunHTML(t,d,i):''}${ride?`<div class="stats num"><div><b>${d.km!=null?nf(d.km,1):'–'}</b><small>km</small></div><div><b>${hm(d.min)}</b><small>${IC.time} h</small></div><div><b>${nf(d.up)}</b><small>${IC.up} hm</small></div><div><b>${nf(d.dn)}</b><small>${IC.dn} hm</small></div></div>${d.km!=null?miniSVG(d):''}`:''}
+ ${night?stayHTML(t,d,i):''}
+ ${(()=>{const sh=night&&shiftOf(t,i);return sh?`<div class="note shift" role="status">${IC.warn} ${esc(shiftTxt(t,i,sh))}</div>`:''})()}
+</article>`}
 /* Karte: Relief aus Höhendaten (Terrain Tiles, Terrarium-Format) im Browser schattiert – ohne Ortsnamen; Route aus Komoot, Etappen anklickbar */
 const TERR='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 function merc(la,lo,z){const n=256*2**z,r=la*Math.PI/180;return [(lo+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n]}
@@ -615,7 +632,7 @@ function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();I
  ${N.length?` <div class="sum"><div><small>p. P. · ${T.nights} Nächte${T.missingPrice?' · '+T.missingPrice+' ohne Preis':''}</small><div class="big num">${nf(T.pp,0)} €</div></div><div class="r"><small>${T.booked} von ${T.nights} gebucht${T.spont?' · '+T.spont+' spontan':''}</small><div class="mid num">${eur(T.total)}</div><small>gesamt, ${nf(num(t.persons))} Pers.</small></div></div>
  <details class="det panel"><summary>Unterkünfte</summary><div class="tscroll">${costTable(t,T)}</div></details>`:'<p class="muted">Noch keine Nächte geplant.</p>'}</section>
  <section class="blk" id="todo"><p class="lbl">Planungsstand</p>
- <ul class="todo">${op.map(x=>`<li class="${x.soft?'soft':''}" ${x.i!=null?`data-act="day" data-i="${x.i}" tabindex="0" role="button"`:x.edit?'data-act="edit" tabindex="0" role="button"':''}><i class="ring"></i><div><b>${esc(x.b)}</b>${x.s?`<span>${esc(x.s)}</span>`:''}</div></li>`).join('')}
+ <ul class="todo">${op.map(x=>`<li class="${x.soft?'soft':x.req?'req':''}" ${x.i!=null?`data-act="day" data-i="${x.i}" tabindex="0" role="button"`:x.edit?'data-act="edit" tabindex="0" role="button"':''}><i class="ring"></i><div><b>${esc(x.b)}</b>${x.s?`<span>${esc(x.s)}</span>`:''}</div></li>`).join('')}
  ${t.todos.map(x=>`<li class="${x.done?'done':''}"><label class="ck"><input type="checkbox" data-todo="${x.id}"${x.done?' checked':''} aria-label="erledigt"><i class="ring"></i></label><div><b>${esc(x.text)}</b></div><button type="button" class="x" data-act="todo-del" data-id="${x.id}" aria-label="Aufgabe löschen">✕</button></li>`).join('')}</ul>
  <div class="addtodo"><input id="todoIn" placeholder="Eigene Aufgabe, z. B. Zugtickets" aria-label="Neue Aufgabe" enterkeyhint="done"><button type="button" class="btn primary" data-act="todo-add">+</button></div></section>
  <section class="blk" id="mehr" aria-label="Mehr"><div class="actgrid">
@@ -635,7 +652,7 @@ function markOn(){const r=$('#rail');if(!r)return;const k=SEL==null?null:SEL;let
  if(!tgt){const mid=r.scrollLeft+r.clientWidth/2;let bd=1e9;r.querySelectorAll('.day').forEach(c=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;tgt=c}})}
  r.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===tgt))}
 function costTable(t,T){const rows=t.days.map((d,i)=>({d,i})).filter(x=>hasNight(t,x.i));
- return `<table><thead><tr><th>Nacht</th><th>Ort</th><th>Unterkunft</th>${t.tent?'<th>Art</th>':''}<th>Status</th><th class="r">p. P.</th><th class="r">gesamt</th></tr></thead><tbody>${rows.map(({d,i})=>{const a=d.acc;return `<tr data-act="day" data-i="${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(dayLabel(t,i)+' '+(d.to||d.from||''))} bearbeiten"><td>${dayLabel(t,i)}</td><td>${esc(d.to||d.from)}</td><td>${esc(a.name)||'<span class="muted">'+(a.status==='spontan'?'vor Ort':'offen')+'</span>'}</td>${t.tent?`<td>${a.kind==='camp'?'Camping':'Haus'}</td>`:''}<td>${a.status==='gebucht'?'<span class="tag ok">gebucht</span>':a.status==='angefragt'?'<span class="tag req">angefragt</span>':a.status==='spontan'?'<span class="tag ok">spontan</span>':'<span class="tag open">offen</span>'}</td><td class="r">${a.pp!=null?eur(num(a.pp)):'–'}</td><td class="r">${a.pp!=null?eur(num(a.pp)*(num(t.persons)||0)):'–'}</td></tr>`}).join('')}</tbody>
+ return `<table><thead><tr><th>Nacht</th><th>Ort</th><th>Unterkunft</th>${t.tent?'<th>Art</th>':''}<th><span class="sr">Status</span></th><th class="r">p. P.</th><th class="r">gesamt</th></tr></thead><tbody>${rows.map(({d,i})=>{const a=d.acc;return `<tr data-act="day" data-i="${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(dayLabel(t,i)+' '+(d.to||d.from||''))} bearbeiten"><td>${dayLabel(t,i)}</td><td>${esc(d.to||d.from)}</td><td>${esc(a.name)||'<span class="muted">'+(a.status==='spontan'?'vor Ort':'offen')+'</span>'}</td>${t.tent?`<td>${a.kind==='camp'?'Camping':'Haus'}</td>`:''}<td>${dotHTML(a.status==='entfällt'?'offen':a.status)}</td><td class="r">${a.pp!=null?eur(num(a.pp)):'–'}</td><td class="r">${a.pp!=null?eur(num(a.pp)*(num(t.persons)||0)):'–'}</td></tr>`}).join('')}</tbody>
  <tfoot><tr><td colspan="${t.tent?5:4}">Summe</td><td class="r">${eur(T.pp)}</td><td class="r">${eur(T.total)}</td></tr></tfoot></table><p class="muted">Nicht enthalten: An- und Rückreise, Verpflegung.</p>`}
 
 /* ---------- Ebenen (ohne <dialog>) ---------- */
@@ -655,7 +672,7 @@ function wizRender(){const t=W.t;
   <div class="kbox" id="wKbox"><p id="wKmsg">${rides?rides+' Etappen übernommen. Erneut laden aktualisiert km, Zeit und Höhenmeter; eigene Ortsnamen und Unterkünfte bleiben.':'Die Sammlung muss in Komoot öffentlich sein. Je Tour entsteht eine Etappe, sortiert nach „Tag 1, Tag 2 …“ im Tournamen.'}</p><button type="button" class="btn primary sm" data-act="w-import" id="wImp">⟳ Etappen aus Komoot laden</button></div>
   <div class="fsec">Reise</div><label class="f s4">Name der Reise *<input id="wName" value="${esc(t.name)}" placeholder="z. B. Alpencross 2027"></label>
   <div class="s4 dates">${W.mode==='new'?`<label class="f">Anreise<input type="date" id="wArrD" value="${esc(t.arrDate||'')}"></label><label class="f">Rückreise<input type="date" id="wEnd" value="${esc(t.endDate||'')}"></label>
-  <label class="f">Start<input type="date" id="wStart" value="${esc(t.first||'')}"></label><label class="f">Ruhetag<input type="date" id="wRest" value="${esc(t.restDate||'')}"></label>`:`<label class="f">Start<input type="date" id="wStart" value="${esc(t.start)}"></label><span></span>`}
+  <label class="f">Start<input type="date" id="wStart" value="${esc(t.first||'')}"></label><label class="f">Ruhetag<input type="date" id="wRest" value="${esc(t.restDate||'')}"></label><label class="f">Abfahrt<input type="time" id="wGo" value="${esc(t.go||GO)}"></label><span></span>`:`<label class="f">Start<input type="date" id="wStart" value="${esc(t.start)}"></label><label class="f">Abfahrt<input type="time" id="wGo" value="${esc(t.go||GO)}"></label>`}
   <label class="f">Personen<input type="number" min="1" max="30" id="wPers" value="${esc(t.persons)}"></label><label class="f">Zimmer<input type="number" min="1" max="20" id="wRooms" value="${esc(t.rooms??1)}"></label>
   <label class="f">Zelt<select id="wTent"><option value="nein">nein</option><option value="ja"${t.tent?' selected':''}>ja</option></select></label><label class="f">Zelte<input type="number" min="1" max="20" id="wTents" value="${esc(t.tents??1)}"${t.tent?'':' disabled'}></label></div>
   <label class="f s4">Beschreibung<textarea id="wNotes" rows="2" placeholder="Kurzbeschreibung für die Übersicht">${esc(t.notes)}</textarea></label></div>`}
@@ -672,7 +689,7 @@ function wizRender(){const t=W.t;
   <label class="f">Preis p. P. (€)<input data-k="pp" value="${a.pp??''}" inputmode="decimal"></label><label class="f">Frühstück<select data-k="bf"><option value=""></option><option value="ja"${a.bf==='ja'?' selected':''}>ja</option><option value="nein"${a.bf==='nein'?' selected':''}>nein</option></select></label>
   <label class="f">Status<select data-k="status">${astat(t,a).map(s=>`<option${a.status===s?' selected':''}>${s}</option>`).join('')}</select></label><label class="f">Gebucht von<input data-k="by" value="${esc(a.by)}"></label></div></div>`}).join(''):'<p class="muted">Keine Nächte – erst Tage anlegen.</p>'}}
 function wizRead(){const t=W.t;
- if(W.step===1){t.name=$('#wName').value.trim();if(W.mode==='new'){t.arrDate=$('#wArrD').value;t.first=$('#wStart').value;t.endDate=$('#wEnd').value;t.restDate=$('#wRest').value;t.start=t.arrDate||t.first}else t.start=$('#wStart').value;t.persons=num($('#wPers').value)||1;t.rooms=Math.max(1,Math.round(num($('#wRooms').value)||1));t.tent=$('#wTent').value==='ja';t.tents=Math.max(1,Math.round(num($('#wTents').value)||1));t.komoot=$('#wKomoot').value.trim();t.notes=$('#wNotes').value.trim();
+ if(W.step===1){t.name=$('#wName').value.trim();if(W.mode==='new'){t.arrDate=$('#wArrD').value;t.first=$('#wStart').value;t.endDate=$('#wEnd').value;t.restDate=$('#wRest').value;t.start=t.arrDate||t.first}else t.start=$('#wStart').value;t.persons=num($('#wPers').value)||1;t.rooms=Math.max(1,Math.round(num($('#wRooms').value)||1));t.tent=$('#wTent').value==='ja';t.tents=Math.max(1,Math.round(num($('#wTents').value)||1));t.komoot=$('#wKomoot').value.trim();t.go=$('#wGo').value||GO;t.notes=$('#wNotes').value.trim();
 }
  else if(W.step===2){document.querySelectorAll('#wBody [data-row]').forEach(tr=>{const d=t.days[+tr.dataset.row];tr.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k,v=el.value.trim();
   d[k]=k==='km'?num(v):k==='up'||k==='dn'?num(v):k==='min'?parseHM(v):v})})}
@@ -717,7 +734,7 @@ function dayRender(){const t=cur(),d=D.d,a=d.acc,i=D.i,night=i<t.days.length-1;
  <label class="f">Ziel<input id="dTo" value="${esc(d.to)}"></label><label class="f">Land<input id="dCountry" value="${esc(d.country)}"></label>
  ${t.start?`<label class="f">Datum<input type="date" id="dDate" value="${dayDate(t,i)}" min="${t.start}" max="${dayDate(t,t.days.length-1)}"></label><span></span>`:''}</div>
  <div class="fsec">Strecke</div><input type="hidden" id="dTour" value="${esc(d.tour)}">${d.tour?`<div class="s4 tbtns"><button type="button" class="btn" data-act="d-load" id="dLoad">⟳ Werte laden</button><a class="btn" href="${tourUrl(d.tour)}" target="_blank" rel="noopener">Tour ↗</a></div>`:''}
- <label class="f">Schwierigkeit<select id="dDiff">${['','Leicht','Mittel','Schwer'].map(s=>`<option${d.diff===s?' selected':''}>${s}</option>`).join('')}</select></label><span></span>
+ <label class="f">Schwierigkeit<select id="dDiff">${['','Leicht','Mittel','Schwer'].map(s=>`<option${d.diff===s?' selected':''}>${s}</option>`).join('')}</select></label><label class="f">Abfahrt<input type="time" id="dGo" value="${esc(goOf(t,d))}"></label>
  <label class="f">km<input id="dKm" value="${d.km??''}" inputmode="decimal"></label><label class="f"><span>${IC.time} h</span><input id="dMin" placeholder="h:mm" value="${d.min!=null?hm(d.min):''}"></label><label class="f"><span>${IC.up} hm</span><input id="dUp" placeholder="hm" value="${d.up!=null?Math.round(d.up):''}"></label><label class="f"><span>${IC.dn} hm</span><input id="dDn" placeholder="hm" value="${d.dn!=null?Math.round(d.dn):''}"></label>
  ${night?'':`<label class="f s4 note-f"><input id="dNote" value="${esc(d.note)}" placeholder="Notiz" aria-label="Notiz"></label>`}
  ${night?`<div class="fsec">Unterkunft</div>${(()=>{const sh=shiftOf(t,i);return sh?`<div class="kbox err" id="dShift"><p>${IC.warn} ${esc(shiftTxt(t,i,sh))}</p><button type="button" class="btn sm" data-act="d-rebook">Umgebucht</button></div>`:''})()}<div class="kbox srch"><p>Suche in ${esc(d.to||d.from||'?')}${dayDate(t,i)?' für '+dShort(dayDate(t,i))+'–'+dShort(addDays(dayDate(t,i),1)):''}, ${nf(num(t.persons))} Personen, ${roomsOf(t,i,d)} Zimmer${t.tent?', '+tentsOf(t)+(tentsOf(t)>1?' Zelte':' Zelt'):''}:</p>${searchLinks(t,i,d)||'<span>Erst Ziel eintragen.</span>'}</div>
@@ -754,6 +771,7 @@ function accCard(o,k){const ch=k===null,t=cur(),P=num(t.persons)||1,R=roomsOf(t,
  <label class="f">Gesamt<input data-k="tot" placeholder="€" value="${o.pp!=null?fIn(num(o.pp)*P):''}" inputmode="decimal"></label></div></div>`}
 function dayRead(){const d=D.d,v=id=>{const e=document.getElementById(id);return e?e.value.trim():null};
  Object.assign(d,{type:v('dType'),from:v('dFrom'),to:v('dTo'),country:v('dCountry'),diff:v('dDiff'),km:num(v('dKm')),min:parseHM(v('dMin')),up:num(v('dUp')),dn:num(v('dDn')),note:v('dNote')});
+ {const g=v('dGo');if(g!=null){const t=cur();d.go=g&&g!==(t.go||GO)?g:''}}
  const ref=parseKomoot(v('dTour'));d.tour=ref&&ref.kind==='tour'?ref.id:v('dTour');
  if(document.getElementById('aName')){const rd=(card,base)=>{card.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;if(k==='tot')return;const x=e.value.trim();base[k]=k==='pp'?num(x):x});if(base.kind==='camp')base.bf='';return base};
   rd(document.querySelector('#dBody [data-acc]'),d.acc);
