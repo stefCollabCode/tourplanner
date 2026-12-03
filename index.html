@@ -231,7 +231,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.54 „Höhenlinie“ · 01.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.55 „Höhenlinie“ · 03.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -644,12 +644,14 @@ function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();I
   <button type="button" class="tile danger" data-act="del-trip"><b>✕</b>Reise löschen</button></div></section>`;
  MAPSEL=SEL;if(R.length){$('#ridge').innerHTML=ridgeSVG(t,SEL);ridgeShow(SEL,false);$('#rwrap').addEventListener('scroll',ridgeEdge,{passive:true})}
  mapFit();layoutBadges();drawRelief();
- const rail=$('#rail');const pick=()=>{if(Date.now()<LOCK)return;const mid=rail.scrollLeft+rail.clientWidth/2;let best=null,bd=1e9;rail.querySelectorAll('.day').forEach(c=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=c}});
+ const rail=$('#rail');const pick=()=>{if(Date.now()<LOCK)return;const best=railPick(rail);
   if(!best)return;rail.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===best));const k=+best.dataset.k,nk=k>=0?k:null;if(nk!==SEL)setSel(nk)};
  rail.addEventListener('scroll',()=>{clearTimeout(pick.h);pick.h=setTimeout(pick,90)},{passive:true});
  if(SEL!=null){const c=rail.querySelector(`.day[data-k="${SEL}"]`);if(c)rail.scrollLeft=c.offsetLeft-(rail.clientWidth-c.clientWidth)/2}markOn()}
+/* Aktive Karte: am Anfang der Leiste die erste (z. B. Anreise), sonst die nächst der Mitte */
+function railPick(r){const C=[...r.querySelectorAll('.day')];if(!C.length)return null;if(r.scrollLeft<=2)return C[0];const mid=r.scrollLeft+r.clientWidth/2;let best=null,bd=1e9;C.forEach(c=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=c}});return best}
 function markOn(){const r=$('#rail');if(!r)return;const k=SEL==null?null:SEL;let tgt=k!=null?r.querySelector(`.day[data-k="${k}"]`):null;
- if(!tgt){const mid=r.scrollLeft+r.clientWidth/2;let bd=1e9;r.querySelectorAll('.day').forEach(c=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;tgt=c}})}
+ if(!tgt)tgt=railPick(r);
  r.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===tgt))}
 function costTable(t,T){const rows=t.days.map((d,i)=>({d,i})).filter(x=>hasNight(t,x.i));
  return `<table><thead><tr><th>Nacht</th><th>Ort</th><th>Unterkunft</th>${t.tent?'<th>Art</th>':''}<th><span class="sr">Status</span></th><th class="r">p. P.</th><th class="r">gesamt</th></tr></thead><tbody>${rows.map(({d,i})=>{const a=d.acc;return `<tr data-act="day" data-i="${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(dayLabel(t,i)+' '+(d.to||d.from||''))} bearbeiten"><td>${dayLabel(t,i)}</td><td>${esc(d.to||d.from)}</td><td>${esc(a.name)||'<span class="muted">'+(a.status==='spontan'?'vor Ort':'offen')+'</span>'}</td>${t.tent?`<td>${a.kind==='camp'?'Camping':'Haus'}</td>`:''}<td>${dotHTML(a.status==='entfällt'?'offen':a.status)}</td><td class="r">${a.pp!=null?eur(num(a.pp)):'–'}</td><td class="r">${a.pp!=null?eur(num(a.pp)*(num(t.persons)||0)):'–'}</td></tr>`}).join('')}</tbody>
