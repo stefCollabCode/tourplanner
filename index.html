@@ -208,6 +208,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  <a href="#mehr" data-go="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr</a>
 </nav>
 <input type="file" id="fileImp" accept=".json,application/json" hidden>
+<input type="file" id="fileGpx" multiple hidden><!-- ohne accept: iOS lässt .gpx sonst teils nicht auswählen; Prüfung beim Einlesen -->
 
 <div class="modal" id="mWiz" hidden><form onsubmit="return false">
  <div class="dlg-head"><h3 id="wTitle">Neue Reise</h3><button type="button" class="btn ghost" data-act="w-cancel" aria-label="Schließen">✕</button></div>
@@ -231,7 +232,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.57 „Höhenlinie“ · 04.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.58 „Höhenlinie“ · 04.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -267,9 +268,27 @@ const safeUrl=s=>isUrl(s)?String(s).trim():'';
 const newAcc=()=>({name:'',addr:'',link:'',pp:null,bf:'',status:'offen',by:'',kind:''});
 const newCand=()=>({name:'',addr:'',link:'',pp:null,bf:'',status:'Idee',by:'',kind:''});
 const ASTAT=['offen','angefragt','gebucht','spontan','entfällt'],CSTAT=['Idee','angefragt','reserviert','abgesagt'];
-const newDay=(type='ride')=>({id:uid(),type,from:'',to:'',km:null,min:null,up:null,dn:null,diff:'',country:'',tour:'',note:'',sLat:null,sLng:null,eLat:null,eLng:null,alt:null,ll:null,go:'',acc:newAcc(),cands:[]});
+const newDay=(type='ride')=>({id:uid(),type,from:'',to:'',km:null,min:null,up:null,dn:null,diff:'',country:'',tour:'',note:'',sLat:null,sLng:null,eLat:null,eLng:null,alt:null,ll:null,go:'',gpx:'',acc:newAcc(),cands:[]});
 const newTrip=()=>({id:uid(),name:'',start:'',persons:2,rooms:1,tent:false,tents:1,komoot:'',notes:'',go:'09:00',days:[],todos:[]});
-function fixTrip(t){t=Object.assign(newTrip(),t||{});t.days=(t.days||[]).map(d=>{d=Object.assign(newDay(d.type||'ride'),d);delete d.sub;delete d.rooms;d.acc=Object.assign(newAcc(),d.acc||{});delete d.acc.storno;delete d.acc.note;d.cands=(d.cands||[]).map(c=>{c=Object.assign(newCand(),c);delete c.storno;delete c.note;delete c.bdate;return c});return d});t.todos=t.todos||[];return t}
+/* Eingelesene Daten (Browser-Speicher, Reise-Datei) bereinigen: nur erwartete Typen und Werte, damit fremde Dateien keinen Code einschleusen */
+const ID_RE=/^[A-Za-z0-9_-]{1,40}$/,DATE_RE=/^\d{4}-\d{2}-\d{2}$/,TIME_RE=/^\d{1,2}:\d{2}$/;
+const sId=v=>ID_RE.test(String(v??''))?String(v):uid();
+const sStr=(v,max=2000)=>v==null||typeof v==='object'?'':String(v).slice(0,max);
+const sDate=v=>DATE_RE.test(String(v??''))&&!isNaN(new Date(v+'T12:00:00'))?String(v):'';
+const sTime=v=>TIME_RE.test(String(v??''))?String(v):'';
+const sNum=v=>typeof v==='number'?(isFinite(v)?v:null):typeof v==='string'?num(v):null;
+const sOne=(v,list,def)=>list.includes(v)?v:def;
+const fin=v=>typeof v==='number'&&isFinite(v);
+const sAlt=a=>Array.isArray(a)&&a.length>1&&a.length<=5000&&a.every(fin)?a:null;
+const sLL=a=>Array.isArray(a)&&a.length>1&&a.length<=5000&&a.every(q=>Array.isArray(q)&&q.length===2&&q.every(fin))?a:null;
+function fixPlace(o,base,stats){o=Object.assign(base,o&&typeof o==='object'?o:{});for(const k of ['name','addr','link','by'])o[k]=sStr(o[k]);o.pp=sNum(o.pp);o.bf=sOne(o.bf,['','ja','nein'],'');o.kind=sOne(o.kind,['','camp'],'');o.status=sOne(o.status,stats,stats[0]);
+ delete o.storno;delete o.note;if(o.bdate!==undefined){const b=sDate(o.bdate);if(b)o.bdate=b;else delete o.bdate}return o}
+function fixDay(d){d=d&&typeof d==='object'?d:{};d=Object.assign(newDay(sOne(d.type,['ride','rest','travel'],'ride')),d);d.type=sOne(d.type,['ride','rest','travel'],'ride');d.id=sId(d.id);delete d.sub;delete d.rooms;
+ for(const k of ['from','to','diff','country','tour','note','gpx'])d[k]=sStr(d[k]);for(const k of ['km','min','up','dn','sLat','sLng','eLat','eLng'])d[k]=sNum(d[k]);d.go=sTime(d.go);d.alt=sAlt(d.alt);d.ll=sLL(d.ll);
+ d.acc=fixPlace(d.acc,newAcc(),ASTAT);d.cands=(Array.isArray(d.cands)?d.cands:[]).map(c=>{c=fixPlace(c,newCand(),CSTAT);delete c.bdate;return c});return d}
+function fixTrip(t){t=Object.assign(newTrip(),t&&typeof t==='object'?t:{});t.id=sId(t.id);for(const k of ['name','komoot','notes','file','savedHash'])t[k]=sStr(t[k]);t.start=sDate(t.start);t.go=sTime(t.go)||'09:00';
+ t.persons=sNum(t.persons)??2;t.rooms=sNum(t.rooms)??1;t.tents=sNum(t.tents)??1;t.tent=!!t.tent;t.savedAt=sNum(t.savedAt);
+ t.days=(Array.isArray(t.days)?t.days:[]).map(fixDay);t.todos=(Array.isArray(t.todos)?t.todos:[]).filter(x=>x&&typeof x==='object').map(x=>({id:sId(x.id),text:sStr(x.text,500),done:!!x.done}));return t}
 let S=load();
 function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.trips)){s.trips=s.trips.map(fixTrip);if(EXAMPLE)s.trips.forEach(t=>t.days.forEach(d=>{const e=d.tour&&!d.alt&&EXAMPLE.days.find(x=>x.tour===d.tour);if(e){d.alt=e.alt;d.ll=e.ll}}));if(!s.trips.find(t=>t.id===s.active))s.active=s.trips[0]?.id||null;return s}}catch(e){}
  const t=EXAMPLE?[fixTrip(clone(EXAMPLE))]:[];return {v:2,active:t[0]?.id||null,trips:t}}
@@ -282,6 +301,11 @@ const dWk=iso=>wdOf(iso).slice(0,2)+' '+dShort(iso);
 const shiftTxt=(t,i,sh)=>`${t.days[i].acc.name||'Unterkunft'}: ${sh.st==='gebucht'?'gebucht':'angefragt'} für Nacht ${dWk(sh.old)}, jetzt ${dWk(sh.now)}`;
 function save(){S.trips.forEach(syncBD);try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Speichern im Browser nicht möglich: '+e.message,6000)}}
 const cur=()=>S.trips.find(t=>t.id===S.active)||null;
+/* Sicherungs-Erinnerung: Stand der Reise beim letzten „Reise speichern“/„Reise laden“ (Prüfsumme ohne Dateiname und Sicherungsangaben) */
+function tripHash(t){const s=JSON.stringify(t,(k,v)=>k==='file'||k==='savedHash'||k==='savedAt'?undefined:v);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function backupState(t){if(!t||!t.days.length||(t.savedHash&&t.savedHash===tripHash(t)))return null;
+ return {b:t.savedHash?'Änderungen noch nicht gesichert':'Reise noch nie gesichert',s:(t.savedAt?'Letzte Sicherung: '+new Date(t.savedAt).toLocaleDateString('de-DE')+'. ':'')+'Daten im Browser können verloren gehen (Safari löscht sie z. B. nach 7 Tagen ohne Besuch). Antippen zum Speichern.'}}
+const markSaved=t=>{syncBD(t);t.savedHash=tripHash(t);t.savedAt=Date.now()};
 const dayDate=(t,i)=>t.start?addDays(t.start,i):'';
 const roomsOf=t=>Math.max(1,Math.round(num(t.rooms)||1));
 const tentsOf=t=>Math.max(1,Math.round(num(t.tents)||1));
@@ -298,7 +322,7 @@ function totals(t){const r=t.days.filter(d=>d.type==='ride');const s=k=>r.reduce
  let pp=0,booked=0,spont=0,nights=0,missingPrice=0;t.days.forEach((d,i)=>{if(!hasNight(t,i))return;nights++;if(d.acc.pp==null)missingPrice++;pp+=num(d.acc.pp)||0;if(d.acc.status==='gebucht')booked++;if(d.acc.status==='spontan')spont++});
  const kms=r.map(d=>d.km).filter(x=>x!=null);
  return {rides:r.length,km:s('km'),up:s('up'),dn:s('dn'),min:s('min'),pp,total:pp*(num(t.persons)||0),nights,booked,spont,missingPrice,kmMin:kms.length?Math.min(...kms):null,kmMax:kms.length?Math.max(...kms):null,maxUp:Math.max(0,...r.map(d=>num(d.up)||0)),countries:[...new Set(t.days.map(d=>d.country).filter(Boolean))]}}
-function openPoints(t){const o=[];
+function openPoints(t){const o=[];const bk=backupState(t);if(bk)o.push({b:bk.b,s:bk.s,exp:1});
  if(!t.start)o.push({b:'Startdatum fehlt',s:'Ohne Datum gibt es keine Suchlinks mit Reisedaten.',edit:1});
  if(!t.days.length)o.push({b:'Noch keine Tage angelegt',s:'Etappen aus Komoot übernehmen oder Tage hinzufügen.',edit:1});
  t.days.forEach((d,i)=>{const L=dayLabel(t,i);
@@ -332,40 +356,64 @@ async function komootTours(ref,status){let items=[];
   const out=[];try{out.title=String((await getJSON(`https://api.komoot.de/v007/collections/${ref.id}`)).name||'').trim()}catch(e){}for(let k=0;k<items.length;k++){status('Tour '+(k+1)+' von '+items.length+' …');let te=null;try{te=await tourEnd(items[k].id)}catch(e){}out.push(mapTour(items[k],te?.end,te))}return out}
  status('Tour wird gelesen …');const r=await tourEnd(ref.id);return [mapTour(r.tour,r.end,r)]}
 let GEO={};try{GEO=JSON.parse(localStorage.getItem(LS+'-geo')||'{}')}catch(e){}
-let lastGeo=0,geoFail=0;
+let lastGeo=0,geoFail=0;const ADDR=new Map();
+/* Höchstens 1 Abfrage je Sekunde an Nominatim: Zeitfenster vor dem Warten reservieren, damit gleichzeitige Aufrufe nacheinander laufen */
+async function geoSlot(){const at=Math.max(Date.now(),lastGeo+1100);lastGeo=at;const w=at-Date.now();if(w>0)await sleep(w)}
 const GEN=new Set(['hotel','pension','gasthof','gasthaus','garni','apartment','apartments','appartement','b&b','bnb','the','das','der','die','zum','zur','am','im','und','and']);
 const toks=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9&]+/).filter(w=>w.length>1);
 const core=(s,pl)=>{const p=new Set(toks(pl));return toks(s).filter(w=>!GEN.has(w)&&!p.has(w))};
 const fmtAddr=a=>{const st=[a.road||a.pedestrian||a.square,a.house_number].filter(Boolean).join(' '),pc=[a.postcode,a.city||a.town||a.village||a.municipality].filter(Boolean).join(' ');return [st,pc].filter(Boolean).join(', ')};
 /* Adresse zur Unterkunft suchen (OpenStreetMap/Nominatim, max. 1 Abfrage je Sekunde). sure=true nur bei gleichem Namen */
-async function findAddr(name,place){const q=[name,place].filter(Boolean).join(', ');if(!name)return null;
- const w=lastGeo+1100-Date.now();if(w>0)await sleep(w);lastGeo=Date.now();
+async function findAddr(name,place){const q=[name,place].filter(Boolean).join(', ');if(!name)return null;if(ADDR.has(q))return ADDR.get(q);
+ await geoSlot();
  const L=await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=de&q=${encodeURIComponent(q)}`);
  const want=core(name,place);if(!want.length)return null;let best=null;
  for(const r of L||[]){const a=r.address||{},ad=fmtAddr(a);if(!ad||!a.road&&!a.pedestrian&&!a.square)continue;const got=core(r.name,place);
-  const hit=want.every(x=>got.includes(x));if(!hit)continue;const sure=got.every(x=>want.includes(x));const o={name:r.name,addr:ad,sure};if(sure)return o;if(!best)best=o}
- return best}
+  const hit=want.every(x=>got.includes(x));if(!hit)continue;const sure=got.every(x=>want.includes(x));const o={name:r.name,addr:ad,sure};if(sure){best=o;break}if(!best)best=o}
+ ADDR.set(q,best);return best}
 async function placeName(lat,lng){if(lat==null||lng==null)return {name:'',cc:''};const k=(+lat).toFixed(3)+','+(+lng).toFixed(3);if(GEO[k])return GEO[k];
- const w=lastGeo+1100-Date.now();if(w>0)await sleep(w);lastGeo=Date.now();
+ await geoSlot();
  try{const j=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10&accept-language=de`);const a=j.address||{};
   const r={name:a.city||a.town||a.village||a.municipality||j.name||'',cc:(a.country_code||'').toUpperCase()};GEO[k]=r;try{localStorage.setItem(LS+'-geo',JSON.stringify(GEO))}catch(e){}return r}
  catch(e){geoFail++;return {name:'',cc:''}}}
 const near=(a,b)=>a.eLat!=null&&b.sLat!=null&&Math.abs(a.eLat-b.sLat)<.03&&Math.abs(a.eLng-b.sLng)<.04;
 async function applyKomoot(t,list,status){let added=0,upd=0;geoFail=0;
- for(const k of list){let d=t.days.find(x=>x.tour===k.tour);
-  if(!d){d=newDay('ride');d.tour=k.tour;const lr=t.days.map(x=>x.type).lastIndexOf('ride');const pos=lr>=0?lr+1:(t.days.length&&t.days[0].type!=='ride'?1:t.days.length);t.days.splice(pos,0,d);added++}else upd++;
+ const same=k=>x=>k.tour?x.tour===k.tour:!!k.gpx&&x.gpx===k.gpx;
+ for(const k of list){let d=t.days.find(same(k));
+  if(!d){d=newDay('ride');d.tour=k.tour||'';d.gpx=k.gpx||'';const lr=t.days.map(x=>x.type).lastIndexOf('ride');const pos=lr>=0?lr+1:(t.days.length&&t.days[0].type!=='ride'?1:t.days.length);t.days.splice(pos,0,d);added++}else upd++;
   Object.assign(d,{km:k.km,min:k.min,up:k.up,dn:k.dn,diff:k.diff,sLat:k.sLat,sLng:k.sLng,eLat:k.eLat,eLng:k.eLng,alt:k.alt,ll:k.ll})}
- const rides=list.map(k=>t.days.find(x=>x.tour===k.tour));
+ const rides=list.map(k=>t.days.find(same(k)));
  for(let j=0;j<rides.length;j++){const d=rides[j];status('Ortsnamen '+(j+1)+' von '+rides.length+' (OpenStreetMap) …');
   if(d.eLat!=null&&(!d.to||!d.country)){const p=await placeName(d.eLat,d.eLng);if(!d.to)d.to=p.name;if(!d.country)d.country=countryName(p.cc)}
   if(!d.from){if(j>0&&rides[j-1].to&&near(rides[j-1],d))d.from=rides[j-1].to;else if(d.sLat!=null)d.from=(await placeName(d.sLat,d.sLng)).name}}
- const ids=new Set(list.map(k=>k.tour));const missing=t.days.filter(d=>d.tour&&!ids.has(d.tour)).length;
+ const ids=new Set(list.map(k=>k.tour).filter(Boolean));const missing=t.days.filter(d=>d.tour&&!ids.has(d.tour)).length;
  return {added,upd,missing,geoFail}}
 function frameDays(t){const r=t.days.filter(d=>d.type==='ride');const f=r[0],l=r[r.length-1];
  t.days.forEach((d,i)=>{if(d.type==='ride')return;const before=t.days.slice(0,i).some(x=>x.type==='ride');
   if(!before){if(!d.to&&f)d.to=f.from}
   else{if(!d.from&&l)d.from=l.to;if(d.type==='rest'&&!d.to&&l)d.to=l.to}});
 }
+
+/* ---------- GPX ---------- */
+/* GPX-Dateien (z. B. aus Komoot exportiert) als Rückfallebene zum Komoot-Abruf: je Track bzw. Route eine Etappe.
+   Höhenmeter mit 5-m-Schwelle gegen Messrauschen; Fahrzeit aus den Zeitstempeln, sonst geschätzt (15 km/h, +1 h je 600 hm bergauf). */
+const GPX_TH=5,GPX_KMH=15,GPX_HMH=600;
+const hav=(a,b)=>{const R=6371.0088,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(x)))};
+const kid=(el,n)=>[...el.children].find(c=>c.localName===n);
+function gpxStages(text,fname){const x=new DOMParser().parseFromString(text,'application/xml');const base=String(fname||'GPX').replace(/\.gpx$/i,'');
+ if(x.getElementsByTagName('parsererror').length||x.documentElement.localName!=='gpx')throw new Error(fname+' ist keine GPX-Datei');
+ const segs=[...x.getElementsByTagNameNS('*','trk'),...x.getElementsByTagNameNS('*','rte')];const out=[];
+ segs.forEach((g,n)=>{const c=[...g.getElementsByTagNameNS('*',g.localName==='trk'?'trkpt':'rtept')].map(p=>{const e=kid(p,'ele'),tm=kid(p,'time'),alt=e?parseFloat(e.textContent):NaN,ti=tm?Date.parse(tm.textContent):NaN;
+   return {lat:parseFloat(p.getAttribute('lat')),lng:parseFloat(p.getAttribute('lon')),alt:isFinite(alt)?alt:null,t:isFinite(ti)?ti:null}}).filter(p=>isFinite(p.lat)&&isFinite(p.lng));
+  if(c.length<2)return;let km=0,up=0,dn=0,ref=null;for(let k=1;k<c.length;k++)km+=hav(c[k-1],c[k]);
+  for(const p of c){if(p.alt==null)continue;if(ref==null){ref=p.alt;continue}const d=p.alt-ref;if(d>=GPX_TH){up+=d;ref=p.alt}else if(d<=-GPX_TH){dn-=d;ref=p.alt}}
+  const hasAlt=ref!=null,z=c[c.length-1],dt=c[0].t!=null&&z.t!=null?(z.t-c[0].t)/6e4:null,real=dt>0&&dt<24*60;
+  const nm=(kid(g,'name')?.textContent||'').trim()||(segs.length>1?base+' '+(n+1):base);
+  out.push({tour:'',gpx:base+(segs.length>1?'#'+(n+1):''),name:nm,km:r1(km),min:Math.round(real?dt:(km/GPX_KMH+up/GPX_HMH)*60),est:!real,up:hasAlt?Math.round(up):null,dn:hasAlt?Math.round(dn):null,diff:'',
+   sLat:c[0].lat,sLng:c[0].lng,eLat:z.lat,eLng:z.lng,...sampleCoords(c)})});
+ return out}
+/* Reihenfolge: „Tag 1, Tag 2 …“ im Namen, sonst Dateiname (Zahlen natürlich sortiert) */
+function gpxSort(list){if(list.length&&list.every(x=>tagNo(x)!=null))return list.sort((a,b)=>tagNo(a)-tagNo(b));return list.sort((a,b)=>a.gpx.localeCompare(b.gpx,'de',{numeric:true}))}
 
 /* ---------- Suchlinks ---------- */
 function searchLinks(t,i,dd){const d=dd||t.days[i];const place=d.to||d.from;if(!place)return '';const ci=dayDate(t,i),co=ci?addDays(ci,1):'';const n=num(t.persons)||2,r=roomsOf(t,i,d);const q=encodeURIComponent(place);
@@ -413,7 +461,7 @@ document.addEventListener('mousedown',e=>{const c=dragCard(e);if(!c||e.button!==
 document.addEventListener('mousemove',e=>{if(DR){e.preventDefault();dragMove(e.clientX);return}if(LP&&LP.mouse&&Math.abs(e.clientX-LP.x)>8){const c=LP.c;LP=null;dragStart(c,e.clientX);dragMove(e.clientX)}});
 document.addEventListener('mouseup',()=>{if(LP&&LP.mouse)LP=null;if(DR)dragEnd()});
 document.addEventListener('click',e=>{if(Date.now()<NOCLICK&&e.target.closest&&e.target.closest('#rail,#rwrap')){e.preventDefault();e.stopPropagation()}},true);
-function renderSel(){const s=$('#tripSel');s.innerHTML=S.trips.map(t=>`<option value="${t.id}"${t.id===S.active?' selected':''}>${esc(t.name||'Ohne Namen')}</option>`).join('')||'<option>Keine Reise</option>';s.disabled=!S.trips.length}
+function renderSel(){const s=$('#tripSel');s.innerHTML=S.trips.map(t=>`<option value="${esc(t.id)}"${t.id===S.active?' selected':''}>${esc(t.name||'Ohne Namen')}</option>`).join('')||'<option>Keine Reise</option>';s.disabled=!S.trips.length}
 function topo(){const svg=$('#topo');if(!svg)return;const W=Math.min(innerWidth,1600),H=Math.max(innerHeight,900),g=26,cols=Math.ceil(W/g)+1,rows=Math.ceil(H/g)+1;
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const P=[...Array(6)].map(()=>({x:rnd()*W,y:rnd()*H,s:120+rnd()*260,a:rnd()*1.2+.4}));
  const f=(x,y)=>P.reduce((v,p)=>v+p.a*Math.exp(-((x-p.x)**2+(y-p.y)**2)/(2*p.s*p.s)),0)+.15*Math.sin(x/90)*Math.cos(y/110);
@@ -632,8 +680,8 @@ function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();I
  ${N.length?` <div class="sum"><div><small>p. P. · ${T.nights} Nächte${T.missingPrice?' · '+T.missingPrice+' ohne Preis':''}</small><div class="big num">${nf(T.pp,0)} €</div></div><div class="r"><small>${T.booked} von ${T.nights} gebucht${T.spont?' · '+T.spont+' spontan':''}</small><div class="mid num">${eur(T.total)}</div><small>gesamt, ${nf(num(t.persons))} Pers.</small></div></div>
  <details class="det panel"><summary>Unterkünfte</summary><div class="tscroll">${costTable(t,T)}</div></details>`:'<p class="muted">Noch keine Nächte geplant.</p>'}</section>
  <section class="blk" id="todo"><p class="lbl">Planungsstand</p>
- <ul class="todo">${op.map(x=>`<li class="${x.soft?'soft':x.req?'req':''}" ${x.i!=null?`data-act="day" data-i="${x.i}" tabindex="0" role="button"`:x.edit?'data-act="edit" tabindex="0" role="button"':''}><i class="ring"></i><div><b>${esc(x.b)}</b>${x.s?`<span>${esc(x.s)}</span>`:''}</div></li>`).join('')}
- ${t.todos.map(x=>`<li class="${x.done?'done':''}"><label class="ck"><input type="checkbox" data-todo="${x.id}"${x.done?' checked':''} aria-label="erledigt"><i class="ring"></i></label><div><b>${esc(x.text)}</b></div><button type="button" class="x" data-act="todo-del" data-id="${x.id}" aria-label="Aufgabe löschen">✕</button></li>`).join('')}</ul>
+ <ul class="todo">${op.map(x=>`<li class="${x.soft?'soft':x.req?'req':''}" ${x.i!=null?`data-act="day" data-i="${x.i}" tabindex="0" role="button"`:x.edit?'data-act="edit" tabindex="0" role="button"':x.exp?'data-act="export" tabindex="0" role="button"':''}><i class="ring"></i><div><b>${esc(x.b)}</b>${x.s?`<span>${esc(x.s)}</span>`:''}</div></li>`).join('')}
+ ${t.todos.map(x=>`<li class="${x.done?'done':''}"><label class="ck"><input type="checkbox" data-todo="${esc(x.id)}"${x.done?' checked':''} aria-label="erledigt"><i class="ring"></i></label><div><b>${esc(x.text)}</b></div><button type="button" class="x" data-act="todo-del" data-id="${esc(x.id)}" aria-label="Aufgabe löschen">✕</button></li>`).join('')}</ul>
  <div class="addtodo"><input id="todoIn" placeholder="Eigene Aufgabe, z. B. Zugtickets" aria-label="Neue Aufgabe" enterkeyhint="done"><button type="button" class="btn primary" data-act="todo-add">+</button></div></section>
  <section class="blk" id="mehr" aria-label="Mehr"><div class="actgrid">
   <button type="button" class="tile${parseKomoot(t.komoot)?'':' wide'}" data-act="edit"><b>✎</b>Reise bearbeiten</button>
@@ -671,7 +719,7 @@ function wizRender(){const t=W.t;
  if(W.step===1){const rides=t.days.filter(d=>d.type==='ride').length;
   B.innerHTML=`<div class="fgrid">
   <div class="fsec">Route aus Komoot</div><label class="f s4">Link zur Komoot-Sammlung oder Tour<input id="wKomoot" value="${esc(t.komoot)}" placeholder="https://www.komoot.com/de-de/collection/…"></label>
-  <div class="kbox" id="wKbox"><p id="wKmsg">${rides?rides+' Etappen übernommen. Erneut laden aktualisiert km, Zeit und Höhenmeter; eigene Ortsnamen und Unterkünfte bleiben.':'Die Sammlung muss in Komoot öffentlich sein. Je Tour entsteht eine Etappe, sortiert nach „Tag 1, Tag 2 …“ im Tournamen.'}</p><button type="button" class="btn primary sm" data-act="w-import" id="wImp">⟳ Etappen aus Komoot laden</button></div>
+  <div class="kbox" id="wKbox"><p id="wKmsg">${rides?rides+' Etappen übernommen. Erneut laden aktualisiert km, Zeit und Höhenmeter; eigene Ortsnamen und Unterkünfte bleiben.':'Die Sammlung muss in Komoot öffentlich sein. Je Tour entsteht eine Etappe, sortiert nach „Tag 1, Tag 2 …“ im Tournamen. Alternativ GPX-Dateien laden (z. B. aus Komoot exportiert), je Datei eine Etappe.'}</p><button type="button" class="btn primary sm" data-act="w-import" id="wImp">⟳ Etappen aus Komoot laden</button><button type="button" class="btn sm" data-act="w-gpx" id="wGpx" title="Je Datei bzw. Track eine Etappe">GPX-Dateien laden</button></div>
   <div class="fsec">Reise</div><label class="f s4">Name der Reise *<input id="wName" value="${esc(t.name)}" placeholder="z. B. Alpencross 2027"></label>
   <div class="s4 dates">${W.mode==='new'?`<label class="f">Anreise<input type="date" id="wArrD" value="${esc(t.arrDate||'')}"></label><label class="f">Rückreise<input type="date" id="wEnd" value="${esc(t.endDate||'')}"></label>
   <label class="f">Start<input type="date" id="wStart" value="${esc(t.first||'')}"></label><label class="f">Ruhetag<input type="date" id="wRest" value="${esc(t.restDate||'')}"></label><label class="f">Abfahrt<input type="time" id="wGo" value="${esc(t.go||GO)}"></label><span></span>`:`<label class="f">Start<input type="date" id="wStart" value="${esc(t.start)}"></label><label class="f">Abfahrt<input type="time" id="wGo" value="${esc(t.go||GO)}"></label>`}
@@ -682,13 +730,13 @@ function wizRender(){const t=W.t;
   <div class="wrh"><b>${i+1}</b><span class="muted">${dayDate(t,i)?wdOf(dayDate(t,i)).slice(0,2)+' '+dShort(dayDate(t,i)):'–'}</span><select data-k="type" aria-label="Art">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}"${d.type===k?' selected':''}>${v}</option>`).join('')}</select><div class="spacer"></div>
   <button type="button" class="btn ghost sm" data-act="w-up" data-i="${i}" aria-label="nach oben">↑</button><button type="button" class="btn ghost sm" data-act="w-down" data-i="${i}" aria-label="nach unten">↓</button><button type="button" class="btn ghost sm danger" data-act="w-del" data-i="${i}" aria-label="entfernen">✕</button></div>
   <div class="wgrid"><label class="w2">Start<input data-k="from" value="${esc(d.from)}"></label><label class="w2">Ziel<input data-k="to" value="${esc(d.to)}"></label>
-  <label>km<input data-k="km" value="${d.km??''}" inputmode="decimal"></label><label>${IC.time} h<input data-k="min" value="${d.min!=null?hm(d.min):''}" placeholder="h:mm"></label><label>${IC.up} hm<input data-k="up" value="${d.up!=null?Math.round(d.up):''}" inputmode="numeric"></label><label>${IC.dn} hm<input data-k="dn" value="${d.dn!=null?Math.round(d.dn):''}" inputmode="numeric"></label>
+  <label>km<input data-k="km" value="${esc(d.km??'')}" inputmode="decimal"></label><label>${IC.time} h<input data-k="min" value="${d.min!=null?hm(d.min):''}" placeholder="h:mm"></label><label>${IC.up} hm<input data-k="up" value="${d.up!=null?Math.round(d.up):''}" inputmode="numeric"></label><label>${IC.dn} hm<input data-k="dn" value="${d.dn!=null?Math.round(d.dn):''}" inputmode="numeric"></label>
   <label class="w2">Land<input data-k="country" value="${esc(d.country)}"></label><label class="w2">Komoot-Nr.<input data-k="tour" value="${esc(d.tour)}" inputmode="numeric"></label></div></div>`).join('')||'<p class="muted">Noch keine Tage.</p>'}
   <div class="acts"><button type="button" class="btn sm" data-act="w-add" data-type="ride">+ Etappe</button><button type="button" class="btn sm" data-act="w-add" data-type="rest">+ Ruhetag</button><button type="button" class="btn sm" data-act="w-add" data-type="travel">+ Reisetag</button></div>`}
  else{const nights=t.days.map((d,i)=>i).filter(i=>i<t.days.length-1);
   B.innerHTML=nights.length?`<p class="muted" style="margin-top:0">Leere Felder bleiben offen und erscheinen später unter „Offene Punkte“. Status „entfällt“ für Nächte ohne Unterkunft (z. B. zu Hause, Nachtzug).</p>`+nights.map(i=>{const d=t.days[i],a=d.acc;return `<div class="wcard" data-night="${i}"><div class="wch"><b>Nacht ${dayLabel(t,i)}</b><span>in ${esc(d.to||d.from||'?')}</span></div><div class="acts" style="margin:0 0 10px">${searchLinks(t,i)}</div>
   <div class="fgrid"><label class="f s2">Unterkunft<input data-k="name" value="${esc(a.name)}"></label><label class="f s2">Link<input data-k="link" value="${esc(a.link)}" placeholder="https://…"></label>
-  <label class="f">Preis p. P. (€)<input data-k="pp" value="${a.pp??''}" inputmode="decimal"></label><label class="f">Frühstück<select data-k="bf"><option value=""></option><option value="ja"${a.bf==='ja'?' selected':''}>ja</option><option value="nein"${a.bf==='nein'?' selected':''}>nein</option></select></label>
+  <label class="f">Preis p. P. (€)<input data-k="pp" value="${esc(a.pp??'')}" inputmode="decimal"></label><label class="f">Frühstück<select data-k="bf"><option value=""></option><option value="ja"${a.bf==='ja'?' selected':''}>ja</option><option value="nein"${a.bf==='nein'?' selected':''}>nein</option></select></label>
   <label class="f">Status<select data-k="status">${astat(t,a).map(s=>`<option${a.status===s?' selected':''}>${s}</option>`).join('')}</select></label><label class="f">Gebucht von<input data-k="by" value="${esc(a.by)}"></label></div></div>`}).join(''):'<p class="muted">Keine Nächte – erst Tage anlegen.</p>'}}
 function wizRead(){const t=W.t;
  if(W.step===1){t.name=$('#wName').value.trim();if(W.mode==='new'){t.arrDate=$('#wArrD').value;t.first=$('#wStart').value;t.endDate=$('#wEnd').value;t.restDate=$('#wRest').value;t.start=t.arrDate||t.first}else t.start=$('#wStart').value;t.persons=num($('#wPers').value)||1;t.rooms=Math.max(1,Math.round(num($('#wRooms').value)||1));t.tent=$('#wTent').value==='ja';t.tents=Math.max(1,Math.round(num($('#wTents').value)||1));t.komoot=$('#wKomoot').value.trim();t.go=$('#wGo').value||GO;t.notes=$('#wNotes').value.trim();
@@ -715,6 +763,12 @@ function wizFrame(){const t=W.t;if(W.mode!=='new')return;const f=firstRide(t),ri
  if(t.arrDate&&f){const g=dDiff(t.arrDate,f);for(let k=0;k<g;k++)pre.push(mk(k===0?'travel':'rest'))}
  if(t.endDate&&f&&rides){const g=dDiff(addDays(f,rides-1+(ri?1:0)),t.endDate);for(let k=0;k<g;k++)post.push(mk(k===g-1?'travel':'rest'))}
  t.days=[...pre,...t.days,...post];t.start=pre.length?t.arrDate:f;t.days.forEach((d,i)=>{if(d._auto&&d.type==='rest'&&i>0&&t.days[i-1].type==='ride'){d.from=d.from||t.days[i-1].to;d.to=d.to||t.days[i-1].to;d.country=d.country||t.days[i-1].country}});frameDays(t)}
+async function wizGpx(files){if(!W||!files.length)return;const msg=$('#wKmsg'),box=$('#wKbox'),btn=$('#wGpx');if(!msg)return;box.classList.remove('err');btn.disabled=true;
+ try{const list=[];for(const f of files)list.push(...gpxStages(await f.text(),f.name));if(!list.length)throw new Error('Keine Strecke in den Dateien gefunden');gpxSort(list);
+  const r=await applyKomoot(W.t,list,s=>msg.textContent=s);if(W.mode==='new'&&(!W.t.name||W.autoName)){const nm=(list[0].name||'').replace(/\s*[-–]?\s*(tag|day|etappe)\s*\d+.*$/i,'').trim();if(nm){W.t.name=nm;W.autoName=true}}
+  if(W.mode==='new'){W.t.days=W.t.days.filter(d=>!d._auto);W.fkey=null}frameDays(W.t);
+  const T=totals(W.t),est=list.filter(x=>x.est).length;wizRender();$('#wKmsg').textContent=`✔ ${list.length} GPX-Strecke(n) gelesen (${r.added} neu, ${r.upd} aktualisiert): ${nf(T.km,1)} km, ↗ ${nf(T.up)} hm, ↘ ${nf(T.dn)} hm.${est?' Fahrzeit bei '+est+' Strecke(n) geschätzt – bitte prüfen.':''}${r.geoFail?' '+r.geoFail+' Ortsnamen nicht gefunden.':''} Weiter mit „Weiter →“.`}
+ catch(e){box.classList.add('err');msg.textContent='GPX-Import fehlgeschlagen: '+e.message+'.'}finally{const b=$('#wGpx');if(b)b.disabled=false}}
 async function wizImport(){wizRead();const ref=parseKomoot(W.t.komoot);const msg=$('#wKmsg'),box=$('#wKbox'),btn=$('#wImp');box.classList.remove('err');
  if(!ref){box.classList.add('err');msg.textContent='Bitte einen Link zu einer Komoot-Sammlung (…/collection/123…) oder Tour (…/tour/123…) eintragen.';return}
  btn.disabled=true;try{const list=await komootTours(ref,s=>msg.textContent=s);if(!list.length)throw new Error('Keine Touren in der Sammlung gefunden.');
@@ -734,10 +788,10 @@ function dayRender(){const t=cur(),d=D.d,a=d.acc,i=D.i,night=i<t.days.length-1;
  $('#dBody').innerHTML=`<div class="fgrid"><div class="s4 place"><label class="f">Start<input id="dFrom" value="${esc(d.from)}"></label>
  <label class="f">Art<select id="dType">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}"${d.type===k?' selected':''}>${v}</option>`).join('')}</select></label>
  <label class="f">Ziel<input id="dTo" value="${esc(d.to)}"></label><label class="f">Land<input id="dCountry" value="${esc(d.country)}"></label>
- ${t.start?`<label class="f">Datum<input type="date" id="dDate" value="${dayDate(t,i)}" min="${t.start}" max="${dayDate(t,t.days.length-1)}"></label><span></span>`:''}</div>
+ ${t.start?`<label class="f">Datum<input type="date" id="dDate" value="${esc(dayDate(t,i))}" min="${esc(t.start)}" max="${esc(dayDate(t,t.days.length-1))}"></label><span></span>`:''}</div>
  <div class="fsec">Strecke</div><input type="hidden" id="dTour" value="${esc(d.tour)}">${d.tour?`<div class="s4 tbtns"><button type="button" class="btn" data-act="d-load" id="dLoad">⟳ Werte laden</button><a class="btn" href="${tourUrl(d.tour)}" target="_blank" rel="noopener">Tour ↗</a></div>`:''}
  <label class="f">Schwierigkeit<select id="dDiff">${['','Leicht','Mittel','Schwer'].map(s=>`<option${d.diff===s?' selected':''}>${s}</option>`).join('')}</select></label><label class="f">Abfahrt<input type="time" id="dGo" value="${esc(goOf(t,d))}"></label>
- <label class="f">km<input id="dKm" value="${d.km??''}" inputmode="decimal"></label><label class="f"><span>${IC.time} h</span><input id="dMin" placeholder="h:mm" value="${d.min!=null?hm(d.min):''}"></label><label class="f"><span>${IC.up} hm</span><input id="dUp" placeholder="hm" value="${d.up!=null?Math.round(d.up):''}"></label><label class="f"><span>${IC.dn} hm</span><input id="dDn" placeholder="hm" value="${d.dn!=null?Math.round(d.dn):''}"></label>
+ <label class="f">km<input id="dKm" value="${esc(d.km??'')}" inputmode="decimal"></label><label class="f"><span>${IC.time} h</span><input id="dMin" placeholder="h:mm" value="${d.min!=null?hm(d.min):''}"></label><label class="f"><span>${IC.up} hm</span><input id="dUp" placeholder="hm" value="${d.up!=null?Math.round(d.up):''}"></label><label class="f"><span>${IC.dn} hm</span><input id="dDn" placeholder="hm" value="${d.dn!=null?Math.round(d.dn):''}"></label>
  ${night?'':`<label class="f s4 note-f"><input id="dNote" value="${esc(d.note)}" placeholder="Notiz" aria-label="Notiz"></label>`}
  ${night?`<div class="fsec">Unterkunft</div>${(()=>{const sh=shiftOf(t,i);return sh?`<div class="kbox err" id="dShift"><p>${IC.warn} ${esc(shiftTxt(t,i,sh))}</p><button type="button" class="btn sm" data-act="d-rebook">Umgebucht</button></div>`:''})()}<div class="kbox srch"><p>Suche in ${esc(d.to||d.from||'?')}${dayDate(t,i)?' für '+dShort(dayDate(t,i))+'–'+dShort(addDays(dayDate(t,i),1)):''}, ${nf(num(t.persons))} Personen, ${roomsOf(t,i,d)} Zimmer${t.tent?', '+tentsOf(t)+(tentsOf(t)>1?' Zelte':' Zelt'):''}:</p>${searchLinks(t,i,d)||'<span>Erst Ziel eintragen.</span>'}</div>
  <div class="s4">${accCard(a,null)}<label class="f s4 note-f"><input id="dNote" value="${esc(d.note)}" placeholder="Notiz" aria-label="Notiz"></label><div class="chead"><b>Optionen${d.cands.length?' ('+d.cands.length+')':''}</b></div>
@@ -800,22 +854,22 @@ function download(name,text,type){const b=new Blob([text],{type});const a=docume
 const fileBase=s=>String(s||'').normalize('NFC').replace(/\.json$/i,'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\s+/g,' ').trim().slice(0,80).replace(/^[.\s-]+|[.\s]+$/g,'');
 function exportJSON(){const t=cur();if(!t)return;$('#sName').value=fileBase(t.file)||fileBase(t.name)||'Reise';$('#sName').classList.remove('bad');openM('mSave');setTimeout(()=>{const i=$('#sName');i.select()},40)}
 function saveFile(){const t=cur();if(!t)return;const base=fileBase($('#sName').value);if(!base){const i=$('#sName');i.classList.add('bad');i.focus();toast('Bitte einen Namen eingeben.');return}
- t.file=base;save();closeM('mSave');const name=base+'.json',text=JSON.stringify(t,null,1),done=()=>toast('Gespeichert: '+name);
+ t.file=base;save();closeM('mSave');const name=base+'.json',text=JSON.stringify(t,null,1),done=n=>{markSaved(t);save();render();toast('Gespeichert: '+(n||name))};
  /* Touch-Gerät mit Datei-Teilen (iPhone/iPad): Teilen-Menü nur mit der Datei – ohne title, sonst legt „In Dateien sichern“ eine zusätzliche .txt an */
  let f=null;try{f=new File([text],name,{type:'application/json'})}catch(e){}
  if(f&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(done).catch(e=>{if(e&&e.name!=='AbortError'){download(name,text,'application/json');done()}});return}
  /* Rechner mit Speichern-Dialog (Chrome/Edge): Ort/Name wählen, Überschreiben fragt der Browser */
- if(window.showSaveFilePicker&&isSecureContext){showSaveFilePicker({suggestedName:name,types:[{description:'Reise',accept:{'application/json':['.json']}}]}).then(async h=>{const w=await h.createWritable();await w.write(text);await w.close();toast('Gespeichert: '+h.name)}).catch(e=>{if(e&&e.name!=='AbortError'){download(name,text,'application/json');done()}});return}
+ if(window.showSaveFilePicker&&isSecureContext){showSaveFilePicker({suggestedName:name,types:[{description:'Reise',accept:{'application/json':['.json']}}]}).then(async h=>{const w=await h.createWritable();await w.write(text);await w.close();done(h.name)}).catch(e=>{if(e&&e.name!=='AbortError'){download(name,text,'application/json');done()}});return}
  download(name,text,'application/json');done()}
 function importJSON(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const list=Array.isArray(j.trips)?j.trips:j.days?[j]:null;if(!list)throw new Error('Keine Reisen in der Datei');
- let n=0;list.forEach(x=>{const t=fixTrip(x);if(list.length===1&&fileBase(file.name))t.file=fileBase(file.name);const k=S.trips.findIndex(y=>y.id===t.id);if(k>=0){if(!confirm(`„${t.name}“ gibt es schon. Überschreiben? (Abbrechen = als Kopie anlegen)`)){t.id=uid();t.name+=' (Import)';delete t.file;S.trips.push(t)}else S.trips[k]=t}else S.trips.push(t);S.active=t.id;n++});
+ let n=0;list.forEach(x=>{const t=fixTrip(x);if(list.length===1&&fileBase(file.name))t.file=fileBase(file.name);markSaved(t);const k=S.trips.findIndex(y=>y.id===t.id);if(k>=0){if(!confirm(`„${t.name}“ gibt es schon. Überschreiben? (Abbrechen = als Kopie anlegen)`)){t.id=uid();t.name+=' (Import)';delete t.file;S.trips.push(t)}else S.trips[k]=t}else S.trips.push(t);S.active=t.id;n++});
  save();render();toast(n+' Reise(n) geladen.')}catch(e){toast('Datei nicht lesbar: '+e.message,6000)}};r.readAsText(file)}
 
 /* ---------- Ereignisse ---------- */
 function act(a,el){const t=cur();
  switch(a){
  case 'new':wizOpen('new');break;case 'edit':if(t)wizOpen('edit');break;
- case 'w-cancel':closeM('mWiz');W=null;break;case 'w-next':wizNext();break;case 'w-back':wizRead();W.step--;wizRender();break;case 'w-save':wizSave();break;case 'w-import':wizImport();break;
+ case 'w-cancel':closeM('mWiz');W=null;break;case 'w-next':wizNext();break;case 'w-back':wizRead();W.step--;wizRender();break;case 'w-save':wizSave();break;case 'w-import':wizImport();break;case 'w-gpx':wizRead();$('#fileGpx').click();break;
  case 'w-add':wizRead();W.t.days.push(newDay(el.dataset.type));frameDays(W.t);wizRender();break;
  case 'w-del':wizRead();W.t.days.splice(+el.dataset.i,1);wizRender();break;
  case 'w-up':case 'w-down':{wizRead();const i=+el.dataset.i,j=a==='w-up'?i-1:i+1;if(j<0||j>=W.t.days.length)break;[W.t.days[i],W.t.days[j]]=[W.t.days[j],W.t.days[i]];wizRender();break}
@@ -833,7 +887,7 @@ function act(a,el){const t=cur();
  case 'add-day':{const d=newDay(el.dataset.type);t.days.push(d);frameDays(t);save();render();dayOpen(t.days.length-1);break}
  case 'sync':syncTrip();break;
  case 'export':exportJSON();break;case 's-ok':saveFile();break;case 's-cancel':closeM('mSave');break;case 'import':$('#fileImp').click();break;
- case 'dup':{const c=clone(t);c.id=uid();c.name+=' (Kopie)';delete c.file;c.days.forEach(d=>d.id=uid());S.trips.push(c);S.active=c.id;save();render();toast('Kopie angelegt.');break}
+ case 'dup':{const c=clone(t);c.id=uid();c.name+=' (Kopie)';delete c.file;delete c.savedHash;delete c.savedAt;c.days.forEach(d=>d.id=uid());S.trips.push(c);S.active=c.id;save();render();toast('Kopie angelegt.');break}
  case 'del-trip':if(confirm(`Reise „${t.name}“ wirklich löschen? Vorher ggf. „Reise speichern“.`)){S.trips=S.trips.filter(x=>x.id!==t.id);S.active=S.trips[0]?.id||null;save();render();toast('Reise gelöscht.')}break;
  case 'todo-add':{const v=$('#todoIn').value.trim();if(!v)break;t.todos.push({id:uid(),text:v,done:false});save();render();$('#todoIn').focus();break}
  case 'todo-del':t.todos=t.todos.filter(x=>x.id!==el.dataset.id);save();render();break;}}
@@ -844,23 +898,25 @@ document.addEventListener('click',e=>{const g=e.target.closest('#ridge [data-rk]
 document.addEventListener('change',e=>{if(e.target.id==='tripSel'){S.active=e.target.value;SEL=null;save();render();scrollTo(0,0)}
  else if(e.target.dataset.todo){const x=cur().todos.find(y=>y.id===e.target.dataset.todo);if(x){x.done=e.target.checked;save();render()}}
  else if(e.target.id==='fileImp'&&e.target.files[0]){importJSON(e.target.files[0]);e.target.value=''}
+ else if(e.target.id==='fileGpx'&&e.target.files.length){const f=[...e.target.files];e.target.value='';wizGpx(f)}
  else if(e.target.id==='wName'){e.target.classList.remove('bad');if(W)W.autoName=false}
  else if(e.target.id==='aStatus'&&e.target.value==='Idee'&&D){dayRead();const a=D.d.acc,F=['name','addr','link','pp','bf','by','kind'];
   if(a.name||a.link||a.addr||a.pp!=null){D.d.cands.push(Object.assign(newCand(),Object.fromEntries(F.map(f=>[f,a[f]])),{status:'Idee'}));toast(`„${a.name||'Unterkunft'}“ ist wieder Option.`)}
   D.d.acc=newAcc();dayRender()}
  else if(e.target.id==='wTent'){const z=$('#wTents');if(z)z.disabled=e.target.value!=='ja'}
+ else if((e.target.dataset?.k==='name'||e.target.dataset?.k==='link')&&e.target.closest('#dBody .acard'))addrRun(e.target.closest('.acard'));
  else if(e.target.dataset&&e.target.dataset.k==='kind'){const c=e.target.closest('.acard');if(c)c.classList.toggle('camp',e.target.value==='camp')}
  else if(/^w(ArrD|Start|End|Rest)$/.test(e.target.id))e.target.classList.remove('bad')});
 document.addEventListener('input',e=>{const el=e.target,card=el.closest&&el.closest('#dBody .acard');if(!card||!D)return;const k=el.dataset.k,t=cur(),P=num(t.persons)||1,R=roomsOf(t,D.i,D.d),q=x=>card.querySelector(`[data-k="${x}"]`);
  if(k==='pp'||k==='tot'){const v=num(el.value);if(k==='pp')q('tot').value=v==null?'':fIn(v*P);else q('pp').value=v==null?'':fIn(v/P)}
  else if(k==='link'){const li=linkInfo(el.value),n=q('name'),tt=q('tot');card.querySelector('[data-li]').innerHTML=liHTML(li,el.value);
-  if(li&&li.name&&(!n.value.trim()||n.dataset.auto)){n.value=li.name;n.dataset.auto='1';addrSoon(card)}
+  if(li&&li.name&&(!n.value.trim()||n.dataset.auto)){n.value=li.name;n.dataset.auto='1'}
   if(li&&li.tot!=null&&(!tt.value.trim()||tt.dataset.auto)){tt.value=fIn(li.tot);tt.dataset.auto='1';q('pp').value=fIn(li.tot/P)}}
- else if(k==='name'){delete el.dataset.auto;addrSoon(card)}
+ else if(k==='name')delete el.dataset.auto;
  else if(k==='tot'||k==='pp')delete q('tot').dataset.auto;
  else if(k==='addr'){delete el.dataset.auto;const h=card.querySelector('[data-addr]');if(h)h.innerHTML=''}});
-/* Adresse nachschlagen, sobald ein Name da ist und das Feld leer bzw. automatisch gefüllt ist */
-function addrSoon(card){clearTimeout(card._at);card._at=setTimeout(()=>addrRun(card),900)}
+/* Adresse nachschlagen, wenn Name oder Link fertig eingegeben sind (Feld verlassen) und das Adressfeld leer bzw. automatisch gefüllt ist.
+   Keine Suche beim Tippen: die Nominatim-Nutzungsregeln verbieten Autocomplete. */
 async function addrRun(card){if(!D||!document.body.contains(card))return;const q=x=>card.querySelector(`[data-k="${x}"]`),n=q('name').value.trim(),ad=q('addr'),h=card.querySelector('[data-addr]');
  if(!n||(ad.value.trim()&&!ad.dataset.auto))return;const place=D.d.to||D.d.from||'';h.textContent='Suche …';
  try{const r=await findAddr(n,place);if(!document.body.contains(card)||q('name').value.trim()!==n)return;
@@ -879,6 +935,7 @@ function tabSpy(){const ids=['tour','route','naechte','todo','mehr'];let cur='to
 addEventListener('scroll',()=>{clearTimeout(tabSpy.h);tabSpy.h=setTimeout(tabSpy,80)},{passive:true});
 let rzW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rzW)<40)return;rzW=innerWidth;clearTimeout(topo.h);topo.h=setTimeout(()=>{topo();if(cur()){mapFit();setSel(SEL)}layoutBadges();drawRelief()},200)});
 $('#ver').textContent=VERSION;S.trips.forEach(syncBD);topo();render();
+{const t=cur(),b=backupState(t);if(b&&(!t.savedAt||Date.now()-t.savedAt>7*864e5))setTimeout(()=>toast(b.b+' – „Mehr › Reise speichern“',6000),900)}
 DARK.addEventListener('change',()=>{if(cur())setSel(SEL);drawRelief()});
 /* App-Fassung (mit Manifest): Service Worker für Start ohne Netz, dauerhaften Speicher anfragen */
 if(document.querySelector('link[rel="manifest"]')&&'serviceWorker' in navigator&&isSecureContext){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
