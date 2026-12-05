@@ -126,6 +126,11 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 .tabs a.on{opacity:1}.tabs svg{width:22px;height:22px}
 .tabs .plus{width:50px;height:50px;border-radius:16px;border:0;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;font-size:28px;font-weight:300;cursor:pointer;box-shadow:none}
 footer{padding:26px 18px 10px;color:var(--mut);font-size:12px;text-align:center}.ver{display:block;margin-top:4px}.fattr{display:block;margin-top:6px;font-size:11px}.fattr a{color:inherit;text-decoration:underline}
+/* Cloud */
+.round{position:relative}.round .cd{position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--paper)}.cd.ok{background:var(--ok)}.cd.busy{background:var(--info)}.cd.err{background:var(--danger)}.cd.net{background:var(--dot-req)}.cd.off{background:var(--grey)}
+.aform{display:flex;flex-direction:column;gap:12px}.aform .btn{justify-content:center}.alinks{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px}.alinks button{border:0;background:none;padding:6px 0;color:var(--info);font-weight:700;cursor:pointer}
+.aerr{margin:0;font-size:13.5px;color:var(--danger)}.aok{margin:0;font-size:13.5px;color:var(--ok)}
+.mlist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}.mlist li{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--paper);font-size:14px;overflow-wrap:anywhere}.mlist li span{flex:1}.mlist li small{color:var(--mut)}
 /* Buttons & Fenster */
 .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
 .btn:disabled{opacity:.6;cursor:progress}
@@ -196,10 +201,11 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <svg id="topo" aria-hidden="true"></svg>
 <header class="top">
  <div class="tt"><select id="tripSel" class="tsel" aria-label="Reise wählen"></select><small id="tDates"></small></div>
+ <button type="button" class="round" data-act="acct" id="btnAcct" aria-label="Konto und Abgleich" title="Nicht angemeldet – Reisen nur auf diesem Gerät">☁<i class="cd off" aria-hidden="true"></i></button>
  <button type="button" class="round" data-act="edit" aria-label="Reise bearbeiten" title="Reise bearbeiten">✎</button>
 </header>
 <main id="app"></main>
-<footer>Daten werden nur in diesem Browser gespeichert. Sicherung unter „Mehr › Reise speichern“.<span class="ver" id="ver"></span><span class="fattr">Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</span></footer>
+<footer><span id="fCloud">Daten werden nur in diesem Browser gespeichert. Sicherung unter „Mehr › Reise speichern“.</span><span class="ver" id="ver"></span><span class="fattr">Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</span></footer>
 <nav class="tabs" aria-label="Navigation">
  <a href="#tour" data-go="tour" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19l6-9 4 5 3-4 7 8z"/></svg>Tour</a>
  <a href="#route" data-go="route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20c2-6 6-4 7-9s5-6 7-7"/><circle cx="5" cy="20" r="2"/><circle cx="19" cy="4" r="2"/></svg>Route</a>
@@ -228,11 +234,22 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  <div class="dlg-foot"><div class="spacer"></div><button type="button" class="btn ghost" data-act="s-cancel">Abbrechen</button><button type="button" class="btn primary" data-act="s-ok" id="sOk">Speichern</button></div>
 </form></div>
 
+<div class="modal" id="mAuth" hidden><form onsubmit="return false" class="sform">
+ <div class="dlg-head"><h3 id="aTitle">Anmelden</h3><button type="button" class="btn ghost" data-act="a-cancel" aria-label="Schließen">✕</button></div>
+ <div class="dlg-body" id="aBody"></div>
+</form></div>
+
+<div class="modal" id="mMem" hidden><form onsubmit="return false" class="sform">
+ <div class="dlg-head"><h3>Mitfahrende</h3><button type="button" class="btn ghost" data-act="m-cancel" aria-label="Schließen">✕</button></div>
+ <div class="dlg-body" id="mBody"></div>
+</form></div>
+
 <div class="toast" id="toast"></div>
 
+<script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 5.58 „Höhenlinie“ · 04.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 6.0 „Höhenlinie“ · 05.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -290,8 +307,12 @@ function fixTrip(t){t=Object.assign(newTrip(),t&&typeof t==='object'?t:{});t.id=
  t.persons=sNum(t.persons)??2;t.rooms=sNum(t.rooms)??1;t.tents=sNum(t.tents)??1;t.tent=!!t.tent;t.savedAt=sNum(t.savedAt);
  t.days=(Array.isArray(t.days)?t.days:[]).map(fixDay);t.todos=(Array.isArray(t.todos)?t.todos:[]).filter(x=>x&&typeof x==='object').map(x=>({id:sId(x.id),text:sStr(x.text,500),done:!!x.done}));return t}
 let S=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.trips)){s.trips=s.trips.map(fixTrip);if(EXAMPLE)s.trips.forEach(t=>t.days.forEach(d=>{const e=d.tour&&!d.alt&&EXAMPLE.days.find(x=>x.tour===d.tour);if(e){d.alt=e.alt;d.ll=e.ll}}));if(!s.trips.find(t=>t.id===s.active))s.active=s.trips[0]?.id||null;return s}}catch(e){}
- const t=EXAMPLE?[fixTrip(clone(EXAMPLE))]:[];return {v:2,active:t[0]?.id||null,trips:t}}
+function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.trips)){s.trips=s.trips.map(fixTrip);s.sync=fixSync(s.sync);if(EXAMPLE)s.trips.forEach(t=>t.days.forEach(d=>{const e=d.tour&&!d.alt&&EXAMPLE.days.find(x=>x.tour===d.tour);if(e){d.alt=e.alt;d.ll=e.ll}}));if(!s.trips.find(t=>t.id===s.active))s.active=s.trips[0]?.id||null;return s}}catch(e){}
+ const t=EXAMPLE?[fixTrip(clone(EXAMPLE))]:[];return {v:2,active:t[0]?.id||null,trips:t,sync:{}}}
+/* Abgleich-Stand je Reise: v = Version in der Cloud, h = Prüfsumme beim letzten Abgleich, remote = liegt in der Cloud,
+   owner = Besitzer:in, want = soll hochgeladen werden, local = bewusst nur auf diesem Gerät */
+function fixSync(o){const r={};if(o&&typeof o==='object')for(const [k,m] of Object.entries(o)){if(!ID_RE.test(k)||!m||typeof m!=='object')continue;
+ r[k]={v:sNum(m.v),h:sStr(m.h,40),remote:!!m.remote,owner:sStr(m.owner,40),want:!!m.want,local:!!m.local}}return r}
 /* Buchungsdatum: gebuchte/angefragte Nacht merkt sich ihr Datum; andere Status ohne */
 const BST=['gebucht','angefragt'];
 function syncBD(t){if(!t||!t.start)return;t.days.forEach((d,i)=>{const a=d.acc;if(!a)return;if(BST.includes(a.status)&&hasNight(t,i)){if(!a.bdate)a.bdate=dayDate(t,i)}else delete a.bdate})}
@@ -299,11 +320,13 @@ function syncBD(t){if(!t||!t.start)return;t.days.forEach((d,i)=>{const a=d.acc;i
 const shiftOf=(t,i)=>{const d=t.days[i],a=d&&d.acc;if(!a||!a.bdate||!BST.includes(a.status)||!hasNight(t,i))return null;const now=dayDate(t,i);return now&&now!==a.bdate?{old:a.bdate,now,st:a.status}:null};
 const dWk=iso=>wdOf(iso).slice(0,2)+' '+dShort(iso);
 const shiftTxt=(t,i,sh)=>`${t.days[i].acc.name||'Unterkunft'}: ${sh.st==='gebucht'?'gebucht':'angefragt'} für Nacht ${dWk(sh.old)}, jetzt ${dWk(sh.now)}`;
-function save(){S.trips.forEach(syncBD);try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Speichern im Browser nicht möglich: '+e.message,6000)}}
+function saveLocal(){S.trips.forEach(syncBD);try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Speichern im Browser nicht möglich: '+e.message,6000)}}
+/* Speichern: im Browser, danach (angemeldet) mit kurzer Verzögerung in die Cloud */
+function save(){saveLocal();cloudSoon()}
 const cur=()=>S.trips.find(t=>t.id===S.active)||null;
 /* Sicherungs-Erinnerung: Stand der Reise beim letzten „Reise speichern“/„Reise laden“ (Prüfsumme ohne Dateiname und Sicherungsangaben) */
 function tripHash(t){const s=JSON.stringify(t,(k,v)=>k==='file'||k==='savedHash'||k==='savedAt'?undefined:v);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
-function backupState(t){if(!t||!t.days.length||(t.savedHash&&t.savedHash===tripHash(t)))return null;
+function backupState(t){if(!t||!t.days.length||(t.savedHash&&t.savedHash===tripHash(t))||cloudClean(t))return null;
  return {b:t.savedHash?'Änderungen noch nicht gesichert':'Reise noch nie gesichert',s:(t.savedAt?'Letzte Sicherung: '+new Date(t.savedAt).toLocaleDateString('de-DE')+'. ':'')+'Daten im Browser können verloren gehen (Safari löscht sie z. B. nach 7 Tagen ohne Besuch). Antippen zum Speichern.'}}
 const markSaved=t=>{syncBD(t);t.savedHash=tripHash(t);t.savedAt=Date.now()};
 const dayDate=(t,i)=>t.start?addDays(t.start,i):'';
@@ -688,8 +711,8 @@ function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();I
   ${parseKomoot(t.komoot)?'<button type="button" class="tile" data-act="sync" id="btnSync"><b>⟳</b>Komoot</button>':''}
   <button type="button" class="tile" data-act="export"><b>⤓</b>Reise speichern</button>
   <button type="button" class="tile" data-act="import"><b>⤒</b>Reise laden</button>
-  <button type="button" class="tile" data-act="dup"><b>⧉</b>Duplizieren</button>
-  <button type="button" class="tile danger" data-act="del-trip"><b>✕</b>Reise löschen</button></div></section>`;
+  ${cloudTile(t)}<button type="button" class="tile" data-act="dup"><b>⧉</b>Duplizieren</button>
+  <button type="button" class="tile danger" data-act="del-trip"><b>✕</b>${isMember(t)?'Reise verlassen':'Reise löschen'}</button></div></section>`;
  MAPSEL=SEL;if(R.length){$('#ridge').innerHTML=ridgeSVG(t,SEL);ridgeShow(SEL,false);$('#rwrap').addEventListener('scroll',ridgeEdge,{passive:true})}
  mapFit();layoutBadges();drawRelief();
  const rail=$('#rail');const pick=()=>{if(Date.now()<LOCK)return;const best=railPick(rail);
@@ -707,7 +730,9 @@ function costTable(t,T){const rows=t.days.map((d,i)=>({d,i})).filter(x=>hasNight
 
 /* ---------- Ebenen (ohne <dialog>) ---------- */
 const openM=id=>{const m=document.getElementById(id);m.hidden=false;setTimeout(()=>{const f=m.querySelector('input,select,textarea');if(f)f.focus()},30)};
-const closeM=id=>{document.getElementById(id).hidden=true};
+const closeM=id=>{document.getElementById(id).hidden=true;if(!editOpen())cloudSoon()};
+/* Bearbeitung offen? Dann keinen Abgleich einspielen, der die Daten darunter austauscht */
+const editOpen=()=>['mWiz','mDay','mSave'].some(id=>!document.getElementById(id).hidden);
 
 /* ---------- Assistent ---------- */
 let W=null;
@@ -779,7 +804,7 @@ async function wizImport(){wizRead();const ref=parseKomoot(W.t.komoot);const msg
 function wizNext(){wizRead();if(W.step===1){if(!W.t.name){const i=$('#wName');i.classList.add('bad');i.focus();toast('Bitte einen Namen eingeben.');return}if(!wizCheck())return;wizFrame()}
  if(W.step===2)frameDays(W.t);W.step++;wizRender();$('#wBody').scrollTop=0}
 function wizSave(){wizRead();const t=W.t;if(W.step===1&&!t.name){toast('Bitte einen Namen eingeben.');return}if(W.step===1){if(!wizCheck())return;wizFrame()}delete t.arrival;delete t.extra;delete t.arrDate;delete t.first;delete t.endDate;delete t.restDate;t.days.forEach(d=>delete d._auto);
- if(W.mode==='new'){S.trips.push(t);S.active=t.id;SEL=null}else{const k=S.trips.findIndex(x=>x.id===t.id);S.trips[k]=t}save();closeM('mWiz');render();toast(W.mode==='new'?'Reise angelegt.':'Gespeichert.');W=null}
+ if(W.mode==='new'){S.trips.push(t);S.active=t.id;SEL=null;cloudWant(t)}else{const k=S.trips.findIndex(x=>x.id===t.id);S.trips[k]=t}save();closeM('mWiz');render();toast(W.mode==='new'?'Reise angelegt.':'Gespeichert.');W=null}
 
 /* ---------- Tag bearbeiten ---------- */
 let D=null;
@@ -862,8 +887,142 @@ function saveFile(){const t=cur();if(!t)return;const base=fileBase($('#sName').v
  if(window.showSaveFilePicker&&isSecureContext){showSaveFilePicker({suggestedName:name,types:[{description:'Reise',accept:{'application/json':['.json']}}]}).then(async h=>{const w=await h.createWritable();await w.write(text);await w.close();done(h.name)}).catch(e=>{if(e&&e.name!=='AbortError'){download(name,text,'application/json');done()}});return}
  download(name,text,'application/json');done()}
 function importJSON(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const list=Array.isArray(j.trips)?j.trips:j.days?[j]:null;if(!list)throw new Error('Keine Reisen in der Datei');
- let n=0;list.forEach(x=>{const t=fixTrip(x);if(list.length===1&&fileBase(file.name))t.file=fileBase(file.name);markSaved(t);const k=S.trips.findIndex(y=>y.id===t.id);if(k>=0){if(!confirm(`„${t.name}“ gibt es schon. Überschreiben? (Abbrechen = als Kopie anlegen)`)){t.id=uid();t.name+=' (Import)';delete t.file;S.trips.push(t)}else S.trips[k]=t}else S.trips.push(t);S.active=t.id;n++});
+ let n=0;list.forEach(x=>{const t=fixTrip(x);if(list.length===1&&fileBase(file.name))t.file=fileBase(file.name);markSaved(t);if(!S.sync[t.id]?.remote)cloudWant(t);const k=S.trips.findIndex(y=>y.id===t.id);if(k>=0){if(!confirm(`„${t.name}“ gibt es schon. Überschreiben? (Abbrechen = als Kopie anlegen)`)){t.id=uid();t.name+=' (Import)';delete t.file;S.trips.push(t)}else S.trips[k]=t}else S.trips.push(t);S.active=t.id;n++});
  save();render();toast(n+' Reise(n) geladen.')}catch(e){toast('Datei nicht lesbar: '+e.message,6000)}};r.readAsText(file)}
+
+/* ---------- Cloud (Supabase): Konto, Abgleich, Mitfahrende ----------
+   Die Reisen bleiben im Browser (auch ohne Netz nutzbar) und werden angemeldet mit der Cloud abgeglichen.
+   URL und Schlüssel sind öffentlich; Zugriff regeln Anmeldung und Zugriffsregeln der Datenbank (supabase/schema.sql). */
+const SB_URL='https://xehbhzypwfehncuhzyin.supabase.co',SB_KEY='sb_publishable_9DwpFyqkgJ9wQeoCcQVynw_AcX03OcX',APP_URL='https://stefcollabcode.github.io/tourplanner/';
+const sb=(()=>{try{return window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:LS+'-auth'}})}catch(e){return null}})();
+let USER=null,CST='off',CMSG='';
+const SM=id=>S.sync[id]||(S.sync[id]={});
+const LOCALK=new Set(['file','savedHash','savedAt']);
+/* Prüfsumme für den Abgleich: Schlüssel sortiert (die Datenbank ordnet JSON-Schlüssel um), ohne gerätebezogene Angaben */
+const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).filter(k=>!LOCALK.has(k)&&v[k]!==undefined).sort().map(k=>[k,canon(v[k])])):v;
+function cloudHash(t){const s=JSON.stringify(canon(t));let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'.'+s.length}
+const cloudData=t=>canon(t);
+const cloudOn=t=>{const m=S.sync[t.id];return !!m&&(m.remote||m.want)&&!m.local};
+const cloudClean=t=>!!USER&&!!S.sync[t.id]?.remote&&cloudHash(t)===S.sync[t.id].h;
+const isMember=t=>!!t&&!!USER&&!!S.sync[t.id]?.remote&&S.sync[t.id].owner!==USER.id;
+function cloudWant(t){if(USER){const m=SM(t.id);m.want=true;m.local=false}}
+function setSt(st,msg){CST=st;CMSG=msg||'';const b=$('#btnAcct');if(b){b.querySelector('.cd').className='cd '+st;
+ b.title={off:'Nicht angemeldet – Reisen nur auf diesem Gerät',ok:'Angemeldet – alles abgeglichen',busy:'Abgleich läuft …',net:'Offline – Abgleich folgt',err:'Abgleich fehlgeschlagen'}[st]+(USER?' ('+USER.email+')':'')}
+ const f=$('#fCloud');if(f)f.textContent=USER?'Angemeldet als '+USER.email+': Reisen werden mit der Cloud abgeglichen und bleiben auch offline in diesem Browser.':'Daten werden nur in diesem Browser gespeichert. Sicherung unter „Mehr › Reise speichern“ oder mit ☁ anmelden.';
+ if(!$('#mAuth').hidden&&AM==='account')authRender('account')}
+function cloudErr(e){console.error(e);const m=String(e&&(e.message||e)||'');
+ if(!navigator.onLine||e instanceof TypeError||/fetch|network|load failed/i.test(m))setSt('net','Offline – Änderungen werden abgeglichen, sobald Internet da ist.');else setSt('err','Abgleich fehlgeschlagen: '+m)}
+let CQ=Promise.resolve(),PUSHT=null;
+const cq=f=>CQ=CQ.then(f).catch(cloudErr);
+function cloudSoon(){if(!USER||!sb)return;clearTimeout(PUSHT);PUSHT=setTimeout(()=>cq(cloudPush),1500)}
+/* Hochladen: geänderte Reisen; Aktualisieren nur, wenn die Cloud noch die zuletzt gesehene Version hat (sonst Konflikt → Abgleich) */
+async function cloudPush(){if(!USER||editOpen())return;const list=S.trips.filter(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h);if(!list.length){if(CST!=='ok')setSt('ok');return}
+ setSt('busy');let conflict=false,newly=false;
+ for(const t of list){const m=SM(t.id),h=cloudHash(t);
+  if(m.remote){const {data:r,error}=await sb.from('trips').update({data:cloudData(t)}).eq('id',t.id).eq('version',m.v).select('version');if(error)throw error;if(!r.length){conflict=true;continue}m.v=r[0].version;m.h=h}
+  else{let {data:r,error}=await sb.from('trips').insert({id:t.id,data:cloudData(t)}).select('version,owner').single();
+   if(error&&error.code==='23505'){const old=t.id;t.id=uid();S.sync[t.id]=m;delete S.sync[old];if(S.active===old)S.active=t.id;({data:r,error}=await sb.from('trips').insert({id:t.id,data:cloudData(t)}).select('version,owner').single())}
+   if(error)throw error;Object.assign(m,{remote:true,want:false,local:false,v:r.version,owner:r.owner,h:cloudHash(t)});newly=true}}
+ saveLocal();if(conflict)await cloudPull(true);else{setSt('ok');if(newly||document.querySelector('#todo li[data-act="export"]'))render()}}
+/* Herunterladen: neue und geänderte Reisen übernehmen; bei gleichzeitiger Änderung bleibt die eigene Fassung als Kopie erhalten */
+async function cloudPull(fromPush){if(!USER||editOpen())return;setSt('busy');
+ const {data:rows,error}=await sb.from('trips').select('id,data,version,owner');if(error)throw error;
+ const seen=new Set(),msg=[];let changed=0;
+ for(const r of rows){seen.add(r.id);const i=S.trips.findIndex(x=>x.id===r.id),m=SM(r.id),n=fixTrip(Object.assign({},r.data,{id:r.id}));
+  if(i<0){S.trips.push(n);Object.assign(m,{remote:true,want:false,local:false,v:r.version,owner:r.owner,h:cloudHash(n)});changed++;continue}
+  const t=S.trips[i];if(m.remote&&r.version===m.v){m.owner=r.owner;continue}
+  const mine=cloudHash(t),dirty=m.remote?mine!==m.h:mine!==cloudHash(n);
+  if(dirty){const c=clone(t);c.id=uid();c.name=(c.name||'Reise')+' (meine Fassung)';LOCALK.forEach(k=>delete c[k]);c.days.forEach(d=>d.id=uid());S.trips.push(c);S.sync[c.id]={want:true};msg.push(`„${t.name}“ wurde gleichzeitig woanders geändert. Deine Fassung liegt als „${c.name}“ daneben.`)}
+  LOCALK.forEach(k=>{if(t[k]!=null)n[k]=t[k]});S.trips[i]=n;Object.assign(m,{remote:true,want:false,local:false,v:r.version,owner:r.owner,h:cloudHash(n)});changed++}
+ let gone=0;for(const t of [...S.trips]){const m=S.sync[t.id];if(!m||!m.remote||seen.has(t.id))continue;
+  if(cloudHash(t)!==m.h){Object.assign(m,{remote:false,want:true,v:null,owner:''});msg.push(`„${t.name}“ ist nicht mehr geteilt; deine Änderungen werden als eigene Reise gespeichert.`)}
+  else{S.trips=S.trips.filter(x=>x!==t);delete S.sync[t.id];gone++}}
+ if(gone)msg.push(gone+(gone===1?' Reise wurde':' Reisen wurden')+' gelöscht oder nicht mehr mit dir geteilt.');
+ if(!cur())S.active=S.trips[0]?.id||null;saveLocal();if(changed||gone||msg.length)render();if(msg.length)toast(msg.join(' '),8000);
+ if(fromPush){setSt('ok');if(S.trips.some(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h))cloudSoon()}else await cloudPush()}
+function cloudNow(show){if(!USER)return;cq(async()=>{await cloudPull();if(show&&CST==='ok')toast('Alles abgeglichen.')})}
+/* Nach dem Anmelden: Abgleich; Reisen, die nur auf diesem Gerät liegen, einmalig zum Hochladen anbieten */
+async function cloudLogin(){const u=USER;if(!u)return;
+ if(S.syncUser&&S.syncUser!==u.id){for(const t of [...S.trips]){const m=S.sync[t.id];if(m&&m.remote&&cloudHash(t)===m.h)S.trips=S.trips.filter(x=>x!==t)}S.sync={}}
+ S.syncUser=u.id;saveLocal();await cloudPull();
+ const fresh=S.trips.filter(t=>{const m=S.sync[t.id];return !m||(!m.remote&&!m.want&&!m.local)});
+ if(fresh.length){const up=confirm(`${fresh.length===1?'Eine Reise liegt':fresh.length+' Reisen liegen'} bisher nur auf diesem Gerät:\n${fresh.map(t=>'• '+(t.name||'Ohne Namen')).join('\n')}\n\nJetzt in die Cloud laden? Danach kannst du Mitfahrende einladen.\n(Abbrechen = nur auf diesem Gerät behalten; später unter „Mehr“ änderbar.)`);
+  fresh.forEach(t=>Object.assign(SM(t.id),up?{want:true,local:false}:{want:false,local:true}));saveLocal();render();if(up)await cloudPush()}}
+async function cloudLogout(){if(!sb)return;const b=$('#aBody .btn.danger');if(b)b.disabled=true;
+ await CQ;try{await cloudPush()}catch(e){cloudErr(e)}
+ const open=S.trips.filter(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h);
+ if(open.length&&!confirm(`${open.length} Reise(n) mit Änderungen sind noch nicht in der Cloud (keine Verbindung?). Beim Abmelden gehen diese Änderungen verloren. Trotzdem abmelden?`)){if(b)b.disabled=false;return}
+ S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
+ await sb.auth.signOut().catch(()=>{});USER=null;setSt('off');closeM('mAuth');render();toast('Abgemeldet. Reisen aus der Cloud wurden von diesem Gerät entfernt.',5000)}
+function cloudTile(t){if(!USER)return '';const m=S.sync[t.id];
+ if(m&&m.remote)return `<button type="button" class="tile" data-act="mem"><b>👥</b>Mitfahrende</button>`;
+ if(m&&m.want)return `<button type="button" class="tile" disabled><b>☁</b>Wird hochgeladen …</button>`;
+ return `<button type="button" class="tile" data-act="cloud-up"><b>☁</b>In die Cloud laden</button>`}
+async function delTrip(t){if(!t)return;const m=S.sync[t.id],remote=USER&&m&&m.remote,member=isMember(t);
+ if(!confirm(member?`Reise „${t.name}“ verlassen? Du siehst sie danach nicht mehr; die anderen behalten sie.`:remote?`Reise „${t.name}“ für alle löschen? Auch Mitfahrende verlieren den Zugriff.`:`Reise „${t.name}“ wirklich löschen? Vorher ggf. „Reise speichern“.`))return;
+ if(remote){try{const r=member?await sb.from('trip_members').delete().eq('trip_id',t.id).eq('email',USER.email.toLowerCase()):await sb.from('trips').delete().eq('id',t.id);if(r.error)throw r.error}
+  catch(e){toast('Nicht möglich: '+(navigator.onLine?e.message:'keine Internetverbindung'),6000);return}}
+ S.trips=S.trips.filter(x=>x.id!==t.id);delete S.sync[t.id];S.active=S.trips[0]?.id||null;saveLocal();render();toast(member?'Reise verlassen.':'Reise gelöscht.')}
+function cloudInit(){if(!sb){setSt('off');return}
+ sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?.user||null,was=USER?.id;USER=u;
+  if(u&&u.id!==was){setSt('busy');setTimeout(()=>cq(cloudLogin),0)}else if(!u&&was){setSt('off');render()}else if(!u)setSt('off')});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudNow()});
+ addEventListener('online',()=>cloudNow());setInterval(()=>{if(document.visibilityState==='visible')cloudNow()},120000)}
+
+/* Anmelden, Registrieren, Code bestätigen, Passwort zurücksetzen */
+let AM='login',AEMAIL='';
+const AERR={invalid_credentials:'E-Mail oder Passwort falsch.',email_not_confirmed:'E-Mail-Adresse noch nicht bestätigt.',over_email_send_rate_limit:'Gerade wurden zu viele Mails verschickt. Bitte in etwa einer Stunde erneut versuchen.',
+ weak_password:'Das Passwort ist zu schwach.',otp_expired:'Der Code ist falsch oder abgelaufen.',same_password:'Das neue Passwort muss sich vom alten unterscheiden.',user_already_exists:'Für diese Adresse gibt es schon ein Konto.',over_request_rate_limit:'Zu viele Versuche. Bitte kurz warten.'};
+const aErr=e=>AERR[e&&e.code]||(/fetch|network/i.test(e&&e.message||'')?'Keine Internetverbindung.':(e&&e.message)||'Unbekannter Fehler');
+function authOpen(){if(!sb){toast('Cloud nicht verfügbar (Seite einmal mit Internet neu laden).',5000);return}authRender(USER?'account':'login');openM('mAuth')}
+function authRender(mode,note,err){AM=mode;const B=$('#aBody'),em=`<label class="f">E-Mail<input type="email" id="aEmail" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(AEMAIL)}"></label>`;
+ const pw=(id,lbl,ac)=>`<label class="f">${lbl}<input type="password" id="${id}" autocomplete="${ac}" minlength="8"></label>`;
+ const code=`<label class="f">Code aus der Mail<input id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>`;
+ const msg=(note?`<p class="aok">${esc(note)}</p>`:'')+(err?`<p class="aerr" role="alert">${esc(err)}</p>`:'');
+ const go=(m,l)=>`<button type="button" class="btn primary" data-act="a-go" data-mode="${m}">${l}</button>`,lk=(m,l)=>`<button type="button" data-act="a-mode" data-mode="${m}">${l}</button>`;
+ const T={login:'Anmelden',signup:'Konto anlegen',verify:'E-Mail bestätigen',forgot:'Passwort vergessen',reset:'Neues Passwort',account:'Konto'};$('#aTitle').textContent=T[mode];
+ if(mode==='login')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Angemeldet werden deine Reisen mit der Cloud abgeglichen und du kannst Mitfahrende einladen.</p>${em}${pw('aPw','Passwort','current-password')}${msg}${go('login','Anmelden')}<div class="alinks">${lk('signup','Neu hier? Konto anlegen')}${lk('forgot','Passwort vergessen')}</div></div>`;
+ else if(mode==='signup')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Eingeladen? Dann genau die Adresse verwenden, an die die Einladung ging.</p>${em}${pw('aPw','Passwort (mind. 8 Zeichen)','new-password')}${pw('aPw2','Passwort wiederholen','new-password')}${msg}${go('signup','Konto anlegen')}<div class="alinks">${lk('login','Schon ein Konto? Anmelden')}</div></div>`;
+ else if(mode==='verify')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Wir haben einen Code an <b>${esc(AEMAIL)}</b> geschickt. Bitte auch im Spam-Ordner nachsehen.</p>${code}${msg}${go('verify','Bestätigen')}<div class="alinks"><button type="button" data-act="a-resend">Code erneut senden</button>${lk('login','Zurück zur Anmeldung')}</div></div>`;
+ else if(mode==='forgot')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Du bekommst einen Code per Mail, mit dem du ein neues Passwort festlegst.</p>${em}${msg}${go('forgot','Code anfordern')}<div class="alinks">${lk('login','Zurück zur Anmeldung')}</div></div>`;
+ else if(mode==='reset')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Code an <b>${esc(AEMAIL)}</b> geschickt (ggf. im Spam-Ordner).</p>${code}${pw('aPw','Neues Passwort (mind. 8 Zeichen)','new-password')}${pw('aPw2','Neues Passwort wiederholen','new-password')}${msg}${go('reset','Passwort speichern')}<div class="alinks">${lk('forgot','Code erneut anfordern')}</div></div>`;
+ else B.innerHTML=`<div class="aform"><p style="margin:0">Angemeldet als <b>${esc(USER?USER.email:'')}</b></p><p class="muted" style="margin:0">${esc(CMSG||{ok:'Alles abgeglichen.',busy:'Abgleich läuft …',net:'Offline – Abgleich folgt.',err:'Abgleich fehlgeschlagen.',off:''}[CST]||'')}</p>${msg}<button type="button" class="btn primary" data-act="a-sync">⟳ Jetzt abgleichen</button><button type="button" class="btn danger" data-act="a-out">Abmelden</button></div>`;
+ setTimeout(()=>{const f=B.querySelector('input');if(f&&!f.value)f.focus();else if(f&&mode!=='account'){const n=B.querySelectorAll('input')[1];if(n)n.focus()}},30)}
+async function authGo(mode){const v=id=>{const e=document.getElementById(id);return e?e.value.trim():''},btn=$('#aBody .btn.primary');
+ const email=(v('aEmail')||AEMAIL).toLowerCase(),pw=document.getElementById('aPw')?.value||'',pw2=document.getElementById('aPw2')?.value;if(v('aEmail'))AEMAIL=email;
+ const fail=m=>authRender(mode,'',m);
+ if(['login','signup','forgot'].includes(mode)&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail('Bitte eine gültige E-Mail-Adresse eingeben.');
+ if(['signup','reset'].includes(mode)){if(pw.length<8)return fail('Das Passwort braucht mindestens 8 Zeichen.');if(pw!==pw2)return fail('Die Passwörter stimmen nicht überein.')}
+ if(['verify','reset'].includes(mode)&&!/^\d{6,10}$/.test(v('aCode')))return fail('Bitte den Code aus der Mail eingeben (nur Ziffern).');
+ if(btn){btn.disabled=true;btn.textContent='Bitte warten …'}
+ try{let r;
+  if(mode==='login'){r=await sb.auth.signInWithPassword({email,password:pw});if(r.error&&r.error.code==='email_not_confirmed'){await sb.auth.resend({type:'signup',email});return authRender('verify','Deine Adresse ist noch nicht bestätigt. Wir haben dir einen neuen Code geschickt.')}if(r.error)throw r.error;closeM('mAuth');toast('Angemeldet als '+email)}
+  else if(mode==='signup'){r=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:APP_URL}});if(r.error)throw r.error;
+   if(r.data.session){closeM('mAuth');toast('Konto angelegt.');return}authRender('verify','Fast geschafft. Falls du schon ein Konto mit dieser Adresse hast, kommt keine Mail – dann einfach anmelden.')}
+  else if(mode==='verify'){r=await sb.auth.verifyOtp({email:AEMAIL,token:v('aCode'),type:'signup'});if(r.error)throw r.error;closeM('mAuth');toast('E-Mail bestätigt – du bist angemeldet.')}
+  else if(mode==='forgot'){r=await sb.auth.resetPasswordForEmail(email,{redirectTo:APP_URL});if(r.error)throw r.error;authRender('reset','Falls es ein Konto mit dieser Adresse gibt, ist ein Code unterwegs.')}
+  else if(mode==='reset'){r=await sb.auth.verifyOtp({email:AEMAIL,token:v('aCode'),type:'recovery'});if(r.error)throw r.error;r=await sb.auth.updateUser({password:pw});if(r.error)throw r.error;closeM('mAuth');toast('Neues Passwort gespeichert – du bist angemeldet.')}}
+ catch(e){fail(aErr(e))}}
+async function authResend(){try{const r=await sb.auth.resend({type:'signup',email:AEMAIL});if(r.error)throw r.error;authRender('verify','Neuer Code ist unterwegs.')}catch(e){authRender('verify','',aErr(e))}}
+
+/* Mitfahrende: per E-Mail-Adresse einladen; sie sehen die Reise, sobald sie sich mit dieser Adresse anmelden */
+let MEM=[];
+async function memOpen(){const t=cur();if(!t||!USER)return;$('#mBody').innerHTML='<p class="muted">Lade …</p>';openM('mMem');await memLoad()}
+async function memLoad(note,err){const t=cur();if(!t)return;const own=!isMember(t);
+ try{const r=await sb.from('trip_members').select('email').eq('trip_id',t.id).order('email');if(r.error)throw r.error;MEM=r.data.map(x=>x.email)}catch(e){err=err||aErr(e)}
+ const me=USER.email.toLowerCase();
+ $('#mBody').innerHTML=`<div class="aform"><p class="muted" style="margin:0">${own?'Eingeladene sehen und bearbeiten „'+esc(t.name)+'“, sobald sie sich in der App mit genau dieser Adresse anmelden. Löschen und einladen kannst nur du.':'Diese Reise wurde mit dir geteilt. Löschen und einladen kann nur die Person, die sie angelegt hat.'}</p>
+ <ul class="mlist">${own?`<li><span>${esc(me)}</span><small>du · Besitzerin</small></li>`:'<li><span>Besitzer:in</span><small>hat die Reise angelegt</small></li>'}${MEM.map(e=>`<li><span>${esc(e)}</span>${e===me?'<small>du</small>':''}${own?`<button type="button" class="btn ghost sm" data-act="m-share" data-email="${esc(e)}" title="Einladungstext teilen">↗</button><button type="button" class="btn ghost sm danger" data-act="m-del" data-email="${esc(e)}" aria-label="${esc(e)} entfernen">✕</button>`:''}</li>`).join('')}</ul>
+ ${note?`<p class="aok">${esc(note)}</p>`:''}${err?`<p class="aerr" role="alert">${esc(err)}</p>`:''}
+ ${own?`<label class="f">E-Mail-Adresse<input type="email" id="mEmail" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de"></label><button type="button" class="btn primary" data-act="m-add">Einladen</button>`:`<button type="button" class="btn danger" data-act="m-leave">Reise verlassen</button>`}</div>`}
+async function memAdd(){const t=cur(),i=$('#mEmail'),e=(i&&i.value.trim().toLowerCase())||'';
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return memLoad('','Bitte eine gültige E-Mail-Adresse eingeben.');if(e===USER.email.toLowerCase())return memLoad('','Das bist du selbst.');
+ const b=$('#mBody .btn.primary');if(b)b.disabled=true;
+ try{const r=await sb.from('trip_members').insert({trip_id:t.id,email:e});if(r.error&&r.error.code!=='23505')throw r.error;await memLoad(`${e} eingeladen. Schick der Person jetzt den Link zur App (↗ neben der Adresse).`);memShare(e,true)}catch(x){memLoad('',aErr(x))}}
+async function memDel(e){if(!confirm(`${e} entfernen? Die Person sieht die Reise danach nicht mehr.`))return;try{const r=await sb.from('trip_members').delete().eq('trip_id',cur().id).eq('email',e);if(r.error)throw r.error;memLoad(e+' entfernt.')}catch(x){memLoad('',aErr(x))}}
+function memShare(e,auto){const t=cur(),txt=`Hallo! Ich habe dich zur Reise „${t.name}“ im Bikepacking Planer eingeladen. Öffne ${APP_URL} , tippe oben auf ☁ und lege mit dieser E-Mail-Adresse ein Konto an: ${e}`;
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({text:txt}).catch(()=>{});return}
+ if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Einladungstext kopiert – z. B. per Messenger schicken.',5000)).catch(()=>{if(!auto)prompt('Einladungstext:',txt)});else if(!auto)prompt('Einladungstext:',txt)}
 
 /* ---------- Ereignisse ---------- */
 function act(a,el){const t=cur();
@@ -887,10 +1046,14 @@ function act(a,el){const t=cur();
  case 'add-day':{const d=newDay(el.dataset.type);t.days.push(d);frameDays(t);save();render();dayOpen(t.days.length-1);break}
  case 'sync':syncTrip();break;
  case 'export':exportJSON();break;case 's-ok':saveFile();break;case 's-cancel':closeM('mSave');break;case 'import':$('#fileImp').click();break;
- case 'dup':{const c=clone(t);c.id=uid();c.name+=' (Kopie)';delete c.file;delete c.savedHash;delete c.savedAt;c.days.forEach(d=>d.id=uid());S.trips.push(c);S.active=c.id;save();render();toast('Kopie angelegt.');break}
- case 'del-trip':if(confirm(`Reise „${t.name}“ wirklich löschen? Vorher ggf. „Reise speichern“.`)){S.trips=S.trips.filter(x=>x.id!==t.id);S.active=S.trips[0]?.id||null;save();render();toast('Reise gelöscht.')}break;
+ case 'dup':{const c=clone(t);c.id=uid();c.name+=' (Kopie)';delete c.file;delete c.savedHash;delete c.savedAt;c.days.forEach(d=>d.id=uid());S.trips.push(c);cloudWant(c);S.active=c.id;save();render();toast('Kopie angelegt.');break}
+ case 'del-trip':delTrip(t);break;
  case 'todo-add':{const v=$('#todoIn').value.trim();if(!v)break;t.todos.push({id:uid(),text:v,done:false});save();render();$('#todoIn').focus();break}
- case 'todo-del':t.todos=t.todos.filter(x=>x.id!==el.dataset.id);save();render();break;}}
+ case 'todo-del':t.todos=t.todos.filter(x=>x.id!==el.dataset.id);save();render();break;
+ case 'acct':authOpen();break;case 'a-cancel':closeM('mAuth');break;case 'a-mode':authRender(el.dataset.mode);break;case 'a-go':authGo(el.dataset.mode);break;case 'a-resend':authResend();break;
+ case 'a-sync':cloudNow(true);break;case 'a-out':cloudLogout();break;
+ case 'cloud-up':if(t){const m=SM(t.id);m.local=false;m.want=true;save();render();toast('Reise wird in die Cloud geladen …')}break;
+ case 'mem':memOpen();break;case 'm-cancel':closeM('mMem');break;case 'm-add':memAdd();break;case 'm-del':memDel(el.dataset.email);break;case 'm-leave':closeM('mMem');delTrip(t);break;case 'm-share':memShare(el.dataset.email);break;}}
 document.addEventListener('click',e=>{const g=e.target.closest('#ridge [data-rk],#route [data-rk]');if(g){const k=+g.dataset.rk;if(g.closest('#route')&&MAPSEL!==k){MAPSEL=k;mapHi(k);return}const c=document.querySelector(`#rail .day[data-k="${k}"]`);if(g.closest('#route'))scrollTo({top:0,behavior:'smooth'});LOCK=Date.now()+900;setSel(k);if(c){const r=$('#rail');r.scrollTo({left:c.offsetLeft-(r.clientWidth-c.clientWidth)/2,behavior:'smooth'})}markOn();return}
  const tb=e.target.closest('.tabs a[data-go]');if(tb){e.preventDefault();const sec=document.getElementById(tb.dataset.go);if(sec&&tb.dataset.go==='naechte'){const dt=sec.querySelector('details.det');if(dt)dt.open=true}if(sec)scrollTo({top:tb.dataset.go==='tour'?0:sec.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});return}
  const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='A')return;if(e.target.closest('a')&&el.classList.contains('day'))return;
@@ -928,6 +1091,9 @@ document.addEventListener('focusin',e=>{const el=e.target;if(!el.getBoundingClie
  const lo=tb?tb.getBoundingClientRect().top-8:innerHeight,hi=hd?hd.getBoundingClientRect().bottom+8:0;if(r.bottom>lo)scrollBy({top:r.bottom-lo,behavior:'instant'});else if(r.top<hi)scrollBy({top:r.top-hi,behavior:'instant'})})});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-act][role=button]:not(button)')){e.preventDefault();act(e.target.dataset.act,e.target);return}
  if(e.key==='Escape'&&!$('#mSave').hidden){closeM('mSave');return}
+ if(e.key==='Escape'&&!$('#mAuth').hidden){closeM('mAuth');return}
+ if(e.key==='Escape'&&!$('#mMem').hidden){closeM('mMem');return}
+ if(e.key==='Enter'&&e.target.closest&&e.target.closest('#aBody,#mBody')&&e.target.tagName==='INPUT'){e.preventDefault();const b=e.target.closest('.dlg-body').querySelector('.btn.primary');if(b&&!b.disabled)b.click();return}
  if(e.key==='Enter'&&e.target.id==='sName'){e.preventDefault();saveFile();return}
  if(e.key==='Escape'){if(!$('#mDay').hidden){closeM('mDay');D=null}else if(!$('#mWiz').hidden){closeM('mWiz');W=null}}
  else if(e.key==='Enter'&&e.target.id==='todoIn'){e.preventDefault();act('todo-add')}});
@@ -937,6 +1103,7 @@ let rzW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rzW)<40
 $('#ver').textContent=VERSION;S.trips.forEach(syncBD);topo();render();
 {const t=cur(),b=backupState(t);if(b&&(!t.savedAt||Date.now()-t.savedAt>7*864e5))setTimeout(()=>toast(b.b+' – „Mehr › Reise speichern“',6000),900)}
 DARK.addEventListener('change',()=>{if(cur())setSel(SEL);drawRelief()});
+cloudInit();
 /* App-Fassung (mit Manifest): Service Worker für Start ohne Netz, dauerhaften Speicher anfragen */
 if(document.querySelector('link[rel="manifest"]')&&'serviceWorker' in navigator&&isSecureContext){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
 </script>
