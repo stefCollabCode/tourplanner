@@ -126,6 +126,8 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 .tabs a.on{opacity:1}.tabs svg{width:22px;height:22px}
 .tabs{justify-content:space-between;padding:0 8px}.tabs a{position:relative;min-width:56px;cursor:pointer}
 .tabs .cd{position:absolute;top:3px;right:14px;width:9px;height:9px;border-radius:50%;border:2px solid #2b3530}.tabs .cd.ok{background:#6cc795}.tabs .cd.busy{background:#a9c2e0}.tabs .cd.net{background:#e0a43a}.tabs .cd.err{background:#ff8f85}.tabs .cd.off{display:none}
+.tabs .nd{position:absolute;top:3px;right:16px;width:9px;height:9px;border-radius:50%;background:var(--acc);border:2px solid #2b3530}.tabs .nd[hidden]{display:none}
+.chip.new,.tcard.on .chip.new{background:var(--acc);color:#fff}
 .tsel{display:block;color:inherit;font-family:inherit;text-align:left;white-space:nowrap;overflow:hidden}
 /* Seiten „Reisen“ und „Konto“ */
 .page{position:fixed;inset:0;z-index:25;background:var(--paper);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(110px + var(--safe))}
@@ -248,7 +250,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  <a href="#tour" data-go="tour" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19l6-9 4 5 3-4 7 8z"/></svg>Tour</a>
  <a href="#route" data-go="route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20c2-6 6-4 7-9s5-6 7-7"/><circle cx="5" cy="20" r="2"/><circle cx="19" cy="4" r="2"/></svg>Route</a>
  <a href="#naechte" data-go="naechte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a3 3 0 013-3h12a3 3 0 013 3v6M3 14h18M7 9V6"/></svg>Unterkünfte</a>
- <a href="#reisen" data-pg="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13h8M8 16h5"/></svg>Reisen</a>
+ <a href="#reisen" data-pg="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13h8M8 16h5"/></svg>Reisen<i class="nd" id="nDot" hidden aria-hidden="true"></i></a>
  <a href="#konto" data-pg="acct" aria-label="Konto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg>Konto<i class="cd off" id="cDot" aria-hidden="true"></i></a>
 </nav>
 <input type="file" id="fileImp" accept=".json,application/json" hidden>
@@ -295,7 +297,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Gruppetto · Version 7.2 „Mitfahrende“ · 05.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Gruppetto · Version 7.3 „Einladung“ · 05.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1017,7 +1019,7 @@ async function cloudLogout(){if(!sb)return;const b=$('#aBody .btn.danger');if(b)
  await CQ;try{await cloudPush()}catch(e){cloudErr(e)}
  const open=S.trips.filter(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h);
  if(open.length&&!confirm(`${open.length} Reise(n) mit Änderungen sind noch nicht in der Cloud (keine Verbindung?). Beim Abmelden gehen diese Änderungen verloren. Trotzdem abmelden?`)){if(b)b.disabled=false;return}
- S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
+ S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};NEU={};newDot();delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
  await sb.auth.signOut().catch(()=>{});USER=null;setSt('off');closeM('mAuth');render();toast('Abgemeldet. Reisen aus der Cloud wurden von diesem Gerät entfernt.',5000)}
 async function delTrip(t){if(!t)return;const m=S.sync[t.id],remote=USER&&m&&m.remote,member=isMember(t);
  if(!confirm(member?`Reise „${t.name}“ verlassen? Du siehst sie danach nicht mehr; die anderen behalten sie.`:remote?`Reise „${t.name}“ für alle löschen? Auch Mitfahrende verlieren den Zugriff.`:`Reise „${t.name}“ wirklich löschen?\n\nTipp: Vorher unter Konto › Sicherung alle Reisen als Datei sichern.`))return;
@@ -1130,7 +1132,11 @@ const figHTML=(o,name,attrs='')=>`<span class="fig"${name?` title="${esc(name)}"
 const fixNick=x=>String(x==null?'':x).replace(/[\u0000-\u001f]+/g,'').replace(/\s+/g,' ').trim().slice(0,24);
 
 /* Profile (Figuren) der Personen mit gemeinsamen Reisen; zwischengespeichert für die Nutzung ohne Netz */
-let PROF={},MEMS={},PROFWARN=false;try{PROF=JSON.parse(localStorage.getItem(LS+'-prof')||'{}')||{}}catch(e){}
+let PROF={},MEMS={},PROFWARN=false,NEU={};
+const SEENK=LS+'-seen',seenGet=()=>{try{return JSON.parse(localStorage.getItem(SEENK)||'null')}catch(e){return null}},seenPut=o=>{try{localStorage.setItem(SEENK,JSON.stringify(o))}catch(e){}};
+function seenMark(id){if(!NEU[id])return;delete NEU[id];const o=seenGet();if(o&&USER&&o.u===USER.id){o.s[id]=1;seenPut(o)}newDot()}
+function newDot(){const d=$('#nDot');if(d)d.hidden=!Object.keys(NEU).length}
+try{PROF=JSON.parse(localStorage.getItem(LS+'-prof')||'{}')||{}}catch(e){}
 const savePROF=()=>{try{localStorage.setItem(LS+'-prof',JSON.stringify(PROF))}catch(e){}};
 const figOfId=id=>fixFig(PROF[id]&&PROF[id].f,id);
 const idOfMail=m=>Object.keys(PROF).find(id=>PROF[id].e===m);
@@ -1141,11 +1147,19 @@ const nameOfMail=m=>{const k=idOfMail(m);return k?nameOf(k):String(m||'').split(
 /* Wer hat die Reise erstellt? Geteilte Reise: Besitzer:in laut Cloud; sonst die angemeldete Person */
 const ownerOf=t=>{const m=t&&S.sync[t.id];return m&&m.remote&&m.owner?m.owner:USER?USER.id:null};
 async function profPull(){if(!USER||!sb)return;try{
- let [p,mm]=await Promise.all([sb.from('profiles').select('id,email,fig,nick'),sb.from('trip_members').select('trip_id,email')]);
+ let [p,mm]=await Promise.all([sb.from('profiles').select('id,email,fig,nick'),sb.from('trip_members').select('trip_id,email,created_at,invited_by')]);
  if(p.error&&/nick/.test(p.error.message||''))p=await sb.from('profiles').select('id,email,fig');
  if(!mm.error){MEMS={};mm.data.forEach(r=>(MEMS[r.trip_id]=MEMS[r.trip_id]||[]).push(r.email))}
  if(!p.error){p.data.forEach(r=>{if(r.id===USER.id&&PROF[r.id]&&PROF[r.id].d)return;PROF[r.id]={e:r.email,f:r.fig,n:fixNick(r.nick)}});savePROF();if(PROF[USER.id]&&PROF[USER.id].d)await figPush()}
+ if(!mm.error)newCheck(mm.data);
  pagesRender()}catch(e){console.error(e)}}
+/* Neue Einladungen: pro Gerät gemerkt. Beim ersten Mal gelten nur Einladungen der letzten 14 Tage als neu. */
+function newCheck(rows){const me=String(USER.email||'').toLowerCase();let o=seenGet();const first=!o||o.u!==USER.id;if(first)o={u:USER.id,s:{},t:{}};
+ const lim=Date.now()-14*864e5,tell=[];NEU={};
+ rows.filter(r=>r.email===me).forEach(r=>{const t=S.trips.find(x=>x.id===r.trip_id);if(!t||ownerOf(t)===USER.id||o.s[r.trip_id])return;
+  if(first&&!(Date.parse(r.created_at)>lim)){o.s[r.trip_id]=1;return}
+  NEU[r.trip_id]=1;if(!o.t[r.trip_id]){o.t[r.trip_id]=1;const by=r.invited_by&&r.invited_by!==USER.id?r.invited_by:ownerOf(t);tell.push(`${by?nameOf(by):'Jemand'} hat dich zu „${t.name||'Ohne Namen'}“ eingeladen.`)}});
+ seenPut(o);newDot();if(tell.length)toast(tell.join(' ')+' Du findest die Reise unter „Reisen“.',8000)}
 async function figPush(){const me=USER&&PROF[USER.id];if(!me||!me.d)return;
  const r=await sb.from('profiles').upsert({id:USER.id,fig:me.f,nick:me.n||''});
  if(r.error){if(/profiles|nick|PGRST20|42P01|42703/.test((r.error.code||'')+(r.error.message||''))){if(!PROFWARN){PROFWARN=true;toast('Dein Profil ist auf diesem Gerät gespeichert. Damit die anderen sie sehen, muss die Datenbank einmal aktualisiert werden (supabase/schema.sql im SQL Editor ausführen).',9000)}return}throw r.error}
@@ -1170,7 +1184,7 @@ function tripsRender(){const today=new Date().toLocaleDateString('sv-SE'),L=S.tr
  const past=L.filter(x=>x.b&&x.b<today).sort((x,y)=>y.a.localeCompare(x.a)),plan=L.filter(x=>!(x.b&&x.b<today)).sort((x,y)=>(x.a||'9').localeCompare(y.a||'9'));
  const card=({t,a,b},old)=>{const T=totals(t),o=ownerOf(t),nm=t.name||'Ohne Namen',ch=[T.rides+(T.rides===1?' Etappe':' Etappen')+(T.km?' · '+nf(T.km,0)+' km':'')];if(T.pp>0)ch.push(nf(T.total,0)+' € · '+nf(T.pp,0)+' € p. P.');
   const oe=o&&PROF[o]&&PROF[o].e,M=o?[...new Set(MEMS[t.id]||[])].filter(e=>e&&e!==oe):[];
-  return `<div class="tcard${t.id===S.active?' on':''}${old?' past':''}${o?' hascrew':''}"${M.length?` style="min-height:${92+M.length*36}px"`:''} data-act="t-open" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(nm)} öffnen"${t.id===S.active?' aria-current="true"':''}>${o?`<div class="crew">${figHTML(figOfId(o),'Erstellt von '+(USER&&o===USER.id?'dir':nameOf(o)),' data-act="who"')}${M.map(e=>figHTML(figOfMail(e),(USER&&e===String(USER.email||'').toLowerCase()?'Du fährst mit':nameOfMail(e)+' fährt mit'),' data-act="who"')).join('')}</div>`:''}<h3>${esc(nm)}</h3><div class="d">${esc(rangeTxt(a,b))}</div><div class="m">${ch.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div><button type="button" class="more" data-act="t-more" data-id="${esc(t.id)}" aria-label="Aktionen für ${esc(nm)}">⋯</button></div>`};
+  return `<div class="tcard${t.id===S.active?' on':''}${old?' past':''}${o?' hascrew':''}"${M.length?` style="min-height:${92+M.length*36}px"`:''} data-act="t-open" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(nm)} öffnen"${t.id===S.active?' aria-current="true"':''}>${o?`<div class="crew">${figHTML(figOfId(o),'Erstellt von '+(USER&&o===USER.id?'dir':nameOf(o)),' data-act="who"')}${M.map(e=>figHTML(figOfMail(e),(USER&&e===String(USER.email||'').toLowerCase()?'Du fährst mit':nameOfMail(e)+' fährt mit'),' data-act="who"')).join('')}</div>`:''}<h3>${esc(nm)}</h3><div class="d">${esc(rangeTxt(a,b))}</div><div class="m">${NEU[t.id]?'<span class="chip new">Neu</span>':''}${ch.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div><button type="button" class="more" data-act="t-more" data-id="${esc(t.id)}" aria-label="Aktionen für ${esc(nm)}">⋯</button></div>`};
  const n=S.trips.length;
  $('#pgTrips').innerHTML=`<div><h1>Reisen</h1><p class="sub">${n?n+(n===1?' Reise':' Reisen')+' · '+plan.length+' geplant, '+past.length+' vergangen':'Noch keine Reise'}</p>
  <button type="button" class="newb" data-act="new"><span>+</span> Neue Reise</button>
@@ -1188,7 +1202,7 @@ function tsOpen(id){const t=S.trips.find(x=>x.id===id);if(!t)return;TS=id;const 
   +(parseKomoot(t.komoot)?row('ts-sync',IK.sync,'Komoot aktualisieren'):'')+row('ts-dup',IK.dup,'Duplizieren')
   +(mem?row('ts-del',IK.leave,'Reise verlassen','',' danger'):row('ts-del',IK.del,'Reise löschen',remote?'für alle':'','danger'));
  openM('mTrip')}
-function tsPick(){const t=tsTrip();closeM('mTrip');if(t&&t.id!==S.active){S.active=t.id;SEL=null;saveLocal();render()}return t}
+function tsPick(){const t=tsTrip();if(t)seenMark(t.id);closeM('mTrip');if(t&&t.id!==S.active){S.active=t.id;SEL=null;saveLocal();render()}return t}
 function acctRender(){let h='<div><h1>Konto</h1>';
  if(USER){const st={ok:'Alles abgeglichen',busy:'Abgleich läuft …',net:'Offline – Abgleich folgt',err:'Abgleich fehlgeschlagen',off:'Abgleich …'}[CST];
   h+=`<p class="sub">Profil, Anmeldung und Sicherung</p><div class="box"><div class="who"><button type="button" class="figbtn" data-act="fig" aria-label="Profil anpassen">${figHTML(figOfId(USER.id))}</button><div><b>${esc(nameOf(USER.id))}</b><span>${esc(USER.email)}</span></div></div>
@@ -1243,7 +1257,7 @@ function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.t
  case 'sync':syncTrip();break;
  case 'import':$('#fileImp').click();break;case 'backup':backupAll();break;
  case 'pg-trips':pgOpen('trips');break;
- case 't-open':S.active=el.dataset.id;SEL=null;save();pgOpen(null);render();scrollTo(0,0);break;
+ case 't-open':seenMark(el.dataset.id);S.active=el.dataset.id;SEL=null;save();pgOpen(null);render();scrollTo(0,0);break;
  case 't-more':tsOpen(el.dataset.id);break;case 'ts-cancel':closeM('mTrip');break;
  case 'ts-open':tsPick();pgOpen(null);scrollTo(0,0);break;
  case 'ts-edit':if(tsPick())wizOpen('edit');break;
