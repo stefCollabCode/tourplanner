@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#121714" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Bikepacking">
-<title>Bikepacking Planer</title>
+<title>Bikepacking Planner</title>
 <style>
 :root{color-scheme:light dark;--paper:#f3efe6;--paper2:#ebe5d8;--card:#fffdf8;--field:#fff;--card2:#faf7f0;--ink:#17201b;--on-ink:#fff;--mut:#5f6559;--acc-tx:#b8401c;--on-acc:#fff;--fbd:#7f8479;--phc:#6b7064;--ph:#b3ab9a;--dim:#5d6359;--grey:#9a9a8e;--rt:#8f938b;--rtb:#7d8179;--halo:#fffdf8;--attr:#4b5048;--attr-bg:rgba(255,253,248,.8);--glass:rgba(255,255,255,.65);--fade:rgba(243,239,230,0);--tint1:rgba(243,239,230,.12);--tint2:rgba(243,239,230,.55);--okbg:#e6f2ea;--kbg:#eef5ef;--kbd:#d3e5d8;--kfg:#25553d;--errbg:#fff6f5;--errbd:#f3c9c4;--srchbd:#f6d5c9;--tabs:rgba(23,32,27,.9);--scrim:rgba(23,32,27,.42);--handle:rgba(23,32,27,.2);--topo:#b9ae97;--rg-on:#17201b;--rg-off:#a3a397;--rg-tx:#9a9a8e;--rg-sep:rgba(23,32,27,.14);--dot-ok:#276b49;--dot-req:#a8660f;--dot-open:#b42318;--dot-idea:#7f8479;--sun-trk:#e4ddcf;--sun-day:#f3cf86;--sun-ride:#e3a03a;--line:rgba(23,32,27,.12);--acc:#ff5a36;--ok:#276b49;--warn:#a33a1f;--warn-soft:#fff1ec;--info:#3d5878;--info-soft:#eef2f7;--danger:#b42318;--r:22px;--safe:env(safe-area-inset-bottom,0px);--sh:0 1px 0 var(--line),0 18px 40px -24px rgba(23,32,27,.35)}
 @media(prefers-color-scheme:dark){:root{--paper:#121714;--paper2:#1a201c;--card:#1c2420;--field:#232c27;--card2:#18201c;--ink:#ece8de;--on-ink:#121714;--mut:#a8aea2;--acc-tx:#ff7a5c;--on-acc:#121714;--fbd:#7a8277;--phc:#949b90;--ph:#6f776c;--dim:#c3c8bb;--grey:#8b9286;--rt:#7c8479;--rtb:#5f675d;--halo:#121714;--attr:#c3c8bb;--attr-bg:rgba(18,23,20,.8);--glass:rgba(28,36,32,.7);--fade:rgba(18,23,20,0);--tint1:rgba(18,23,20,.10);--tint2:rgba(18,23,20,.55);--line:rgba(236,232,222,.14);--acc:#ff7a5c;--ok:#6cc795;--warn:#ffa58a;--warn-soft:#3a221b;--info:#a9c2e0;--info-soft:#1f2a36;--danger:#ff8f85;--okbg:#1d3326;--kbg:#1a2c22;--kbd:#2c4636;--kfg:#9fd6b5;--errbg:#3a1f1d;--errbd:#6b3530;--srchbd:#5a3427;--tabs:rgba(10,13,11,.92);--scrim:rgba(0,0,0,.6);--handle:rgba(236,232,222,.25);--topo:#3a443d;--rg-on:#ece8de;--rg-off:#5f675d;--rg-tx:#8b9286;--rg-sep:rgba(236,232,222,.16);--dot-ok:#6cc795;--dot-req:#e0a43a;--dot-open:#ff8f85;--dot-idea:#949b90;--sun-trk:#2e3732;--sun-day:#8c6c2e;--sun-ride:#e3a03a;--sh:0 1px 0 var(--line),0 18px 40px -24px rgba(0,0,0,.7)}}
@@ -249,7 +249,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 6.1 „Höhenlinie“ · 05.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Bikepacking Planner · Version 6.2 „Höhenlinie“ · 05.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1054,7 +1054,7 @@ async function memAdd(){const t=cur(),i=$('#mEmail'),e=(i&&i.value.trim().toLowe
  const b=$('#mBody .btn.primary');if(b)b.disabled=true;
  try{const r=await sb.from('trip_members').insert({trip_id:t.id,email:e});if(r.error&&r.error.code!=='23505')throw r.error;await memLoad(`${e} eingeladen. Schick der Person jetzt den Link zur App (↗ neben der Adresse).`);memShare(e,true)}catch(x){memLoad('',aErr(x))}}
 async function memDel(e){if(!confirm(`${e} entfernen? Die Person sieht die Reise danach nicht mehr.`))return;try{const r=await sb.from('trip_members').delete().eq('trip_id',cur().id).eq('email',e);if(r.error)throw r.error;memLoad(e+' entfernt.')}catch(x){memLoad('',aErr(x))}}
-function memShare(e,auto){const t=cur(),txt=`Hallo! Ich habe dich zur Reise „${t.name}“ im Bikepacking Planer eingeladen. Öffne ${APP_URL} , tippe oben auf ☁ und lege mit dieser E-Mail-Adresse ein Konto an: ${e}`;
+function memShare(e,auto){const t=cur(),txt=`Hallo! Ich habe dich zur Reise „${t.name}“ im Bikepacking Planner eingeladen. Öffne ${APP_URL} , tippe oben auf ☁ und lege mit dieser E-Mail-Adresse ein Konto an: ${e}`;
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({text:txt}).catch(()=>{});return}
  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Einladungstext kopiert – z. B. per Messenger schicken.',5000)).catch(()=>{if(!auto)prompt('Einladungstext:',txt)});else if(!auto)prompt('Einladungstext:',txt)}
 
