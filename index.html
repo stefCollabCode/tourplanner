@@ -1008,7 +1008,7 @@ function cloudInit(){if(!sb){setSt('off');return}
 /* Anmelden, Registrieren, Code bestätigen, Passwort zurücksetzen */
 let AM='login',AEMAIL='';
 const AERR={invalid_credentials:'E-Mail oder Passwort falsch.',email_not_confirmed:'E-Mail-Adresse noch nicht bestätigt.',over_email_send_rate_limit:'Gerade wurden zu viele Mails verschickt. Bitte in etwa einer Stunde erneut versuchen.',
- weak_password:'Das Passwort ist zu schwach.',otp_expired:'Der Link ist abgelaufen oder wurde schon benutzt.',same_password:'Das neue Passwort muss sich vom alten unterscheiden.',user_already_exists:'Für diese Adresse gibt es schon ein Konto.',over_request_rate_limit:'Zu viele Versuche. Bitte kurz warten.'};
+ weak_password:'Das Passwort ist zu schwach.',otp_expired:'Der Link ist abgelaufen oder wurde schon benutzt.',same_password:'Das neue Passwort muss sich vom alten unterscheiden.',user_already_exists:'Für diese Adresse gibt es schon ein Konto.',over_request_rate_limit:'Zu viele Versuche. Bitte kurz warten.',email_address_not_authorized:'An diese Adresse kann Supabase derzeit keine Mails schicken (eigener Mailversand nicht eingerichtet). Bitte der Person Bescheid geben, die dich eingeladen hat.',signup_disabled:'Registrierung ist derzeit abgeschaltet.'};
 const aErr=e=>AERR[e&&e.code]||(/fetch|network/i.test(e&&e.message||'')?'Keine Internetverbindung.':(e&&e.message)||'Unbekannter Fehler');
 function authOpen(){if(!sb){toast('Cloud nicht verfügbar (Seite einmal mit Internet neu laden).',5000);return}authRender(USER?'account':'login');openM('mAuth')}
 function authRender(mode,note,err){AM=mode;const B=$('#aBody'),em=`<label class="f">E-Mail<input type="email" id="aEmail" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(AEMAIL)}"></label>`;

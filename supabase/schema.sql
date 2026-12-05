@@ -96,3 +96,32 @@ create policy members_delete on public.trip_members for delete to authenticated 
 revoke all on public.trips, public.trip_members from anon;
 grant select, insert, update, delete on public.trips to authenticated;
 grant select, insert, delete on public.trip_members to authenticated;
+
+-- ---------- Nur eingeladene Personen dürfen sich registrieren ----------
+-- Prüfung bei jeder Registrierung (Supabase „Auth Hook: Before User Created“).
+-- Einschalten im Dashboard: Authentication › Auth Hooks › Add hook › „Before User Created“ ›
+-- Hook type „Postgres“ › Schema „public“ › Function „hook_nur_eingeladene“.
+-- Erlaubt sind Adressen, die in mindestens einer Reise als Mitfahrende eingetragen sind.
+create or replace function public.hook_nur_eingeladene(event jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  mail text := lower(coalesce(event -> 'user' ->> 'email', ''));
+begin
+  if mail <> '' and exists (select 1 from trip_members where email = mail) then
+    return '{}'::jsonb;
+  end if;
+  return jsonb_build_object('error', jsonb_build_object(
+    'http_code', 403,
+    'message', 'Für diese E-Mail-Adresse gibt es keine Einladung. Bitte die Person fragen, die dich eingeladen hat, welche Adresse sie eingetragen hat.'));
+end $$;
+revoke all on function public.hook_nur_eingeladene(jsonb) from public, anon, authenticated;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'supabase_auth_admin') then
+    grant execute on function public.hook_nur_eingeladene(jsonb) to supabase_auth_admin;
+  end if;
+end $$;
+
+-- Hinweise des Supabase-Advisors („Function search_path mutable“): Suchpfad fest setzen
+alter function public.my_email() set search_path = public;
+alter function public.trips_touch() set search_path = public;
+alter function public.trips_init() set search_path = public;
