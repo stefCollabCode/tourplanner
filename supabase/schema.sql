@@ -125,3 +125,48 @@ end $$;
 alter function public.my_email() set search_path = public;
 alter function public.trips_touch() set search_path = public;
 alter function public.trips_init() set search_path = public;
+
+-- ---------- Profile: Figur jeder Person ----------
+-- Jede Person speichert ihre selbst zusammengestellte Figur (Trikot, Kopf, Brille …).
+-- E-Mail und ID setzt die Datenbank selbst; sehen kann man nur sich selbst und Personen,
+-- mit denen man eine Reise teilt.
+create table if not exists public.profiles (
+  id         uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  email      text not null default '',
+  fig        jsonb not null default '{}'::jsonb
+             check (jsonb_typeof(fig) = 'object' and length(fig::text) <= 500),
+  updated_at timestamptz not null default now()
+);
+alter table public.profiles enable row level security;
+
+create or replace function public.profiles_set() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.id := coalesce(auth.uid(), new.id);
+  new.email := coalesce(nullif(public.my_email(), ''), new.email, '');
+  new.updated_at := now();
+  return new;
+end $$;
+drop trigger if exists profiles_set on public.profiles;
+create trigger profiles_set before insert or update on public.profiles
+  for each row execute function public.profiles_set();
+
+-- Teilt die angemeldete Person eine Reise mit Person p (ID bzw. E-Mail)?
+create or replace function public.shares_trip_with(p uuid, mail text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select p = auth.uid() or exists (
+    select 1 from trips t
+    where public.is_trip_member(t.id)
+      and (t.owner = p or exists (select 1 from trip_members m where m.trip_id = t.id and m.email = mail)))
+$$;
+revoke all on function public.shares_trip_with(uuid, text) from public, anon;
+grant execute on function public.shares_trip_with(uuid, text) to authenticated;
+
+drop policy if exists profiles_select on public.profiles;
+drop policy if exists profiles_insert on public.profiles;
+drop policy if exists profiles_update on public.profiles;
+create policy profiles_select on public.profiles for select to authenticated using (public.shares_trip_with(id, email));
+create policy profiles_insert on public.profiles for insert to authenticated with check (id = auth.uid());
+create policy profiles_update on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+revoke all on public.profiles from anon;
+grant select, insert, update on public.profiles to authenticated;

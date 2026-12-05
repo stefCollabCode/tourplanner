@@ -124,7 +124,44 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 .tabs{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe));z-index:30;display:flex;justify-content:space-around;align-items:center;height:64px;border-radius:22px;background:var(--tabs);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);color:#fff;box-shadow:0 18px 40px -12px rgba(0,0,0,.45)}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;opacity:.6;padding:6px 8px;min-width:54px}
 .tabs a.on{opacity:1}.tabs svg{width:22px;height:22px}
-.tabs .plus{width:50px;height:50px;border-radius:16px;border:0;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;font-size:28px;font-weight:300;cursor:pointer;box-shadow:none}
+.tabs{justify-content:space-between;padding:0 8px}.tabs a{position:relative;min-width:56px;cursor:pointer}
+.tabs .cd{position:absolute;top:3px;right:14px;width:9px;height:9px;border-radius:50%;border:2px solid #2b3530}.tabs .cd.ok{background:#6cc795}.tabs .cd.busy{background:#a9c2e0}.tabs .cd.net{background:#e0a43a}.tabs .cd.err{background:#ff8f85}.tabs .cd.off{display:none}
+.tsel{display:block;color:inherit;font-family:inherit;text-align:left;white-space:nowrap;overflow:hidden}
+/* Seiten „Reisen“ und „Konto“ */
+.page{position:fixed;inset:0;z-index:25;background:var(--paper);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(110px + var(--safe))}
+.page[hidden]{display:none}html.pgo,html.pgo body{overflow:hidden}
+.page>div{max-width:620px;margin:0 auto}
+.page h1{font-size:34px;letter-spacing:-.04em;margin:6px 0 2px}.page .sub{color:var(--mut);margin:0 0 18px;font-size:14px}
+.page .lbl{margin:22px 4px 10px}
+.newb{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;height:54px;border-radius:18px;border:0;background:var(--acc);color:var(--on-acc);font-size:16px;font-weight:700;cursor:pointer}.newb span{font-size:24px;font-weight:300;line-height:1}
+.tcard{position:relative;display:block;width:100%;text-align:left;color:inherit;font:inherit;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 16px 14px;margin:0 0 14px;box-shadow:var(--sh);cursor:pointer}
+.tcard h3{margin:0 34px 3px 0;font-size:19px;letter-spacing:-.02em;overflow-wrap:anywhere}.tcard .d{color:var(--mut);font-size:14px}
+.tcard .m{display:flex;gap:8px;flex-wrap:wrap;margin:10px 50px 0 0}.chip{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--paper2);color:var(--ink);font-variant-numeric:tabular-nums}
+.tcard .more{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:inherit;font-size:18px;font-weight:700;letter-spacing:1px;cursor:pointer}
+.tcard>.fig{position:absolute;right:-6px;top:-10px;width:42px;height:42px;box-shadow:0 0 0 3px var(--paper),0 6px 14px -6px rgba(0,0,0,.4)}
+.tcard.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink);box-shadow:0 20px 40px -18px rgba(23,32,27,.55)}.tcard.on .d{color:var(--on-ink);opacity:.72}.tcard.on .chip{background:color-mix(in srgb,var(--on-ink) 14%,transparent);color:var(--on-ink)}.tcard.on .more{background:color-mix(in srgb,var(--on-ink) 12%,transparent);border-color:color-mix(in srgb,var(--on-ink) 22%,transparent)}
+.tcard.on::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:5px;border-radius:0 4px 4px 0;background:var(--acc)}
+.tcard.past:not(.on){opacity:.78}
+.fig{display:inline-block;flex:0 0 auto;width:34px;height:34px;border-radius:50%;overflow:hidden;line-height:0}.fig svg{width:100%;height:100%;display:block}
+/* Listen mit Zeilen (Aktionsblatt, Konto) */
+.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:2px 4px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:14px;width:100%;padding:14px 12px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:16px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+.box .row:first-child,#tsBody .row:first-child{border-top:0}.row>svg{width:22px;height:22px;flex:0 0 22px;margin:0 2px}.row small{margin-left:auto;color:var(--mut);font-weight:500;font-size:13px;text-align:right}.row.danger{color:var(--danger)}.row.danger small{color:inherit}.row:disabled{opacity:.55;cursor:default}
+.row .figs{display:flex}.row .figs .fig{width:28px;height:28px;margin-left:-6px;box-shadow:0 0 0 2px var(--card)}
+#tsBody{padding-top:6px}
+.who{display:flex;gap:14px;align-items:center;padding:14px 12px}.who .fig{width:58px;height:58px;box-shadow:0 0 0 3px var(--card),0 8px 18px -8px rgba(0,0,0,.35)}.who b{font-size:17px;display:block}.who span{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.stline{font-weight:500}.stline i{width:12px;height:12px;border-radius:50%;margin:0 7px;flex:0 0 12px}
+.fine{font-size:12px;color:var(--mut);line-height:1.55;padding:10px 10px}.fine a{color:inherit;text-decoration:underline}
+.acctin{padding:16px 14px;display:grid;gap:10px}.acctin p{margin:0}
+.mlist li .fig{flex:0 0 28px;width:28px;height:28px}.acctin .btn{justify-content:center;text-align:center}.figbtn{border:0;background:none;padding:0;border-radius:50%;cursor:pointer;line-height:0}
+/* Figuren-Editor */
+.fprev{display:grid;place-items:center;margin:0 0 4px}.fprev .fig{width:132px;height:132px;box-shadow:0 12px 26px -12px rgba(0,0,0,.35)}
+#fBody .lbl{margin:16px 2px 8px}
+.jr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.jw>span:last-child{min-width:0;overflow-wrap:break-word;hyphens:auto}.jw small{font-size:10.5px;font-weight:500;color:var(--mut)}.jw{display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:11.5px;font-weight:600;text-align:left;line-height:1.2;color:var(--ink);cursor:pointer}
+.ops{display:flex;gap:8px}.op{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 7px;border-radius:16px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}.op .fig{width:44px;height:44px}
+.jw[aria-pressed=true],.op[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--ink)}
+.sws{display:flex;gap:12px;flex-wrap:wrap;padding:2px}.sw{position:relative;flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:0;padding:0;overflow:hidden;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.sw i{position:absolute;inset:0}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--ink)}.jw .sw{width:22px;height:22px;pointer-events:none}
+@media(max-width:380px){.jr{grid-template-columns:repeat(2,1fr)}}
 footer{padding:26px 18px 10px;color:var(--mut);font-size:12px;text-align:center}.ver{display:block;margin-top:4px}.fattr{display:block;margin-top:6px;font-size:11px}.fattr a{color:inherit;text-decoration:underline}
 /* Cloud */
 .round{position:relative}.round .cd{position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--paper)}.cd.ok{background:var(--ok)}.cd.busy{background:var(--info)}.cd.err{background:var(--danger)}.cd.net{background:var(--dot-req)}.cd.off{background:var(--grey)}
@@ -200,18 +237,16 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <body>
 <svg id="topo" aria-hidden="true"></svg>
 <header class="top">
- <div class="tt"><select id="tripSel" class="tsel" aria-label="Reise wählen"></select><small id="tDates"></small></div>
- <button type="button" class="round" data-act="acct" id="btnAcct" aria-label="Konto und Abgleich" title="Nicht angemeldet – Reisen nur auf diesem Gerät">☁<i class="cd off" aria-hidden="true"></i></button>
- <button type="button" class="round" data-act="edit" aria-label="Reise bearbeiten" title="Reise bearbeiten">✎</button>
+ <div class="tt"><button type="button" class="tsel" id="tName" data-act="pg-trips" aria-label="Reisen anzeigen">Keine Reise</button><small id="tDates"></small></div>
 </header>
 <main id="app"></main>
-<footer><span id="fCloud">Daten werden nur in diesem Browser gespeichert. Sicherung unter „Mehr › Reise speichern“.</span><span class="ver" id="ver"></span><span class="fattr">Externe Dienste: Komoot (Routen), OpenStreetMap/Nominatim (Orts- und Adresssuche: Ortsnamen und Unterkunftsnamen werden übermittelt), AWS (Höhendaten), Supabase (nur angemeldet: Reisen und E-Mail-Adresse, Server in der EU).</span><span class="fattr">Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</span></footer>
+
 <nav class="tabs" aria-label="Navigation">
  <a href="#tour" data-go="tour" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19l6-9 4 5 3-4 7 8z"/></svg>Tour</a>
  <a href="#route" data-go="route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20c2-6 6-4 7-9s5-6 7-7"/><circle cx="5" cy="20" r="2"/><circle cx="19" cy="4" r="2"/></svg>Route</a>
- <button type="button" class="plus" data-act="new" id="btnNew" aria-label="Neue Reise" title="Neue Reise">+</button>
  <a href="#naechte" data-go="naechte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a3 3 0 013-3h12a3 3 0 013 3v6M3 14h18M7 9V6"/></svg>Unterkünfte</a>
- <a href="#mehr" data-go="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr</a>
+ <a href="#reisen" data-pg="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13h8M8 16h5"/></svg>Reisen</a>
+ <a href="#konto" data-pg="acct" aria-label="Konto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg>Konto<i class="cd off" id="cDot" aria-hidden="true"></i></a>
 </nav>
 <input type="file" id="fileImp" accept=".json,application/json" hidden>
 <input type="file" id="fileGpx" multiple hidden><!-- ohne accept: iOS lässt .gpx sonst teils nicht auswählen; Prüfung beim Einlesen -->
@@ -228,12 +263,6 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  <div class="dlg-foot"><button type="button" class="btn danger" data-act="d-del">Tag löschen</button><button type="button" class="btn sm" data-act="d-up" title="Tag nach vorne">↑</button><button type="button" class="btn sm" data-act="d-down" title="Tag nach hinten">↓</button><div class="spacer"></div><button type="button" class="btn ghost" data-act="d-cancel">Abbrechen</button><button type="button" class="btn primary" data-act="d-save">Speichern</button></div>
 </form></div>
 
-<div class="modal" id="mSave" hidden><form onsubmit="return false" class="sform">
- <div class="dlg-head"><h3>Speichern</h3><button type="button" class="btn ghost" data-act="s-cancel" aria-label="Schließen">✕</button></div>
- <div class="dlg-body"><label class="f">Name<span class="fname"><input id="sName" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><span>.json</span></span></label></div>
- <div class="dlg-foot"><div class="spacer"></div><button type="button" class="btn ghost" data-act="s-cancel">Abbrechen</button><button type="button" class="btn primary" data-act="s-ok" id="sOk">Speichern</button></div>
-</form></div>
-
 <div class="modal" id="mAuth" hidden><form onsubmit="return false" class="sform">
  <div class="dlg-head"><h3 id="aTitle">Anmelden</h3><button type="button" class="btn ghost" data-act="a-cancel" aria-label="Schließen">✕</button></div>
  <div class="dlg-body" id="aBody"></div>
@@ -244,12 +273,26 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  <div class="dlg-body" id="mBody"></div>
 </form></div>
 
+<div class="page" id="pgTrips" hidden aria-label="Reisen"></div>
+<div class="page" id="pgAcct" hidden aria-label="Konto"></div>
+
+<div class="modal" id="mTrip" hidden><form onsubmit="return false" class="sform">
+ <div class="dlg-head"><div><h3 id="tsTitle"></h3><p class="muted" id="tsSub" style="margin:2px 0 0;font-size:13.5px"></p></div><button type="button" class="btn ghost" data-act="ts-cancel" aria-label="Schließen">✕</button></div>
+ <div class="dlg-body" id="tsBody"></div>
+</form></div>
+
+<div class="modal" id="mFig" hidden><form onsubmit="return false" class="sform">
+ <div class="dlg-head"><h3>Deine Figur</h3><button type="button" class="btn ghost" data-act="f-cancel" aria-label="Schließen">✕</button></div>
+ <div class="dlg-body" id="fBody"></div>
+ <div class="dlg-foot"><div class="spacer"></div><button type="button" class="btn ghost" data-act="f-cancel">Abbrechen</button><button type="button" class="btn primary" data-act="f-save">Fertig</button></div>
+</form></div>
+
 <div class="toast" id="toast"></div>
 
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Bikepacking Planner · Version 6.2 „Höhenlinie“ · 05.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Bikepacking Planner · Version 7.0 „Gruppetto“ · 05.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -324,11 +367,6 @@ function saveLocal(){S.trips.forEach(syncBD);try{localStorage.setItem(LS,JSON.st
 /* Speichern: im Browser, danach (angemeldet) mit kurzer Verzögerung in die Cloud */
 function save(){saveLocal();cloudSoon()}
 const cur=()=>S.trips.find(t=>t.id===S.active)||null;
-/* Sicherungs-Erinnerung: Stand der Reise beim letzten „Reise speichern“/„Reise laden“ (Prüfsumme ohne Dateiname und Sicherungsangaben) */
-function tripHash(t){const s=JSON.stringify(t,(k,v)=>k==='file'||k==='savedHash'||k==='savedAt'?undefined:v);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
-function backupState(t){if(!t||!t.days.length||(t.savedHash&&t.savedHash===tripHash(t))||cloudClean(t))return null;
- return {b:t.savedHash?'Änderungen noch nicht gesichert':'Reise noch nie gesichert',s:(t.savedAt?'Letzte Sicherung: '+new Date(t.savedAt).toLocaleDateString('de-DE')+'. ':'')+'Daten im Browser können verloren gehen (Safari löscht sie z. B. nach 7 Tagen ohne Besuch). Antippen zum Speichern.'}}
-const markSaved=t=>{syncBD(t);t.savedHash=tripHash(t);t.savedAt=Date.now()};
 const dayDate=(t,i)=>t.start?addDays(t.start,i):'';
 const roomsOf=t=>Math.max(1,Math.round(num(t.rooms)||1));
 const tentsOf=t=>Math.max(1,Math.round(num(t.tents)||1));
@@ -345,7 +383,7 @@ function totals(t){const r=t.days.filter(d=>d.type==='ride');const s=k=>r.reduce
  let pp=0,booked=0,spont=0,nights=0,missingPrice=0;t.days.forEach((d,i)=>{if(!hasNight(t,i))return;nights++;if(d.acc.pp==null)missingPrice++;pp+=num(d.acc.pp)||0;if(d.acc.status==='gebucht')booked++;if(d.acc.status==='spontan')spont++});
  const kms=r.map(d=>d.km).filter(x=>x!=null);
  return {rides:r.length,km:s('km'),up:s('up'),dn:s('dn'),min:s('min'),pp,total:pp*(num(t.persons)||0),nights,booked,spont,missingPrice,kmMin:kms.length?Math.min(...kms):null,kmMax:kms.length?Math.max(...kms):null,maxUp:Math.max(0,...r.map(d=>num(d.up)||0)),countries:[...new Set(t.days.map(d=>d.country).filter(Boolean))]}}
-function openPoints(t){const o=[];const bk=backupState(t);if(bk)o.push({b:bk.b,s:bk.s,exp:1});
+function openPoints(t){const o=[];
  if(!t.start)o.push({b:'Startdatum fehlt',s:'Ohne Datum gibt es keine Suchlinks mit Reisedaten.',edit:1});
  if(!t.days.length)o.push({b:'Noch keine Tage angelegt',s:'Etappen aus Komoot übernehmen oder Tage hinzufügen.',edit:1});
  t.days.forEach((d,i)=>{const L=dayLabel(t,i);
@@ -488,7 +526,8 @@ document.addEventListener('mousedown',e=>{const c=dragCard(e);if(!c||e.button!==
 document.addEventListener('mousemove',e=>{if(DR){e.preventDefault();dragMove(e.clientX);return}if(LP&&LP.mouse&&Math.abs(e.clientX-LP.x)>8){const c=LP.c;LP=null;dragStart(c,e.clientX);dragMove(e.clientX)}});
 document.addEventListener('mouseup',()=>{if(LP&&LP.mouse)LP=null;if(DR)dragEnd()});
 document.addEventListener('click',e=>{if(Date.now()<NOCLICK&&e.target.closest&&e.target.closest('#rail,#rwrap')){e.preventDefault();e.stopPropagation()}},true);
-function renderSel(){const s=$('#tripSel');s.innerHTML=S.trips.map(t=>`<option value="${esc(t.id)}"${t.id===S.active?' selected':''}>${esc(t.name||'Ohne Namen')}</option>`).join('')||'<option>Keine Reise</option>';s.disabled=!S.trips.length}
+function renderSel(){const t=cur();$('#tName').textContent=t?t.name||'Ohne Namen':S.trips.length?'Reise wählen':'Keine Reise'}
+const rangeTxt=(a,b)=>a?wdOf(a).slice(0,2)+' '+dShort(a)+' – '+wdOf(b).slice(0,2)+' '+dShort(b)+b.slice(0,4):'Datum offen';
 function topo(){const svg=$('#topo');if(!svg)return;const W=Math.min(innerWidth,1600),H=Math.max(innerHeight,900),g=26,cols=Math.ceil(W/g)+1,rows=Math.ceil(H/g)+1;
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const P=[...Array(6)].map(()=>({x:rnd()*W,y:rnd()*H,s:120+rnd()*260,a:rnd()*1.2+.4}));
  const f=(x,y)=>P.reduce((v,p)=>v+p.a*Math.exp(-((x-p.x)**2+(y-p.y)**2)/(2*p.s*p.s)),0)+.15*Math.sin(x/90)*Math.cos(y/110);
@@ -718,9 +757,9 @@ function paintRelief(cv,img){if(img.zf){cv.dataset.zf=img.zf.toFixed(2);cv.datas
 function mapHi(k){document.querySelectorAll('#route [data-rk]').forEach(e=>{const r=+e.dataset.rk;e.classList.toggle('hi',k===r);e.classList.toggle('dim',k!=null&&k!==r)});const m=$('#route .tmap');if(m)layoutMap(m,k)}
 const EMPTYSVG=`<svg viewBox="0 0 240 110" aria-hidden="true"><path d="M0 100 L40 70 L60 82 L100 30 L130 62 L150 50 L190 88 L240 60 L240 110 L0 110Z" fill="#3a6b52" opacity=".15"/><path d="M0 100 L40 70 L60 82 L100 30 L130 62 L150 50 L190 88 L240 60" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="30" r="5" fill="var(--acc)"/></svg>`;
 function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();IO=null}
- if(!t){$('#tDates').textContent='';A.innerHTML=`<div class="empty-wrap"><div class="empty">${EMPTYSVG}<h2>Noch keine Reise</h2><p>Lege eine Reise an und übernimm die Etappen aus deiner Komoot-Sammlung – der Grat entsteht dann von selbst.</p><button type="button" class="btn primary" data-act="new">+ Neue Reise</button> <button type="button" class="btn" data-act="import">Reise laden</button></div></div>`;return}
+ if(!t){$('#tDates').textContent='';A.innerHTML=`<div class="empty-wrap"><div class="empty">${EMPTYSVG}<h2>Noch keine Reise</h2><p>Lege eine Reise an und übernimm die Etappen aus deiner Komoot-Sammlung – der Grat entsteht dann von selbst.</p><button type="button" class="btn primary" data-act="new">+ Neue Reise</button> <button type="button" class="btn" data-act="import">Sicherung einspielen</button></div></div>`;pagesRender();return}
  const T=totals(t),R=rideList(t),op=openPoints(t),first=t.days.length?dayDate(t,0):'',last=t.days.length?dayDate(t,t.days.length-1):'';
- $('#tDates').textContent=(first?wdOf(first).slice(0,2)+' '+dShort(first)+' – '+wdOf(last).slice(0,2)+' '+dShort(last)+last.slice(0,4):'Datum offen')+' · '+nf(num(t.persons))+' Personen'+((num(t.rooms)||1)>1?' · '+nf(num(t.rooms))+' Zimmer':'');
+ $('#tDates').textContent=rangeTxt(first,last)+' · '+nf(num(t.persons))+' Personen'+((num(t.rooms)||1)>1?' · '+nf(num(t.rooms))+' Zimmer':'');
  if(SEL!=null&&SEL>=R.length)SEL=null;const o=readout(t,SEL);const countries=[...new Set(R.map(r=>r.d.country).filter(Boolean))];
  const N=t.days.map((d,i)=>({d,i})).filter(x=>hasNight(t,x.i));
  A.innerHTML=`<div class="ridgebox" id="tour"><p class="lbl" id="rLbl">${o.lbl}</p><div class="readout"><div class="big num" id="rKm">${o.big}</div><div class="side num" id="rSide">${o.side}</div></div>
@@ -728,23 +767,17 @@ function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();I
   :`<div class="hint">Noch keine Etappen. ${parseKomoot(t.komoot)?'<button type="button" class="btn sm primary" data-act="sync">⟳ Aus Komoot übernehmen</button>':'<button type="button" class="btn sm primary" data-act="edit">Komoot-Link eintragen</button>'}</div>`}
  ${t.notes?`<p class="hint">${esc(t.notes)}</p>`:''}</div>
  <div class="rail" id="rail">${t.days.map((d,i)=>dayCard(t,d,i)).join('')}<div class="addcard"><button type="button" class="btn sm" data-act="add-day" data-type="ride">+ Etappe</button><button type="button" class="btn sm" data-act="add-day" data-type="rest">+ Ruhetag</button><button type="button" class="btn sm" data-act="add-day" data-type="travel">+ Reisetag</button></div></div>
- ${R.length?`<section class="blk" id="route"><p class="lbl">Route</p><div class="sh"><h2>${R[0].d.from&&R[R.length-1].d.to?esc(R[0].d.from)+' → '+esc(R[R.length-1].d.to):'Die Route'}</h2>${safeUrl(t.komoot)?`<a class="pill" href="${esc(safeUrl(t.komoot))}" target="_blank" rel="noopener">Komoot ↗</a>`:''}</div><div class="panel mpanel">${mapHTML(t)||'<p class="muted" style="padding:10px">Karte erscheint nach dem Komoot-Import.</p>'}</div></section>`:''}
+ ${R.length?`<section class="blk" id="route"><p class="lbl">Route</p><div class="sh"><h2>${R[0].d.from&&R[R.length-1].d.to?esc(R[0].d.from)+' → '+esc(R[R.length-1].d.to):'Die Route'}</h2>${safeUrl(t.komoot)?`<a class="pill" href="${esc(safeUrl(t.komoot))}" target="_blank" rel="noopener">Komoot ↗</a>`:''}</div><div class="panel mpanel">${mapHTML(t)||'<p class="muted" style="padding:10px">Karte erscheint nach dem Komoot-Import.</p>'}</div><p class="fine">Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</p></section>`:''}
  <section class="blk" id="naechte"><p class="lbl">Unterkünfte</p>
  ${N.length?` <div class="sum"><div><small>p. P. · ${T.nights} Nächte${T.missingPrice?' · '+T.missingPrice+' ohne Preis':''}</small><div class="big num">${nf(T.pp,0)} €</div></div><div class="r"><small>${T.booked} von ${T.nights} gebucht${T.spont?' · '+T.spont+' spontan':''}</small><div class="mid num">${eur(T.total)}</div><small>gesamt, ${nf(num(t.persons))} Pers.</small></div></div>
  <details class="det panel"><summary>Unterkünfte</summary><div class="tscroll">${costTable(t,T)}</div></details>`:'<p class="muted">Noch keine Nächte geplant.</p>'}</section>
  <section class="blk" id="todo"><p class="lbl">Planungsstand</p>
- <ul class="todo">${op.map(x=>`<li class="${x.soft?'soft':x.req?'req':''}" ${x.i!=null?`data-act="day" data-i="${x.i}" tabindex="0" role="button"`:x.edit?'data-act="edit" tabindex="0" role="button"':x.exp?'data-act="export" tabindex="0" role="button"':''}><i class="ring"></i><div><b>${esc(x.b)}</b>${x.s?`<span>${esc(x.s)}</span>`:''}</div></li>`).join('')}
+ <ul class="todo">${op.map(x=>`<li class="${x.soft?'soft':x.req?'req':''}" ${x.i!=null?`data-act="day" data-i="${x.i}" tabindex="0" role="button"`:x.edit?'data-act="edit" tabindex="0" role="button"':''}><i class="ring"></i><div><b>${esc(x.b)}</b>${x.s?`<span>${esc(x.s)}</span>`:''}</div></li>`).join('')}
  ${t.todos.map(x=>`<li class="${x.done?'done':''}"><label class="ck"><input type="checkbox" data-todo="${esc(x.id)}"${x.done?' checked':''} aria-label="erledigt"><i class="ring"></i></label><div><b>${esc(x.text)}</b></div><button type="button" class="x" data-act="todo-del" data-id="${esc(x.id)}" aria-label="Aufgabe löschen">✕</button></li>`).join('')}</ul>
  <div class="addtodo"><input id="todoIn" placeholder="Eigene Aufgabe, z. B. Zugtickets" aria-label="Neue Aufgabe" enterkeyhint="done"><button type="button" class="btn primary" data-act="todo-add">+</button></div></section>
- <section class="blk" id="mehr" aria-label="Mehr"><div class="actgrid">
-  <button type="button" class="tile${parseKomoot(t.komoot)?'':' wide'}" data-act="edit"><b>✎</b>Reise bearbeiten</button>
-  ${parseKomoot(t.komoot)?'<button type="button" class="tile" data-act="sync" id="btnSync"><b>⟳</b>Komoot</button>':''}
-  <button type="button" class="tile" data-act="export"><b>⤓</b>Reise speichern</button>
-  <button type="button" class="tile" data-act="import"><b>⤒</b>Reise laden</button>
-  ${cloudTile(t)}<button type="button" class="tile" data-act="dup"><b>⧉</b>Duplizieren</button>
-  <button type="button" class="tile danger" data-act="del-trip"><b>✕</b>${isMember(t)?'Reise verlassen':'Reise löschen'}</button></div></section>`;
+`;
  MAPSEL=SEL;if(R.length){$('#ridge').innerHTML=ridgeSVG(t,SEL);ridgeShow(SEL,false);$('#rwrap').addEventListener('scroll',ridgeEdge,{passive:true})}
- mapFit();layoutBadges();drawRelief();
+ mapFit();layoutBadges();drawRelief();pagesRender();
  const rail=$('#rail');const pick=()=>{if(Date.now()<LOCK)return;const best=railPick(rail);
   if(!best)return;rail.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===best));const k=+best.dataset.k,nk=k>=0?k:null;if(nk!==SEL)setSel(nk)};
  rail.addEventListener('scroll',()=>{clearTimeout(pick.h);pick.h=setTimeout(pick,90)},{passive:true});
@@ -762,7 +795,7 @@ function costTable(t,T){const rows=t.days.map((d,i)=>({d,i})).filter(x=>hasNight
 const openM=id=>{const m=document.getElementById(id);m.hidden=false;setTimeout(()=>{const f=m.querySelector('input,select,textarea');if(f)f.focus()},30)};
 const closeM=id=>{document.getElementById(id).hidden=true;if(!editOpen())cloudSoon()};
 /* Bearbeitung offen? Dann keinen Abgleich einspielen, der die Daten darunter austauscht */
-const editOpen=()=>['mWiz','mDay','mSave'].some(id=>!document.getElementById(id).hidden);
+const editOpen=()=>['mWiz','mDay'].some(id=>!document.getElementById(id).hidden);
 
 /* ---------- Assistent ---------- */
 let W=null;
@@ -901,26 +934,24 @@ function daySave(){dayRead();D.d.cands=D.d.cands.filter(c=>c.name||c.link||c.add
  save();closeM('mDay');render();toast('Tag gespeichert.')}
 
 /* ---------- Sync in der Übersicht ---------- */
-async function syncTrip(){const t=cur(),ref=parseKomoot(t.komoot);if(!ref)return;const b=$('#btnSync');b.disabled=true;
- try{const list=await komootTours(ref,s=>b.textContent=s);const r=await applyKomoot(t,list,s=>b.textContent=s);frameDays(t);save();render();
+async function syncTrip(){const t=cur(),ref=parseKomoot(t&&t.komoot);if(!ref)return;const st=m=>toast('Komoot: '+m,30000);st('wird gelesen …');
+ try{const list=await komootTours(ref,st);const r=await applyKomoot(t,list,st);frameDays(t);save();render();
   toast(`Komoot: ${r.upd} Etappen aktualisiert, ${r.added} neu${r.missing?', '+r.missing+' Tag(e) mit Tour, die nicht mehr in der Sammlung ist':''}${r.geoFail?', '+r.geoFail+' Ortsnamen nicht gefunden':''}.`,6000)}
  catch(e){toast('Komoot-Abruf fehlgeschlagen: '+e.message,6000);render()}}
 
 /* ---------- JSON ---------- */
 function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-/* Reise speichern: erst Dateiname (gemerkt je Reise), dann Datei */
-const fileBase=s=>String(s||'').normalize('NFC').replace(/\.json$/i,'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\s+/g,' ').trim().slice(0,80).replace(/^[.\s-]+|[.\s]+$/g,'');
-function exportJSON(){const t=cur();if(!t)return;$('#sName').value=fileBase(t.file)||fileBase(t.name)||'Reise';$('#sName').classList.remove('bad');openM('mSave');setTimeout(()=>{const i=$('#sName');i.select()},40)}
-function saveFile(){const t=cur();if(!t)return;const base=fileBase($('#sName').value);if(!base){const i=$('#sName');i.classList.add('bad');i.focus();toast('Bitte einen Namen eingeben.');return}
- t.file=base;save();closeM('mSave');const name=base+'.json',text=JSON.stringify(t,null,1),done=n=>{markSaved(t);save();render();toast('Gespeichert: '+(n||name))};
- /* Touch-Gerät mit Datei-Teilen (iPhone/iPad): Teilen-Menü nur mit der Datei – ohne title, sonst legt „In Dateien sichern“ eine zusätzliche .txt an */
+/* Sicherung: alle Reisen in einer Datei (der kostenlose Supabase-Plan sichert nicht automatisch) */
+function backupAll(){if(!S.trips.length){toast('Keine Reisen zum Sichern.');return}
+ const name='Bikepacking-Planner-Sicherung-'+new Date().toLocaleDateString('sv-SE')+'.json',done=n=>toast('Gesichert: '+(n||name)+' ('+S.trips.length+(S.trips.length===1?' Reise)':' Reisen)'));
+ const text=JSON.stringify({app:'Bikepacking Planner',saved:new Date().toISOString(),trips:S.trips.map(t=>{const c=clone(t);LOCALK.forEach(k=>delete c[k]);return c})},null,1);
+ /* Touch-Gerät (iPhone/iPad): Teilen-Menü nur mit der Datei – ohne title, sonst legt „In Dateien sichern“ eine zusätzliche .txt an */
  let f=null;try{f=new File([text],name,{type:'application/json'})}catch(e){}
- if(f&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(done).catch(e=>{if(e&&e.name!=='AbortError'){download(name,text,'application/json');done()}});return}
- /* Rechner mit Speichern-Dialog (Chrome/Edge): Ort/Name wählen, Überschreiben fragt der Browser */
- if(window.showSaveFilePicker&&isSecureContext){showSaveFilePicker({suggestedName:name,types:[{description:'Reise',accept:{'application/json':['.json']}}]}).then(async h=>{const w=await h.createWritable();await w.write(text);await w.close();done(h.name)}).catch(e=>{if(e&&e.name!=='AbortError'){download(name,text,'application/json');done()}});return}
+ if(f&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(()=>done()).catch(e=>{if(e&&e.name!=='AbortError'){download(name,text,'application/json');done()}});return}
+ if(window.showSaveFilePicker&&isSecureContext){showSaveFilePicker({suggestedName:name,types:[{description:'Sicherung',accept:{'application/json':['.json']}}]}).then(async h=>{const w=await h.createWritable();await w.write(text);await w.close();done(h.name)}).catch(e=>{if(e&&e.name!=='AbortError'){download(name,text,'application/json');done()}});return}
  download(name,text,'application/json');done()}
 function importJSON(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const list=Array.isArray(j.trips)?j.trips:j.days?[j]:null;if(!list)throw new Error('Keine Reisen in der Datei');
- let n=0;list.forEach(x=>{const t=fixTrip(x);if(list.length===1&&fileBase(file.name))t.file=fileBase(file.name);markSaved(t);if(!S.sync[t.id]?.remote)cloudWant(t);const k=S.trips.findIndex(y=>y.id===t.id);if(k>=0){if(!confirm(`„${t.name}“ gibt es schon. Überschreiben? (Abbrechen = als Kopie anlegen)`)){t.id=uid();t.name+=' (Import)';delete t.file;S.trips.push(t)}else S.trips[k]=t}else S.trips.push(t);S.active=t.id;n++});
+ let n=0;list.forEach(x=>{const t=fixTrip(x);LOCALK.forEach(k=>delete t[k]);if(!S.sync[t.id]?.remote)cloudWant(t);const k=S.trips.findIndex(y=>y.id===t.id);if(k>=0){if(!confirm(`„${t.name}“ gibt es schon. Überschreiben? (Abbrechen = als Kopie anlegen)`)){t.id=uid();t.name+=' (Import)';delete t.file;S.trips.push(t)}else S.trips[k]=t}else S.trips.push(t);S.active=t.id;n++});
  save();render();toast(n+' Reise(n) geladen.')}catch(e){toast('Datei nicht lesbar: '+e.message,6000)}};r.readAsText(file)}
 
 /* ---------- Cloud (Supabase): Konto, Abgleich, Mitfahrende ----------
@@ -939,10 +970,7 @@ const cloudOn=t=>{const m=S.sync[t.id];return !!m&&(m.remote||m.want)&&!m.local}
 const cloudClean=t=>!!USER&&!!S.sync[t.id]?.remote&&cloudHash(t)===S.sync[t.id].h;
 const isMember=t=>!!t&&!!USER&&!!S.sync[t.id]?.remote&&S.sync[t.id].owner!==USER.id;
 function cloudWant(t){if(USER){const m=SM(t.id);m.want=true;m.local=false}}
-function setSt(st,msg){CST=st;CMSG=msg||'';const b=$('#btnAcct');if(b){b.querySelector('.cd').className='cd '+st;
- b.title={off:'Nicht angemeldet – Reisen nur auf diesem Gerät',ok:'Angemeldet – alles abgeglichen',busy:'Abgleich läuft …',net:'Offline – Abgleich folgt',err:'Abgleich fehlgeschlagen'}[st]+(USER?' ('+USER.email+')':'')}
- const f=$('#fCloud');if(f)f.textContent=USER?'Angemeldet als '+USER.email+': Reisen werden mit der Cloud abgeglichen und bleiben auch offline in diesem Browser.':'Daten werden nur in diesem Browser gespeichert. Sicherung unter „Mehr › Reise speichern“ oder mit ☁ anmelden.';
- if(!$('#mAuth').hidden&&AM==='account')authRender('account')}
+function setSt(st,msg){CST=st;CMSG=msg||'';const d=$('#cDot');if(d)d.className='cd '+st;if(PG==='acct')acctRender()}
 function cloudErr(e){console.error(e);const m=String(e&&(e.message||e)||'');
  if(!navigator.onLine||e instanceof TypeError||/fetch|network|load failed/i.test(m))setSt('net','Offline – Änderungen werden abgeglichen, sobald Internet da ist.');else setSt('err','Abgleich fehlgeschlagen: '+m)}
 let CQ=Promise.resolve(),PUSHT=null;
@@ -956,7 +984,7 @@ async function cloudPush(){if(!USER||editOpen())return;const list=S.trips.filter
   else{let {data:r,error}=await sb.from('trips').insert({id:t.id,data:cloudData(t)}).select('version,owner').single();
    if(error&&error.code==='23505'){const old=t.id;t.id=uid();S.sync[t.id]=m;delete S.sync[old];if(S.active===old)S.active=t.id;({data:r,error}=await sb.from('trips').insert({id:t.id,data:cloudData(t)}).select('version,owner').single())}
    if(error)throw error;Object.assign(m,{remote:true,want:false,local:false,v:r.version,owner:r.owner,h:cloudHash(t)});newly=true}}
- saveLocal();if(conflict)await cloudPull(true);else{setSt('ok');if(newly||document.querySelector('#todo li[data-act="export"]'))render()}}
+ saveLocal();if(conflict)await cloudPull(true);else{setSt('ok');if(newly)render()}}
 /* Herunterladen: neue und geänderte Reisen übernehmen; bei gleichzeitiger Änderung bleibt die eigene Fassung als Kopie erhalten */
 async function cloudPull(fromPush){if(!USER||editOpen())return;setSt('busy');
  const {data:rows,error}=await sb.from('trips').select('id,data,version,owner');if(error)throw error;
@@ -972,6 +1000,7 @@ async function cloudPull(fromPush){if(!USER||editOpen())return;setSt('busy');
   else{S.trips=S.trips.filter(x=>x!==t);delete S.sync[t.id];gone++}}
  if(gone)msg.push(gone+(gone===1?' Reise wurde':' Reisen wurden')+' gelöscht oder nicht mehr mit dir geteilt.');
  if(!cur())S.active=S.trips[0]?.id||null;saveLocal();if(changed||gone||msg.length)render();if(msg.length)toast(msg.join(' '),8000);
+ await profPull();
  if(fromPush){setSt('ok');if(S.trips.some(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h))cloudSoon()}else await cloudPush()}
 function cloudNow(show){if(!USER)return;cq(async()=>{await cloudPull();if(show&&CST==='ok')toast('Alles abgeglichen.')})}
 /* Nach dem Anmelden: Abgleich; Reisen, die nur auf diesem Gerät liegen, einmalig zum Hochladen anbieten */
@@ -979,20 +1008,16 @@ async function cloudLogin(){const u=USER;if(!u)return;
  if(S.syncUser&&S.syncUser!==u.id){for(const t of [...S.trips]){const m=S.sync[t.id];if(m&&m.remote&&cloudHash(t)===m.h)S.trips=S.trips.filter(x=>x!==t)}S.sync={}}
  S.syncUser=u.id;saveLocal();await cloudPull();
  const fresh=S.trips.filter(t=>{const m=S.sync[t.id];return !m||(!m.remote&&!m.want&&!m.local)});
- if(fresh.length){const up=confirm(`${fresh.length===1?'Eine Reise liegt':fresh.length+' Reisen liegen'} bisher nur auf diesem Gerät:\n${fresh.map(t=>'• '+(t.name||'Ohne Namen')).join('\n')}\n\nJetzt in die Cloud laden? Danach kannst du Mitfahrende einladen.\n(Abbrechen = nur auf diesem Gerät behalten; später unter „Mehr“ änderbar.)`);
+ if(fresh.length){const up=confirm(`${fresh.length===1?'Eine Reise liegt':fresh.length+' Reisen liegen'} bisher nur auf diesem Gerät:\n${fresh.map(t=>'• '+(t.name||'Ohne Namen')).join('\n')}\n\nJetzt in die Cloud laden? Danach kannst du Mitfahrende einladen.\n(Abbrechen = nur auf diesem Gerät behalten; später unter „Reisen“ › ⋯ änderbar.)`);
   fresh.forEach(t=>Object.assign(SM(t.id),up?{want:true,local:false}:{want:false,local:true}));saveLocal();render();if(up)await cloudPush()}}
 async function cloudLogout(){if(!sb)return;const b=$('#aBody .btn.danger');if(b)b.disabled=true;
  await CQ;try{await cloudPush()}catch(e){cloudErr(e)}
  const open=S.trips.filter(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h);
  if(open.length&&!confirm(`${open.length} Reise(n) mit Änderungen sind noch nicht in der Cloud (keine Verbindung?). Beim Abmelden gehen diese Änderungen verloren. Trotzdem abmelden?`)){if(b)b.disabled=false;return}
- S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
+ S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
  await sb.auth.signOut().catch(()=>{});USER=null;setSt('off');closeM('mAuth');render();toast('Abgemeldet. Reisen aus der Cloud wurden von diesem Gerät entfernt.',5000)}
-function cloudTile(t){if(!USER)return '';const m=S.sync[t.id];
- if(m&&m.remote)return `<button type="button" class="tile" data-act="mem"><b>👥</b>Mitfahrende</button>`;
- if(m&&m.want)return `<button type="button" class="tile" disabled><b>☁</b>Wird hochgeladen …</button>`;
- return `<button type="button" class="tile" data-act="cloud-up"><b>☁</b>In die Cloud laden</button>`}
 async function delTrip(t){if(!t)return;const m=S.sync[t.id],remote=USER&&m&&m.remote,member=isMember(t);
- if(!confirm(member?`Reise „${t.name}“ verlassen? Du siehst sie danach nicht mehr; die anderen behalten sie.`:remote?`Reise „${t.name}“ für alle löschen? Auch Mitfahrende verlieren den Zugriff.`:`Reise „${t.name}“ wirklich löschen? Vorher ggf. „Reise speichern“.`))return;
+ if(!confirm(member?`Reise „${t.name}“ verlassen? Du siehst sie danach nicht mehr; die anderen behalten sie.`:remote?`Reise „${t.name}“ für alle löschen? Auch Mitfahrende verlieren den Zugriff.`:`Reise „${t.name}“ wirklich löschen?\n\nTipp: Vorher unter Konto › Sicherung alle Reisen als Datei sichern.`))return;
  if(remote){try{const r=member?await sb.from('trip_members').delete().eq('trip_id',t.id).eq('email',USER.email.toLowerCase()):await sb.from('trips').delete().eq('id',t.id);if(r.error)throw r.error}
   catch(e){toast('Nicht möglich: '+(navigator.onLine?e.message:'keine Internetverbindung'),6000);return}}
  S.trips=S.trips.filter(x=>x.id!==t.id);delete S.sync[t.id];S.active=S.trips[0]?.id||null;saveLocal();render();toast(member?'Reise verlassen.':'Reise gelöscht.')}
@@ -1018,9 +1043,9 @@ function authRender(mode,note,err){AM=mode;const B=$('#aBody'),em=`<label class=
  const T={login:'Anmelden',signup:'Konto anlegen',sent:'E-Mail bestätigen',forgot:'Passwort vergessen',forgotsent:'Passwort vergessen',newpw:'Neues Passwort',account:'Konto'};$('#aTitle').textContent=T[mode];
  if(mode==='login')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Angemeldet werden deine Reisen mit der Cloud abgeglichen und du kannst Mitfahrende einladen.</p>${em}${pw('aPw','Passwort','current-password')}${msg}${go('login','Anmelden')}<div class="alinks">${lk('signup','Neu hier? Konto anlegen')}${lk('forgot','Passwort vergessen')}</div></div>`;
  else if(mode==='signup')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Eingeladen? Dann genau die Adresse verwenden, an die die Einladung ging.</p>${em}${pw('aPw','Passwort (mind. 8 Zeichen)','new-password')}${pw('aPw2','Passwort wiederholen','new-password')}${msg}${go('signup','Konto anlegen')}<div class="alinks">${lk('login','Schon ein Konto? Anmelden')}</div></div>`;
- else if(mode==='sent')B.innerHTML=`<div class="aform"><p style="margin:0">Wir haben eine Mail an <b>${esc(AEMAIL)}</b> geschickt (Absender Supabase, ggf. im Spam-Ordner).</p><p class="muted" style="margin:0">1. In der Mail auf <b>„Confirm email address“</b> tippen. Der Link öffnet sich im Browser.<br>2. Danach hier mit E-Mail und Passwort anmelden.</p>${msg}<button type="button" class="btn primary" data-act="a-mode" data-mode="login">Zur Anmeldung</button><div class="alinks"><button type="button" data-act="a-resend">Mail erneut senden</button></div></div>`;
+ else if(mode==='sent')B.innerHTML=`<div class="aform"><p style="margin:0">Wir haben eine Mail an <b>${esc(AEMAIL)}</b> geschickt (Absender „Bikepacking Planner“, ggf. im Spam-Ordner).</p><p class="muted" style="margin:0">1. In der Mail auf <b>„E-Mail-Adresse bestätigen“</b> tippen. Der Link öffnet sich im Browser.<br>2. Danach hier mit E-Mail und Passwort anmelden.</p>${msg}<button type="button" class="btn primary" data-act="a-mode" data-mode="login">Zur Anmeldung</button><div class="alinks"><button type="button" data-act="a-resend">Mail erneut senden</button></div></div>`;
  else if(mode==='forgot')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Du bekommst eine Mail mit einem Link. Er öffnet die App im Browser, dort legst du ein neues Passwort fest.</p>${em}${msg}${go('forgot','Link anfordern')}<div class="alinks">${lk('login','Zurück zur Anmeldung')}</div></div>`;
- else if(mode==='forgotsent')B.innerHTML=`<div class="aform"><p style="margin:0">Falls es ein Konto mit <b>${esc(AEMAIL)}</b> gibt, ist eine Mail unterwegs (ggf. im Spam-Ordner).</p><p class="muted" style="margin:0">Auf <b>„Reset password“</b> tippen, im Browser das neue Passwort festlegen und dich danach hier damit anmelden.</p>${msg}<button type="button" class="btn primary" data-act="a-mode" data-mode="login">Zur Anmeldung</button></div>`;
+ else if(mode==='forgotsent')B.innerHTML=`<div class="aform"><p style="margin:0">Falls es ein Konto mit <b>${esc(AEMAIL)}</b> gibt, ist eine Mail unterwegs (ggf. im Spam-Ordner).</p><p class="muted" style="margin:0">Auf <b>„Neues Passwort festlegen“</b> tippen, im Browser das neue Passwort festlegen und dich danach hier damit anmelden.</p>${msg}<button type="button" class="btn primary" data-act="a-mode" data-mode="login">Zur Anmeldung</button></div>`;
  else if(mode==='newpw')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Lege ein neues Passwort für <b>${esc(USER?USER.email:'')}</b> fest.</p>${pw('aPw','Neues Passwort (mind. 8 Zeichen)','new-password')}${pw('aPw2','Neues Passwort wiederholen','new-password')}${msg}${go('newpw','Passwort speichern')}</div>`;
  else B.innerHTML=`<div class="aform"><p style="margin:0">Angemeldet als <b>${esc(USER?USER.email:'')}</b></p><p class="muted" style="margin:0">${esc(CMSG||{ok:'Alles abgeglichen.',busy:'Abgleich läuft …',net:'Offline – Abgleich folgt.',err:'Abgleich fehlgeschlagen.',off:''}[CST]||'')}</p>${msg}<button type="button" class="btn primary" data-act="a-sync">⟳ Jetzt abgleichen</button><button type="button" class="btn danger" data-act="a-out">Abmelden</button></div>`;
  setTimeout(()=>{const f=B.querySelector('input');if(f&&!f.value)f.focus();else if(f&&mode!=='account'){const n=B.querySelectorAll('input')[1];if(n)n.focus()}},30)}
@@ -1043,10 +1068,10 @@ async function authResend(){try{const r=await sb.auth.resend({type:'signup',emai
 let MEM=[];
 async function memOpen(){const t=cur();if(!t||!USER)return;$('#mBody').innerHTML='<p class="muted">Lade …</p>';openM('mMem');await memLoad()}
 async function memLoad(note,err){const t=cur();if(!t)return;const own=!isMember(t);
- try{const r=await sb.from('trip_members').select('email').eq('trip_id',t.id).order('email');if(r.error)throw r.error;MEM=r.data.map(x=>x.email)}catch(e){err=err||aErr(e)}
+ try{const r=await sb.from('trip_members').select('email').eq('trip_id',t.id).order('email');if(r.error)throw r.error;MEM=r.data.map(x=>x.email);MEMS[t.id]=MEM.slice()}catch(e){err=err||aErr(e)}
  const me=USER.email.toLowerCase();
  $('#mBody').innerHTML=`<div class="aform"><p class="muted" style="margin:0">${own?'Eingeladene sehen und bearbeiten „'+esc(t.name)+'“, sobald sie sich in der App mit genau dieser Adresse anmelden. Löschen und einladen kannst nur du.':'Diese Reise wurde mit dir geteilt. Löschen und einladen kann nur die Person, die sie angelegt hat.'}</p>
- <ul class="mlist">${own?`<li><span>${esc(me)}</span><small>du · Besitzerin</small></li>`:'<li><span>Besitzer:in</span><small>hat die Reise angelegt</small></li>'}${MEM.map(e=>`<li><span>${esc(e)}</span>${e===me?'<small>du</small>':''}${own?`<button type="button" class="btn ghost sm" data-act="m-share" data-email="${esc(e)}" title="Einladungstext teilen">↗</button><button type="button" class="btn ghost sm danger" data-act="m-del" data-email="${esc(e)}" aria-label="${esc(e)} entfernen">✕</button>`:''}</li>`).join('')}</ul>
+ <ul class="mlist">${own?`<li>${figHTML(figOfId(USER.id))}<span>${esc(me)}</span><small>du · erstellt</small></li>`:`<li>${figHTML(figOfId(ownerOf(t)))}<span>${esc(PROF[ownerOf(t)]?.e||'Besitzer:in')}</span><small>hat die Reise erstellt</small></li>`}${MEM.map(e=>`<li>${figHTML(figOfMail(e))}<span>${esc(e)}</span>${e===me?'<small>du</small>':''}${own?`<button type="button" class="btn ghost sm" data-act="m-share" data-email="${esc(e)}" title="Einladungstext teilen">↗</button><button type="button" class="btn ghost sm danger" data-act="m-del" data-email="${esc(e)}" aria-label="${esc(e)} entfernen">✕</button>`:''}</li>`).join('')}</ul>
  ${note?`<p class="aok">${esc(note)}</p>`:''}${err?`<p class="aerr" role="alert">${esc(err)}</p>`:''}
  ${own?`<label class="f">E-Mail-Adresse<input type="email" id="mEmail" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de"></label><button type="button" class="btn primary" data-act="m-add">Einladen</button>`:`<button type="button" class="btn danger" data-act="m-leave">Reise verlassen</button>`}</div>`}
 async function memAdd(){const t=cur(),i=$('#mEmail'),e=(i&&i.value.trim().toLowerCase())||'';
@@ -1054,9 +1079,130 @@ async function memAdd(){const t=cur(),i=$('#mEmail'),e=(i&&i.value.trim().toLowe
  const b=$('#mBody .btn.primary');if(b)b.disabled=true;
  try{const r=await sb.from('trip_members').insert({trip_id:t.id,email:e});if(r.error&&r.error.code!=='23505')throw r.error;await memLoad(`${e} eingeladen. Schick der Person jetzt den Link zur App (↗ neben der Adresse).`);memShare(e,true)}catch(x){memLoad('',aErr(x))}}
 async function memDel(e){if(!confirm(`${e} entfernen? Die Person sieht die Reise danach nicht mehr.`))return;try{const r=await sb.from('trip_members').delete().eq('trip_id',cur().id).eq('email',e);if(r.error)throw r.error;memLoad(e+' entfernt.')}catch(x){memLoad('',aErr(x))}}
-function memShare(e,auto){const t=cur(),txt=`Hallo! Ich habe dich zur Reise „${t.name}“ im Bikepacking Planner eingeladen. Öffne ${APP_URL} , tippe oben auf ☁ und lege mit dieser E-Mail-Adresse ein Konto an: ${e}`;
+function memShare(e,auto){const t=cur(),txt=`Hallo! Ich habe dich zur Reise „${t.name}“ im Bikepacking Planner eingeladen. Öffne ${APP_URL} , tippe unten auf „Konto“ › „Konto anlegen“ und nimm genau diese E-Mail-Adresse: ${e}`;
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({text:txt}).catch(()=>{});return}
  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Einladungstext kopiert – z. B. per Messenger schicken.',5000)).catch(()=>{if(!auto)prompt('Einladungstext:',txt)});else if(!auto)prompt('Einladungstext:',txt)}
+
+/* ---------- Figuren: jede Person stellt ihre Rennrad-Figur selbst zusammen ----------
+   Trikot = Wertungstrikots von Tour, Giro und Vuelta; dazu Kopf, Brille, Frisur, Bart, Haar- und Hautfarbe.
+   Gespeichert in der Tabelle „profiles“ (supabase/schema.sql), sichtbar für Personen mit gemeinsamer Reise. */
+const JERSEY={gelb:{n:'Gelb',r:'Tour',c:'#ffd200',t:'#17201b',bg:'#fff3bf'},gruen:{n:'Grün',r:'Tour · Vuelta',c:'#1f9d55',t:'#ffffff',bg:'#d9f0e1'},
+ bergrot:{n:'Bergtrikot',r:'Tour',c:'#ffffff',t:'#d7261e',dots:1,bg:'#ffe0de'},weiss:{n:'Weiß',r:'Nachwuchs',c:'#ffffff',t:'#bfc3bb',bg:'#e9e9e4'},
+ rosa:{n:'Rosa',r:'Giro',c:'#f49ac1',t:'#17201b',bg:'#fde3ee'},zyklam:{n:'Zyklam',r:'Giro',c:'#b5267c',t:'#ffffff',bg:'#f3d9e8'},
+ azur:{n:'Azurblau',r:'Giro',c:'#3fa9e5',t:'#ffffff',bg:'#dcf0fb'},rot:{n:'Rot',r:'Vuelta',c:'#d7261e',t:'#ffffff',bg:'#fbdcd9'},
+ bergblau:{n:'Bergtrikot',r:'Vuelta',c:'#ffffff',t:'#1f5fbf',dots:1,bg:'#dde7f7'}};
+const SKIN=['#f6d3b6','#eab78f','#c98a63','#8d5a3b','#5e3a26'];
+const HAIR={blond:'#e3b34a',rot:'#b8501f',hellbraun:'#9a6233',braun:'#5b3a22',schwarz:'#1f1712',grau:'#a8a39b'};
+const HAIRN={blond:'Blond',rot:'Rot',hellbraun:'Hellbraun',braun:'Braun',schwarz:'Schwarz',grau:'Grau'};
+const strHash=x=>{let h=2166136261;for(const c of String(x||''))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+/* Unbekannte oder fehlende Angaben: feste Figur aus der Kennung (jede Person sieht dieselbe) */
+function fixFig(o,seed){o=o&&typeof o==='object'?o:{};const J=Object.keys(JERSEY),h=strHash(seed);
+ return {j:sOne(o.j,J,J[h%J.length]),s:[0,1,2,3,4].includes(o.s)?o.s:(h>>4)%5,hc:sOne(o.hc,Object.keys(HAIR),'braun'),hair:sOne(o.hair,['kurz','zopf'],'kurz'),
+  beard:sOne(o.beard,['','bart','voll'],''),head:sOne(o.head,['helm','cap','ohne'],'helm'),gl:o.gl===0||o.gl===false?0:1}}
+let FIGN=0;
+function figSVG(o){const J=JERSEY[o.j]||JERSEY.gelb,skin=SKIN[o.s]||SKIN[0],hair=HAIR[o.hc]||HAIR.braun,c=J.c,t=J.t,w=c==='#ffffff',id='fg'+(++FIGN),P=[];
+ P.push(`<circle cx="32" cy="32" r="32" fill="${J.bg}"/><clipPath id="${id}"><circle cx="32" cy="32" r="32"/></clipPath><g clip-path="url(#${id})">`);
+ if(o.hair==='zopf')P.push(`<path d="M43 25c9 1 12.5 9 10.5 18-3-3.5-6.5-4.5-10-4.5z" fill="${hair}"/><circle cx="45" cy="27" r="3" fill="${w?t:c}"/>`);
+ P.push(`<path d="M9 66c1-11 9-16 23-16s22 5 23 16z" fill="${c}"/>`);
+ P.push(J.dots?`<g fill="${t}"><circle cx="17" cy="60" r="2.3"/><circle cx="24" cy="56" r="2.3"/><circle cx="41" cy="56" r="2.3"/><circle cx="47" cy="60" r="2.3"/><circle cx="20" cy="65" r="2.3"/><circle cx="44" cy="65" r="2.3"/><circle cx="36" cy="62" r="2"/><circle cx="28" cy="62" r="2"/></g>`
+  :`<path d="M11.5 60c3-6 9.5-9.4 20.5-9.4s17.5 3.4 20.5 9.4l-2.6 1.2c-2.6-4.8-8.4-7.6-17.9-7.6s-15.3 2.8-17.9 7.6z" fill="${t}" opacity=".95"/>`);
+ if(w&&!J.dots)P.push(`<path d="M9 66c1-11 9-16 23-16s22 5 23 16" fill="none" stroke="#d5d8d0" stroke-width="1.2"/>`);
+ P.push(`<path d="M26 50l6 6 6-6" fill="none" stroke="${t}" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 56v10" stroke="${w?'#c9ccc4':'#fff'}" stroke-width="1.6" opacity=".9"/>`);
+ P.push(`<rect x="27" y="42" width="10" height="10" rx="4" fill="${skin}"/><ellipse cx="32" cy="35" rx="12.5" ry="13.5" fill="${skin}"/><g fill="#ff8f8f" opacity=".32"><circle cx="23.5" cy="40" r="2.6"/><circle cx="40.5" cy="40" r="2.6"/></g>`);
+ if(o.beard==='voll')P.push(`<path d="M19.6 35c.6 10 6 14.5 12.4 14.5S43.8 45 44.4 35c-1.6 3-3.6 4.4-6 4.6-1.8-1.6-3.8-2.2-6.4-2.2s-4.6.6-6.4 2.2c-2.4-.2-4.4-1.6-6-4.6z" fill="${hair}"/>`);
+ if(o.beard)P.push(`<path d="M25.5 41.6c2-2.6 4.5-2.2 6.5-.8 2-1.4 4.5-1.8 6.5.8-2.5.6-4.3.3-6.5-.6-2.2.9-4 1.2-6.5.6z" fill="${hair}"/>`);
+ P.push(`<path d="M28 44c2.4 1.9 5.6 1.9 8 0" fill="none" stroke="${o.beard==='voll'?'#f3e6dc':'#5a2e22'}" stroke-width="1.8" stroke-linecap="round"/>`);
+ if(!o.gl)P.push(`<g fill="#1d2430"><ellipse cx="27" cy="34" rx="1.7" ry="2.1"/><ellipse cx="37" cy="34" rx="1.7" ry="2.1"/></g><g fill="#fff"><circle cx="27.6" cy="33.3" r=".6"/><circle cx="37.6" cy="33.3" r=".6"/></g><path d="M24 30.2c1.6-1 3.6-1.2 5.2-.6M34.8 29.6c1.6-.6 3.6-.4 5.2.6" fill="none" stroke="${hair}" stroke-width="1.6" stroke-linecap="round"/>`);
+ if(o.head==='ohne')P.push(`<path d="M19.4 36c-1.6-10.5 4.2-17.5 12.6-17.5S46.2 25.5 44.6 36c-.8-3.8-2.4-6.6-4.6-8-3.6 2-10.2 2.8-16.6 2.4-2.2 1.4-3.4 3.4-4 5.6z" fill="${hair}"/>`);
+ if(o.head==='cap')P.push(`<path d="M19.6 33c-.6-2.6-.6-4.6 0-6h3v6zM44.4 33c.6-2.6.6-4.6 0-6h-3v6z" fill="${hair}"/>`);
+ if(o.gl)P.push(`<path d="M18.5 32.5c0-1.5 1-2.5 2.5-2.5h22c1.5 0 2.5 1 2.5 2.5v2c0 2.2-1.8 4-4 4h-5.5l-2-2h-4l-2 2H22.5c-2.2 0-4-1.8-4-4z" fill="#1d2430"/><path d="M21.5 32.2h7M35.5 32.2h7" stroke="#5fd0ff" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>`);
+ if(o.head==='helm'){const hp='M15 28c0-10 7.5-17 17-17s17 7 17 17c0 1.4-1 2.2-2.4 2.2H17.4C16 30.2 15 29.4 15 28z';P.push(`<path d="${hp}" fill="${c}"/>`+(w?`<path d="${hp}" fill="none" stroke="#d5d8d0" stroke-width="1"/>`:''));
+  P.push(`<path d="M22.5 16.5c3-2 6-3 9.5-3s6.5 1 9.5 3" fill="none" stroke="${w?t:t==='#17201b'?'#ffffff':t}" stroke-width="3" stroke-linecap="round"/><g fill="${w?'#9aa09a':'#1d2430'}" opacity=".5"><rect x="22" y="20.5" width="3" height="7" rx="1.5" transform="rotate(-18 23.5 24)"/><rect x="30.5" y="19" width="3" height="8" rx="1.5"/><rect x="39" y="20.5" width="3" height="7" rx="1.5" transform="rotate(18 40.5 24)"/></g>`);
+  if(o.hair==='kurz')P.push(`<path d="M17.4 30.2c.4 1.8 1.2 3 2.2 3.6v-3.6zM46.6 30.2c-.4 1.8-1.2 3-2.2 3.6v-3.6z" fill="${hair}"/>`)}
+ if(o.head==='cap'){const b=w?t:c,s2=w?'#ffffff':t;
+  P.push(`<path d="M18.2 30c-.2-8.6 5.6-14 13.8-14s14 5.4 13.8 14z" fill="${b}"/><path d="M28.4 16.3c-1 4-1.4 8.6-1.3 13.7h3.4c-.1-5.2.1-9.7.8-14zM35.6 16.3c1 4 1.4 8.6 1.3 13.7h-3.4c.1-5.2-.1-9.7-.8-14z" fill="${s2}"/><path d="M18.3 28.6h27.4v1.8H18.3z" fill="${s2}" opacity=".9"/>`);
+  P.push(`<path d="M23.6 29.4c-.6-5.4.2-10.4 2.2-14.4 4-1.2 8.4-1.2 12.4 0 2 4 2.8 9 2.2 14.4-5.6-1-11.2-1-16.8 0z" fill="${s2}" stroke="${b}" stroke-width="1" stroke-linejoin="round"/><path d="M26.4 18.4c3.6-.8 7.6-.8 11.2 0M25.4 22.6c4.4-.8 8.8-.8 13.2 0" fill="none" stroke="${b}" stroke-width=".9" opacity=".55"/>`)}
+ P.push('</g>');return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${P.join('')}</svg>`}
+const figHTML=o=>`<span class="fig" aria-hidden="true">${figSVG(o)}</span>`;
+
+/* Profile (Figuren) der Personen mit gemeinsamen Reisen; zwischengespeichert für die Nutzung ohne Netz */
+let PROF={},MEMS={},PROFWARN=false;try{PROF=JSON.parse(localStorage.getItem(LS+'-prof')||'{}')||{}}catch(e){}
+const savePROF=()=>{try{localStorage.setItem(LS+'-prof',JSON.stringify(PROF))}catch(e){}};
+const figOfId=id=>fixFig(PROF[id]&&PROF[id].f,id);
+const figOfMail=m=>{const k=Object.keys(PROF).find(id=>PROF[id].e===m);return k?figOfId(k):fixFig(null,m)};
+/* Wer hat die Reise erstellt? Geteilte Reise: Besitzer:in laut Cloud; sonst die angemeldete Person */
+const ownerOf=t=>{const m=t&&S.sync[t.id];return m&&m.remote&&m.owner?m.owner:USER?USER.id:null};
+async function profPull(){if(!USER||!sb)return;try{
+ const [p,mm]=await Promise.all([sb.from('profiles').select('id,email,fig'),sb.from('trip_members').select('trip_id,email')]);
+ if(!mm.error){MEMS={};mm.data.forEach(r=>(MEMS[r.trip_id]=MEMS[r.trip_id]||[]).push(r.email))}
+ if(!p.error){p.data.forEach(r=>{if(r.id===USER.id&&PROF[r.id]&&PROF[r.id].d)return;PROF[r.id]={e:r.email,f:r.fig}});savePROF();if(PROF[USER.id]&&PROF[USER.id].d)await figPush()}
+ pagesRender()}catch(e){console.error(e)}}
+async function figPush(){const me=USER&&PROF[USER.id];if(!me||!me.d)return;
+ const r=await sb.from('profiles').upsert({id:USER.id,fig:me.f});
+ if(r.error){if(/profiles|PGRST20|42P01/.test((r.error.code||'')+(r.error.message||''))){if(!PROFWARN){PROFWARN=true;toast('Deine Figur ist auf diesem Gerät gespeichert. Damit die anderen sie sehen, muss die Datenbank einmal aktualisiert werden (supabase/schema.sql im SQL Editor ausführen).',9000)}return}throw r.error}
+ delete me.d;savePROF()}
+
+/* ---------- Seiten „Reisen“ und „Konto“ ---------- */
+const L_=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IK={open:L_('<path d="M7 17L17 7M9 7h8v8"/>'),edit:L_('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'),
+ ppl:L_('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.8 3.4-5.5 6.5-5.5s5.8 1.7 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.8c2 .6 3.2 2.3 3.5 5.2"/>'),
+ sync:L_('<path d="M20 11a8 8 0 00-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0014.6 4.5L20 16M20 20v-4h-4"/>'),cloud:L_('<path d="M7 18a4 4 0 01-.6-8A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/><path d="M12 15v-5M9.5 12.5L12 10l2.5 2.5"/>'),
+ dup:L_('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>'),del:L_('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
+ leave:L_('<path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 16l4-4-4-4M14 12H3"/>'),key:L_('<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M16 6l3 3M14 8l2 2"/>'),
+ out:L_('<path d="M9 4H6a2 2 0 00-2 2v12a2 2 0 002 2h3M16 16l4-4-4-4M20 12H9"/>'),down:L_('<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>'),up:L_('<path d="M12 15V3M7 8l5-5 5 5M4 20h16"/>')};
+let PG=null,TABCUR='tour';
+const PGID={trips:'pgTrips',acct:'pgAcct'};
+function tabMark(){document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',PG?a.dataset.pg===PG:a.dataset.go===TABCUR))}
+function pgOpen(k){const was=PG;PG=k||null;Object.entries(PGID).forEach(([x,id])=>$('#'+id).hidden=x!==PG);document.documentElement.classList.toggle('pgo',!!PG);
+ if(PG){pagesRender();if(was!==PG)$('#'+PGID[PG]).scrollTop=0}tabMark()}
+function pagesRender(){if(PG==='trips')tripsRender();else if(PG==='acct')acctRender()}
+const tripSpan=t=>t.days.length&&t.start?[dayDate(t,0),dayDate(t,t.days.length-1)]:['',''];
+function tripsRender(){const today=new Date().toLocaleDateString('sv-SE'),L=S.trips.map(t=>{const [a,b]=tripSpan(t);return {t,a,b}});
+ const past=L.filter(x=>x.b&&x.b<today).sort((x,y)=>y.a.localeCompare(x.a)),plan=L.filter(x=>!(x.b&&x.b<today)).sort((x,y)=>(x.a||'9').localeCompare(y.a||'9'));
+ const card=({t,a,b},old)=>{const T=totals(t),o=ownerOf(t),nm=t.name||'Ohne Namen',ch=[T.rides+(T.rides===1?' Etappe':' Etappen')+(T.km?' · '+nf(T.km,0)+' km':'')];if(T.pp>0)ch.push(nf(T.total,0)+' € · '+nf(T.pp,0)+' € p. P.');
+  return `<div class="tcard${t.id===S.active?' on':''}${old?' past':''}" data-act="t-open" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(nm)} öffnen"${t.id===S.active?' aria-current="true"':''}>${o?figHTML(figOfId(o)):''}<h3>${esc(nm)}</h3><div class="d">${esc(rangeTxt(a,b))}</div><div class="m">${ch.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div><button type="button" class="more" data-act="t-more" data-id="${esc(t.id)}" aria-label="Aktionen für ${esc(nm)}">⋯</button></div>`};
+ const n=S.trips.length;
+ $('#pgTrips').innerHTML=`<div><h1>Reisen</h1><p class="sub">${n?n+(n===1?' Reise':' Reisen')+' · '+plan.length+' geplant, '+past.length+' vergangen':'Noch keine Reise'}</p>
+ <button type="button" class="newb" data-act="new"><span>+</span> Neue Reise</button>
+ ${plan.length?'<p class="lbl">Geplant</p>'+plan.map(x=>card(x)).join(''):''}${past.length?'<p class="lbl">Vergangen</p>'+past.map(x=>card(x,1)).join(''):''}
+ ${n?'':'<p class="muted" style="margin:16px 4px">Du hast eine Sicherung? Unter Konto › Sicherung einspielen.</p>'}</div>`}
+/* Aktionsblatt einer Reise */
+let TS=null;
+const tsTrip=()=>S.trips.find(x=>x.id===TS)||null;
+function tsOpen(id){const t=S.trips.find(x=>x.id===id);if(!t)return;TS=id;const m=S.sync[id],mem=isMember(t),remote=!!(USER&&m&&m.remote),o=ownerOf(t),[a,b]=tripSpan(t);
+ $('#tsTitle').textContent=t.name||'Ohne Namen';$('#tsSub').textContent=rangeTxt(a,b)+(o?' · erstellt von '+(USER&&o===USER.id?'dir':PROF[o]?.e||'einer anderen Person'):'');
+ const row=(act,ic,lbl,sm,cls)=>`<button type="button" class="row${cls?' '+cls:''}" data-act="${act}"${act?'':' disabled'}>${ic}${lbl}${sm?`<small>${sm}</small>`:''}</button>`,M=MEMS[id]||[];
+ $('#tsBody').innerHTML=(id!==S.active?row('ts-open',IK.open,'Öffnen'):'')+row('ts-edit',IK.edit,'Bearbeiten','Name, Daten, Personen')
+  +(USER?remote?`<button type="button" class="row" data-act="ts-mem">${IK.ppl}Mitfahrende<small class="figs">${M.length?M.slice(0,5).map(e=>figHTML(figOfMail(e))).join(''):mem?'':'einladen'}</small></button>`
+   :m&&m.want?row('',IK.cloud,'Wird hochgeladen …'):row('ts-up',IK.cloud,'In die Cloud laden','für Mitfahrende'):'')
+  +(parseKomoot(t.komoot)?row('ts-sync',IK.sync,'Komoot aktualisieren'):'')+row('ts-dup',IK.dup,'Duplizieren')
+  +(mem?row('ts-del',IK.leave,'Reise verlassen','',' danger'):row('ts-del',IK.del,'Reise löschen',remote?'für alle':'','danger'));
+ openM('mTrip')}
+function tsPick(){const t=tsTrip();closeM('mTrip');if(t&&t.id!==S.active){S.active=t.id;SEL=null;saveLocal();render()}return t}
+function acctRender(){let h='<div><h1>Konto</h1>';
+ if(USER){const st={ok:'Alles abgeglichen',busy:'Abgleich läuft …',net:'Offline – Abgleich folgt',err:'Abgleich fehlgeschlagen',off:'Abgleich …'}[CST];
+  h+=`<p class="sub">Profil, Anmeldung und Sicherung</p><div class="box"><div class="who"><button type="button" class="figbtn" data-act="fig" aria-label="Figur anpassen">${figHTML(figOfId(USER.id))}</button><div><b>Angemeldet</b><span>${esc(USER.email)}</span></div></div>
+  <button type="button" class="row stline" data-act="a-sync"><i class="cd ${CST}"></i>${st}<small>${CST==='err'&&CMSG?esc(CMSG):'jetzt abgleichen'}</small></button></div>
+  <div class="box">${`<button type="button" class="row" data-act="fig">${IK.edit}Figur anpassen<small>Trikot, Kopf, Brille …</small></button><button type="button" class="row" data-act="a-pw">${IK.key}Passwort ändern</button><button type="button" class="row" data-act="a-out">${IK.out}Abmelden</button>`}</div>`}
+ else h+=`<p class="sub">Anmeldung und Sicherung</p><div class="box"><div class="acctin"><p><b>Nicht angemeldet</b></p><p class="muted">Deine Reisen liegen nur in diesem Browser. Angemeldet werden sie mit der Cloud abgeglichen, du kannst Mitfahrende einladen und deine Figur zusammenstellen.</p>${sb?'<button type="button" class="btn primary" data-act="a-login">Anmelden</button><button type="button" class="btn" data-act="a-signup">Konto anlegen (mit Einladung)</button>':'<p class="muted">Cloud nicht verfügbar – Seite einmal mit Internet neu laden.</p>'}</div></div>`;
+ h+=`<p class="lbl">Sicherung</p><div class="box"><button type="button" class="row" data-act="backup">${IK.down}Alle Reisen als Datei sichern</button><button type="button" class="row" data-act="import">${IK.up}Sicherung einspielen</button></div>
+ <p class="lbl">Über die App</p><div class="box"><div class="fine">${esc(VERSION)}<br>Externe Dienste: Komoot (Routen), OpenStreetMap/Nominatim (Orts- und Adresssuche: Ortsnamen und Unterkunftsnamen werden übermittelt), AWS (Höhendaten), Supabase (nur angemeldet: Reisen, E-Mail-Adresse und Figur, Server in der EU).<br>Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</div></div></div>`;
+ $('#pgAcct').innerHTML=h}
+/* Figuren-Editor */
+let FE=null;
+function figOpen(){if(!USER)return;FE=figOfId(USER.id);figRender();openM('mFig')}
+function figRender(){const o=FE,on=(k,v)=>String(o[k])===String(v),
+ op=(k,v,l)=>`<button type="button" class="op" data-act="f-set" data-k="${k}" data-v="${v}" aria-pressed="${on(k,v)}">${figHTML(Object.assign({},o,{[k]:k==='gl'?+v:v}))}<span>${l}</span></button>`,
+ dots=(c,J)=>J&&J.dots?`<i style="background:radial-gradient(${J.t} 2.2px,transparent 2.6px) 0 0/9px 9px"></i>`:'',
+ sw=(k,v,col,l)=>`<button type="button" class="sw" data-act="f-set" data-k="${k}" data-v="${v}" aria-pressed="${on(k,v)}" aria-label="${l}" title="${l}" style="background:${col}"></button>`;
+ $('#fBody').innerHTML=`<div class="fprev">${figHTML(o)}</div><p class="lbl">Trikot</p><div class="jr">${Object.entries(JERSEY).map(([k,J])=>`<button type="button" class="jw" data-act="f-set" data-k="j" data-v="${k}" aria-pressed="${o.j===k}"><span class="sw" style="background:${J.c}">${dots(J.c,J)}</span><span>${J.n}<br><small>${J.r}</small></span></button>`).join('')}</div>
+ <p class="lbl">Kopf</p><div class="ops">${op('head','helm','Helm')}${op('head','cap','Cap')}${op('head','ohne','Ohne')}</div>
+ <p class="lbl">Brille</p><div class="ops">${op('gl',1,'Mit')}${op('gl',0,'Ohne')}</div>
+ <p class="lbl">Frisur</p><div class="ops">${op('hair','kurz','Kurz')}${op('hair','zopf','Zopf')}</div>
+ <p class="lbl">Bart</p><div class="ops">${op('beard','','Ohne')}${op('beard','bart','Bart')}${op('beard','voll','Vollbart')}</div>
+ <p class="lbl">Haarfarbe</p><div class="sws">${Object.keys(HAIR).map(k=>sw('hc',k,HAIR[k],HAIRN[k])).join('')}</div>
+ <p class="lbl">Hautton</p><div class="sws">${SKIN.map((c,i)=>sw('s',i,c,'Hautton '+(i+1))).join('')}</div>`}
+function figSave(){if(!USER||!FE)return;PROF[USER.id]={e:USER.email.toLowerCase(),f:fixFig(FE,USER.id),d:1};savePROF();closeM('mFig');FE=null;pagesRender();cq(figPush);toast('Figur gespeichert.')}
 
 /* ---------- Ereignisse ---------- */
 /* Ungespeicherte Eingaben in Assistent und Tag-Fenster: beim Schließen nachfragen */
@@ -1085,21 +1231,32 @@ function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.t
   toast(old?(old.status==='reserviert'?`Gewählt: ${nm}. „${old.name||'Bisherige'}“ war gebucht und steht jetzt als Option „reserviert“ – ggf. stornieren.`:`Gewählt: ${nm}. Die bisherige Unterkunft bleibt als Option.`):`Gewählt: ${nm} – Status prüfen und speichern.`,6500);break}
  case 'add-day':{const d=newDay(el.dataset.type);t.days.push(d);frameDays(t);save();render();dayOpen(t.days.length-1);break}
  case 'sync':syncTrip();break;
- case 'export':exportJSON();break;case 's-ok':saveFile();break;case 's-cancel':closeM('mSave');break;case 'import':$('#fileImp').click();break;
- case 'dup':{const c=clone(t);c.id=uid();c.name+=' (Kopie)';delete c.file;delete c.savedHash;delete c.savedAt;c.days.forEach(d=>d.id=uid());S.trips.push(c);cloudWant(c);S.active=c.id;save();render();toast('Kopie angelegt.');break}
- case 'del-trip':delTrip(t);break;
+ case 'import':$('#fileImp').click();break;case 'backup':backupAll();break;
+ case 'pg-trips':pgOpen('trips');break;
+ case 't-open':S.active=el.dataset.id;SEL=null;save();pgOpen(null);render();scrollTo(0,0);break;
+ case 't-more':tsOpen(el.dataset.id);break;case 'ts-cancel':closeM('mTrip');break;
+ case 'ts-open':tsPick();pgOpen(null);scrollTo(0,0);break;
+ case 'ts-edit':if(tsPick())wizOpen('edit');break;
+ case 'ts-mem':if(tsPick())memOpen();break;
+ case 'ts-sync':if(tsPick())syncTrip();break;
+ case 'ts-up':{const x=tsTrip();closeM('mTrip');if(x){const m=SM(x.id);m.local=false;m.want=true;save();render();toast('Reise wird in die Cloud geladen …')}break}
+ case 'ts-dup':{const x=tsTrip();closeM('mTrip');if(!x)break;const c=clone(x);c.id=uid();c.name+=' (Kopie)';LOCALK.forEach(k=>delete c[k]);c.days.forEach(d=>d.id=uid());S.trips.push(c);cloudWant(c);S.active=c.id;save();render();toast('Kopie angelegt und geöffnet.');break}
+ case 'ts-del':{const x=tsTrip();closeM('mTrip');delTrip(x);break}
+ case 'fig':figOpen();break;case 'f-cancel':closeM('mFig');FE=null;break;case 'f-save':figSave();break;
+ case 'f-set':if(FE){const k=el.dataset.k;FE[k]=k==='s'||k==='gl'?+el.dataset.v:el.dataset.v;figRender()}break;
+ case 'a-login':case 'a-signup':if(sb){authRender(a==='a-login'?'login':'signup');openM('mAuth')}break;
+ case 'a-pw':authRender('newpw');openM('mAuth');break;
  case 'todo-add':{const v=$('#todoIn').value.trim();if(!v)break;t.todos.push({id:uid(),text:v,done:false});save();render();$('#todoIn').focus();break}
  case 'todo-del':t.todos=t.todos.filter(x=>x.id!==el.dataset.id);save();render();break;
  case 'acct':authOpen();break;case 'a-cancel':closeM('mAuth');break;case 'a-mode':authRender(el.dataset.mode);break;case 'a-go':authGo(el.dataset.mode);break;case 'a-resend':authResend();break;
  case 'a-sync':cloudNow(true);break;case 'a-out':cloudLogout();break;
- case 'cloud-up':if(t){const m=SM(t.id);m.local=false;m.want=true;save();render();toast('Reise wird in die Cloud geladen …')}break;
- case 'mem':memOpen();break;case 'm-cancel':closeM('mMem');break;case 'm-add':memAdd();break;case 'm-del':memDel(el.dataset.email);break;case 'm-leave':closeM('mMem');delTrip(t);break;case 'm-share':memShare(el.dataset.email);break;}}
+ case 'm-cancel':closeM('mMem');break;case 'm-add':memAdd();break;case 'm-del':memDel(el.dataset.email);break;case 'm-leave':closeM('mMem');delTrip(t);break;case 'm-share':memShare(el.dataset.email);break;}}
 document.addEventListener('click',e=>{const g=e.target.closest('#ridge [data-rk],#route [data-rk]');if(g){const k=+g.dataset.rk;if(g.closest('#route')&&MAPSEL!==k){MAPSEL=k;mapHi(k);return}const c=document.querySelector(`#rail .day[data-k="${k}"]`);if(g.closest('#route'))scrollTo({top:0,behavior:'smooth'});LOCK=Date.now()+900;setSel(k);if(c){const r=$('#rail');r.scrollTo({left:c.offsetLeft-(r.clientWidth-c.clientWidth)/2,behavior:'smooth'})}markOn();return}
- const tb=e.target.closest('.tabs a[data-go]');if(tb){e.preventDefault();const sec=document.getElementById(tb.dataset.go);if(sec&&tb.dataset.go==='naechte'){const dt=sec.querySelector('details.det');if(dt)dt.open=true}if(sec)scrollTo({top:tb.dataset.go==='tour'?0:sec.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});return}
+ const tp=e.target.closest('.tabs a[data-pg]');if(tp){e.preventDefault();pgOpen(tp.dataset.pg);return}
+ const tb=e.target.closest('.tabs a[data-go]');if(tb){e.preventDefault();if(PG)pgOpen(null);TABCUR=tb.dataset.go;tabMark();const sec=document.getElementById(tb.dataset.go);if(sec&&tb.dataset.go==='naechte'){const dt=sec.querySelector('details.det');if(dt)dt.open=true}if(sec)scrollTo({top:tb.dataset.go==='tour'?0:sec.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});return}
  const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='A')return;if(e.target.closest('a')&&el.classList.contains('day'))return;
  if(e.target.closest('a,input[type=checkbox]')&&el.dataset.act==='day')return;e.preventDefault();try{act(el.dataset.act,el)}catch(err){console.error(err);toast('Fehler: '+err.message,6000)}});
-document.addEventListener('change',e=>{if(e.target.id==='tripSel'){S.active=e.target.value;SEL=null;save();render();scrollTo(0,0)}
- else if(e.target.dataset.todo){const x=cur().todos.find(y=>y.id===e.target.dataset.todo);if(x){x.done=e.target.checked;save();render()}}
+document.addEventListener('change',e=>{if(e.target.dataset.todo){const x=cur().todos.find(y=>y.id===e.target.dataset.todo);if(x){x.done=e.target.checked;save();render()}}
  else if(e.target.id==='fileImp'&&e.target.files[0]){importJSON(e.target.files[0]);e.target.value=''}
  else if(e.target.id==='fileGpx'&&e.target.files.length){const f=[...e.target.files];e.target.value='';wizGpx(f)}
  else if(e.target.id==='wName'){e.target.classList.remove('bad');if(W)W.autoName=false}
@@ -1130,18 +1287,17 @@ async function addrRun(card){if(!D||!document.body.contains(card))return;const q
 document.addEventListener('focusin',e=>{const el=e.target;if(!el.getBoundingClientRect||el.closest('.tabs,.top,.modal'))return;requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),tb=document.querySelector('.tabs'),hd=document.querySelector('.top');
  const lo=tb?tb.getBoundingClientRect().top-8:innerHeight,hi=hd?hd.getBoundingClientRect().bottom+8:0;if(r.bottom>lo)scrollBy({top:r.bottom-lo,behavior:'instant'});else if(r.top<hi)scrollBy({top:r.top-hi,behavior:'instant'})})});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-act][role=button]:not(button)')){e.preventDefault();try{act(e.target.dataset.act,e.target)}catch(err){console.error(err);toast('Fehler: '+err.message,6000)}return}
- if(e.key==='Escape'&&!$('#mSave').hidden){closeM('mSave');return}
+ if(e.key==='Escape'&&!$('#mTrip').hidden){closeM('mTrip');return}
+ if(e.key==='Escape'&&!$('#mFig').hidden){closeM('mFig');FE=null;return}
  if(e.key==='Escape'&&!$('#mAuth').hidden){closeM('mAuth');return}
  if(e.key==='Escape'&&!$('#mMem').hidden){closeM('mMem');return}
  if(e.key==='Enter'&&e.target.closest&&e.target.closest('#aBody,#mBody')&&e.target.tagName==='INPUT'){e.preventDefault();const b=e.target.closest('.dlg-body').querySelector('.btn.primary');if(b&&!b.disabled)b.click();return}
- if(e.key==='Enter'&&e.target.id==='sName'){e.preventDefault();saveFile();return}
- if(e.key==='Escape'){if(!$('#mDay').hidden)dayCancel();else if(!$('#mWiz').hidden)wizCancel()}
+ if(e.key==='Escape'){if(!$('#mDay').hidden)dayCancel();else if(!$('#mWiz').hidden)wizCancel();else if(PG&&$('#mAuth').hidden&&$('#mMem').hidden)pgOpen(null)}
  else if(e.key==='Enter'&&e.target.id==='todoIn'){e.preventDefault();act('todo-add')}});
-function tabSpy(){const ids=['tour','route','naechte','todo','mehr'];let cur='tour';ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*.45)cur=id});if(cur==='todo')cur='naechte';document.querySelectorAll('.tabs a[data-go]').forEach(a=>a.classList.toggle('on',a.dataset.go===cur))}
+function tabSpy(){if(PG)return;const ids=['tour','route','naechte','todo'];let c='tour';ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*.45)c=id});if(c==='todo')c='naechte';TABCUR=c;tabMark()}
 addEventListener('scroll',()=>{clearTimeout(tabSpy.h);tabSpy.h=setTimeout(tabSpy,80)},{passive:true});
 let rzW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rzW)<40)return;rzW=innerWidth;clearTimeout(topo.h);topo.h=setTimeout(()=>{topo();if(cur()){mapFit();setSel(SEL)}layoutBadges();drawRelief()},200)});
-$('#ver').textContent=VERSION;S.trips.forEach(syncBD);topo();render();
-{const t=cur(),b=backupState(t);if(b&&(!t.savedAt||Date.now()-t.savedAt>7*864e5))setTimeout(()=>toast(b.b+' – „Mehr › Reise speichern“',6000),900)}
+S.trips.forEach(syncBD);topo();render();
 DARK.addEventListener('change',()=>{if(cur())setSel(SEL);drawRelief()});
 cloudInit();
 /* App-Fassung (mit Manifest): Service Worker für Start ohne Netz, dauerhaften Speicher anfragen */
