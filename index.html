@@ -297,7 +297,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Gruppetto · Version 7.3 „Einladung“ · 05.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Gruppetto · Version 7.4 „Zusammenführen“ · 05.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -971,6 +971,28 @@ const LOCALK=new Set(['file','savedHash','savedAt']);
 const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).filter(k=>!LOCALK.has(k)&&v[k]!==undefined).sort().map(k=>[k,canon(v[k])])):v;
 function cloudHash(t){const s=JSON.stringify(canon(t));let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'.'+s.length}
 const cloudData=t=>canon(t);
+/* Stand beim letzten Abgleich (Basis fürs Zusammenführen); Höhen- und Streckendaten nur als Prüfsumme, um Speicher zu sparen */
+const BASEK=LS+'-base',HEAVY=new Set(['alt','ll']);let BASE={};try{BASE=JSON.parse(localStorage.getItem(BASEK)||'{}')||{}}catch(e){}
+const hStr=v=>{if(v==null)return null;const s=JSON.stringify(v);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return '#'+(h>>>0).toString(36)+'.'+s.length};
+const slim=v=>Array.isArray(v)?v.map(slim):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,HEAVY.has(k)?hStr(x):slim(x)])):v;
+function setBase(id,t){BASE[id]=t?slim(canon(t)):undefined;for(const k of Object.keys(BASE))if(!BASE[k]||!S.sync[k])delete BASE[k];try{localStorage.setItem(BASEK,JSON.stringify(BASE))}catch(e){}}
+/* Drei-Wege-Zusammenführung: was nur eine Seite geändert hat, wird übernommen; Listen mit id (Tage, Aufgaben, Kandidaten) je Eintrag.
+   Ändern beide dasselbe Feld unterschiedlich, gilt die eigene Eingabe (CLASH zählt mit). Ohne Basis (ältere Installation) gilt dort die Cloud. */
+let CLASH=0,NOBASE=false;
+const jeq=(a,b)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
+const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v),idList=v=>Array.isArray(v)&&v.every(x=>isObj(x)&&typeof x.id==='string');
+function merge3(b,m,t,k){
+ if(HEAVY.has(k)){const mh=hStr(m),th=hStr(t);if(mh===th)return m;if(b!==undefined&&b===mh)return t;if(b!==undefined&&b===th)return m;if(NOBASE)return t;CLASH++;return m}
+ if(jeq(m,t))return m;if(b!==undefined&&jeq(b,m))return t;if(b!==undefined&&jeq(b,t))return m;
+ if(isObj(m)&&isObj(t)){const o={},bo=isObj(b)?b:{};for(const key of new Set([...Object.keys(t),...Object.keys(m)])){
+   const inM=key in m,inT=key in t;if(inM&&inT)o[key]=merge3(bo[key],m[key],t[key],key);else{const x=inM?m[key]:t[key];if(!(key in bo)||!jeq(bo[key],x))o[key]=x}}return o}
+ if(idList(m)&&idList(t)){const bl=idList(b)?b:[],B=new Map(bl.map(x=>[x.id,x])),M=new Map(m.map(x=>[x.id,x])),T=new Map(t.map(x=>[x.id,x]));
+  const keep=id=>{const inM=M.has(id),inT=T.has(id),inB=B.has(id);if(inM&&inT)return merge3(B.get(id),M.get(id),T.get(id));
+   const x=inM?M.get(id):T.get(id);if(!inB)return x;return jeq(B.get(id),x)?null:x};
+  const sameOrder=(a,c)=>a.length===c.length&&a.every((x,i)=>x.id===c[i].id),first=bl.length&&sameOrder(bl,m)?t:m,second=first===t?m:t,out=[],seen=new Set();
+  for(const x of [...first,...second]){if(seen.has(x.id))continue;seen.add(x.id);const v=keep(x.id);if(v)out.push(v)}return out}
+ if(NOBASE)return t;CLASH++;return m}
+
 const cloudOn=t=>{const m=S.sync[t.id];return !!m&&(m.remote||m.want)&&!m.local};
 const cloudClean=t=>!!USER&&!!S.sync[t.id]?.remote&&cloudHash(t)===S.sync[t.id].h;
 const isMember=t=>!!t&&!!USER&&!!S.sync[t.id]?.remote&&S.sync[t.id].owner!==USER.id;
@@ -985,21 +1007,21 @@ function cloudSoon(){if(!USER||!sb)return;clearTimeout(PUSHT);PUSHT=setTimeout((
 async function cloudPush(){if(!USER||editOpen())return;const list=S.trips.filter(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h);if(!list.length){if(CST!=='ok')setSt('ok');return}
  setSt('busy');let conflict=false,newly=false;
  for(const t of list){const m=SM(t.id),h=cloudHash(t);
-  if(m.remote){const {data:r,error}=await sb.from('trips').update({data:cloudData(t)}).eq('id',t.id).eq('version',m.v).select('version');if(error)throw error;if(!r.length){conflict=true;continue}m.v=r[0].version;m.h=h}
+  if(m.remote){const {data:r,error}=await sb.from('trips').update({data:cloudData(t)}).eq('id',t.id).eq('version',m.v).select('version');if(error)throw error;if(!r.length){conflict=true;continue}m.v=r[0].version;m.h=h;setBase(t.id,t)}
   else{let {data:r,error}=await sb.from('trips').insert({id:t.id,data:cloudData(t)}).select('version,owner').single();
    if(error&&error.code==='23505'){const old=t.id;t.id=uid();S.sync[t.id]=m;delete S.sync[old];if(S.active===old)S.active=t.id;({data:r,error}=await sb.from('trips').insert({id:t.id,data:cloudData(t)}).select('version,owner').single())}
-   if(error)throw error;Object.assign(m,{remote:true,want:false,local:false,v:r.version,owner:r.owner,h:cloudHash(t)});newly=true}}
+   if(error)throw error;Object.assign(m,{remote:true,want:false,local:false,v:r.version,owner:r.owner,h:cloudHash(t)});setBase(t.id,t);newly=true}}
  saveLocal();if(conflict)await cloudPull(true);else{setSt('ok');if(newly)render()}}
 /* Herunterladen: neue und geänderte Reisen übernehmen; bei gleichzeitiger Änderung bleibt die eigene Fassung als Kopie erhalten */
 async function cloudPull(fromPush){if(!USER||editOpen())return;setSt('busy');
  const {data:rows,error}=await sb.from('trips').select('id,data,version,owner');if(error)throw error;
  const seen=new Set(),msg=[];let changed=0;
- for(const r of rows){seen.add(r.id);const i=S.trips.findIndex(x=>x.id===r.id),m=SM(r.id),n=fixTrip(Object.assign({},r.data,{id:r.id}));
-  if(i<0){S.trips.push(n);Object.assign(m,{remote:true,want:false,local:false,v:r.version,owner:r.owner,h:cloudHash(n)});changed++;continue}
-  const t=S.trips[i];if(m.remote&&r.version===m.v){m.owner=r.owner;continue}
+ for(const r of rows){seen.add(r.id);const i=S.trips.findIndex(x=>x.id===r.id),m=SM(r.id),n=fixTrip(Object.assign({},r.data,{id:r.id}));syncBD(n);
+  if(i<0){S.trips.push(n);Object.assign(m,{remote:true,want:false,local:false,v:r.version,owner:r.owner,h:cloudHash(n)});setBase(r.id,n);changed++;continue}
+  const t=S.trips[i];if(m.remote&&r.version===m.v){m.owner=r.owner;if(!BASE[r.id]&&cloudHash(t)===m.h)setBase(r.id,t);continue}
   const mine=cloudHash(t),dirty=m.remote?mine!==m.h:mine!==cloudHash(n);
-  if(dirty){const c=clone(t);c.id=uid();c.name=(c.name||'Reise')+' (meine Fassung)';LOCALK.forEach(k=>delete c[k]);c.days.forEach(d=>d.id=uid());S.trips.push(c);S.sync[c.id]={want:true};msg.push(`„${t.name}“ wurde gleichzeitig woanders geändert. Deine Fassung liegt als „${c.name}“ daneben.`)}
-  LOCALK.forEach(k=>{if(t[k]!=null)n[k]=t[k]});S.trips[i]=n;Object.assign(m,{remote:true,want:false,local:false,v:r.version,owner:r.owner,h:cloudHash(n)});changed++}
+  let x=n;if(dirty&&cloudHash(t)!==cloudHash(n)){CLASH=0;NOBASE=!BASE[r.id];x=fixTrip(merge3(BASE[r.id],canon(t),canon(n)));x.id=r.id;syncBD(x);if(CLASH)msg.push(`„${n.name||t.name}“ wurde gleichzeitig woanders geändert. Beides ist zusammengeführt; wo ihr dasselbe Feld geändert habt, gilt deine Eingabe.`)}
+  LOCALK.forEach(k=>{if(t[k]!=null)x[k]=t[k]});S.trips[i]=x;Object.assign(m,{remote:true,want:false,local:false,v:r.version,owner:r.owner,h:cloudHash(n)});setBase(r.id,n);changed++}
  let gone=0;for(const t of [...S.trips]){const m=S.sync[t.id];if(!m||!m.remote||seen.has(t.id))continue;
   if(cloudHash(t)!==m.h){Object.assign(m,{remote:false,want:true,v:null,owner:''});msg.push(`„${t.name}“ ist nicht mehr geteilt; deine Änderungen werden als eigene Reise gespeichert.`)}
   else{S.trips=S.trips.filter(x=>x!==t);delete S.sync[t.id];gone++}}
@@ -1019,7 +1041,7 @@ async function cloudLogout(){if(!sb)return;const b=$('#aBody .btn.danger');if(b)
  await CQ;try{await cloudPush()}catch(e){cloudErr(e)}
  const open=S.trips.filter(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h);
  if(open.length&&!confirm(`${open.length} Reise(n) mit Änderungen sind noch nicht in der Cloud (keine Verbindung?). Beim Abmelden gehen diese Änderungen verloren. Trotzdem abmelden?`)){if(b)b.disabled=false;return}
- S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};NEU={};newDot();delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
+ S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};NEU={};newDot();BASE={};try{localStorage.removeItem(BASEK)}catch(e){}delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
  await sb.auth.signOut().catch(()=>{});USER=null;setSt('off');closeM('mAuth');render();toast('Abgemeldet. Reisen aus der Cloud wurden von diesem Gerät entfernt.',5000)}
 async function delTrip(t){if(!t)return;const m=S.sync[t.id],remote=USER&&m&&m.remote,member=isMember(t);
  if(!confirm(member?`Reise „${t.name}“ verlassen? Du siehst sie danach nicht mehr; die anderen behalten sie.`:remote?`Reise „${t.name}“ für alle löschen? Auch Mitfahrende verlieren den Zugriff.`:`Reise „${t.name}“ wirklich löschen?\n\nTipp: Vorher unter Konto › Sicherung alle Reisen als Datei sichern.`))return;
@@ -1032,7 +1054,7 @@ function cloudInit(){if(!sb){setSt('off');return}
  sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?.user||null,was=USER?.id;USER=u;
   if(ev==='PASSWORD_RECOVERY'){setTimeout(()=>{authRender('newpw');openM('mAuth')},0)}else if(ev==='SIGNED_IN'&&signupLink)setTimeout(()=>toast('E-Mail bestätigt – du bist angemeldet. In anderen Browsern bzw. der iPhone-App einfach mit E-Mail und Passwort anmelden.',8000),300);
   if(u&&u.id!==was){setSt('busy');setTimeout(()=>cq(cloudLogin),0)}else if(!u&&was){setSt('off');render()}else if(!u)setSt('off')});
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudNow()});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudNow();else if(PUSHT){clearTimeout(PUSHT);PUSHT=null;cq(cloudPush)}});
  addEventListener('online',()=>cloudNow());setInterval(()=>{if(document.visibilityState==='visible')cloudNow()},120000)}
 
 /* Anmelden, Registrieren, Code bestätigen, Passwort zurücksetzen */
