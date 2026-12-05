@@ -1,0 +1,98 @@
+-- Bikepacking Planer – Datenbank für Supabase
+-- Ausführen: Supabase-Dashboard › SQL Editor › New query › alles einfügen › Run.
+-- Das Skript kann gefahrlos mehrfach ausgeführt werden.
+--
+-- Modell: Eine Reise ist ein JSON-Dokument (wie in der App und in den .json-Dateien).
+-- Wer eine Reise anlegt, ist Besitzer:in. Mitfahrende werden per E-Mail-Adresse eingeladen
+-- und sehen die Reise, sobald sie sich mit genau dieser (bestätigten) Adresse anmelden.
+-- Alle Mitglieder dürfen bearbeiten; löschen und einladen/entfernen nur die Besitzer:in.
+
+-- ---------- Tabellen ----------
+create table if not exists public.trips (
+  id          text primary key check (id ~ '^[A-Za-z0-9_-]{1,40}$'),
+  owner       uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  data        jsonb not null,
+  version     integer not null default 1,          -- steigt bei jeder Änderung (Konflikterkennung)
+  updated_at  timestamptz not null default now(),
+  updated_by  uuid default auth.uid(),
+  created_at  timestamptz not null default now()
+);
+
+create table if not exists public.trip_members (
+  trip_id     text not null references public.trips(id) on delete cascade,
+  email       text not null check (email = lower(email) and email like '%_@_%'),
+  invited_by  uuid default auth.uid(),
+  created_at  timestamptz not null default now(),
+  primary key (trip_id, email)
+);
+create index if not exists trip_members_email_idx on public.trip_members(email);
+
+-- ---------- Hilfsfunktionen ----------
+-- Bestätigte E-Mail-Adresse der angemeldeten Person (kleingeschrieben)
+create or replace function public.my_email() returns text
+language sql stable as $$ select lower(coalesce(auth.jwt() ->> 'email', '')) $$;
+
+-- Ist die angemeldete Person Besitzer:in bzw. Mitglied der Reise?
+-- security definer: liest die Tabellen ohne erneute Regelprüfung (verhindert Endlosschleifen der Regeln)
+create or replace function public.is_trip_owner(t text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from trips where id = t and owner = auth.uid())
+$$;
+create or replace function public.is_trip_member(t text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_trip_owner(t)
+      or exists (select 1 from trip_members where trip_id = t and email = public.my_email() and public.my_email() <> '')
+$$;
+revoke all on function public.is_trip_owner(text), public.is_trip_member(text) from public, anon;
+grant execute on function public.is_trip_owner(text), public.is_trip_member(text), public.my_email() to authenticated;
+
+-- Bei jeder Änderung: Version hochzählen, Zeit und Bearbeiter:in setzen, Besitz und ID nicht änderbar
+create or replace function public.trips_touch() returns trigger
+language plpgsql as $$
+begin
+  if new.owner is distinct from old.owner then raise exception 'Besitz kann nicht geändert werden'; end if;
+  if new.id <> old.id then raise exception 'ID kann nicht geändert werden'; end if;
+  new.version    := old.version + 1;
+  new.updated_at := now();
+  new.updated_by := auth.uid();
+  new.created_at := old.created_at;
+  return new;
+end $$;
+drop trigger if exists trips_touch on public.trips;
+create trigger trips_touch before update on public.trips for each row execute function public.trips_touch();
+
+-- Beim Anlegen: Besitzer:in ist immer die angemeldete Person, Version beginnt bei 1
+create or replace function public.trips_init() returns trigger
+language plpgsql as $$
+begin
+  new.owner := auth.uid(); new.version := 1; new.updated_at := now(); new.updated_by := auth.uid(); new.created_at := now();
+  return new;
+end $$;
+drop trigger if exists trips_init on public.trips;
+create trigger trips_init before insert on public.trips for each row execute function public.trips_init();
+
+-- ---------- Zugriffsregeln (Row Level Security) ----------
+alter table public.trips enable row level security;
+alter table public.trip_members enable row level security;
+
+drop policy if exists trips_select on public.trips;
+drop policy if exists trips_insert on public.trips;
+drop policy if exists trips_update on public.trips;
+drop policy if exists trips_delete on public.trips;
+create policy trips_select on public.trips for select to authenticated using (owner = auth.uid() or public.is_trip_member(id));
+create policy trips_insert on public.trips for insert to authenticated with check (auth.uid() is not null);
+create policy trips_update on public.trips for update to authenticated using (owner = auth.uid() or public.is_trip_member(id)) with check (owner = auth.uid() or public.is_trip_member(id));
+create policy trips_delete on public.trips for delete to authenticated using (owner = auth.uid());
+
+drop policy if exists members_select on public.trip_members;
+drop policy if exists members_insert on public.trip_members;
+drop policy if exists members_delete on public.trip_members;
+-- Mitglieder sehen, wer noch dabei ist; nur Besitzer:in lädt ein; entfernen: Besitzer:in oder man selbst (Reise verlassen)
+create policy members_select on public.trip_members for select to authenticated using (public.is_trip_member(trip_id));
+create policy members_insert on public.trip_members for insert to authenticated with check (public.is_trip_owner(trip_id));
+create policy members_delete on public.trip_members for delete to authenticated using (public.is_trip_owner(trip_id) or email = public.my_email());
+
+-- Nicht angemeldete Zugriffe (öffentlicher Schlüssel allein) bekommen gar nichts
+revoke all on public.trips, public.trip_members from anon;
+grant select, insert, update, delete on public.trips to authenticated;
+grant select, insert, delete on public.trip_members to authenticated;
