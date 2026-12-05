@@ -55,7 +55,7 @@ main{max-width:1280px;margin:0 auto}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 8px}
 .stats div{background:var(--paper);border-radius:14px;padding:8px 8px 6px;min-width:0}
 .stats b{display:block;font-size:19px;font-weight:800}.stats small{font-size:11px;color:var(--mut)}
-.sunl{margin:14px 0 0}.sunv{display:grid;align-items:end;font-size:13px;line-height:1.2;white-space:nowrap}.sunv>*{text-align:center}.sunv b{font-weight:800}.sunv .buf{font-size:12px;font-weight:600;color:var(--attr)}.sunv .buf.neg{color:var(--acc-tx)}.sunt{position:relative;height:12px;margin-top:4px}.sunt::before{content:'';position:absolute;left:0;right:0;top:4px;height:4px;border-radius:2px;background:var(--sun-trk)}.sunt i{position:absolute;top:4px;height:4px;border-radius:2px;background:var(--sun-day)}.sunt b{position:absolute;top:1px;height:10px;border-radius:5px;background:var(--sun-ride)}.sunk{position:relative;height:16px;font-size:10.5px;color:var(--mut);margin-top:3px;white-space:nowrap}.sunk span{position:absolute;transform:translateX(-50%)}.sunk .l{left:0;transform:none}.sunk .r{right:0;transform:none}
+.sunl{margin:14px 0 0}.sunv{display:grid;align-items:end;font-size:13px;line-height:1.2;white-space:nowrap}.sunv>*{text-align:center}.sunv b{font-weight:800}.sunv .buf{font-size:12px;font-weight:600;color:var(--attr)}.sunv .buf.neg{color:var(--acc-tx)}.sunt{position:relative;height:12px;margin-top:4px}.sunt::before{content:'';position:absolute;left:0;right:0;top:4px;height:4px;border-radius:2px;background:var(--sun-trk)}.sunt i{position:absolute;top:4px;height:4px;border-radius:2px;background:var(--sun-day)}.sunt b{position:absolute;top:1px;height:10px;border-radius:5px;background:var(--sun-ride)}.sunk{position:relative;height:16px;font-size:10.5px;color:var(--mut);margin-top:3px;white-space:nowrap}.sunk span{position:absolute;transform:translateX(-50%)}.sunk .l{left:0;transform:none}.sunk .r{right:0;transform:none}.sunz{font-size:10.5px;color:var(--mut);text-align:right;margin-top:1px}
 .mini{display:block;width:100%;height:58px}
 .minil{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin-top:2px}
 .stay{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--paper);position:relative;min-height:66px}.stay.q{background:var(--warn-soft);border:1.5px dashed var(--acc-tx);padding:10.5px 12.5px}.stay .bed{flex:none;width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;color:var(--ink);font-size:22px}.stay.q .bed{background:var(--card);color:var(--acc-tx)}.stay .si{min-width:0;flex:1}.stay .sn{font-size:12.5px;color:var(--mut)}.stay .nml{display:inline-block;padding:4px 0;margin:-4px 0;color:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}.stay .nml span{font-size:.85em;color:var(--mut)}
@@ -205,7 +205,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  <button type="button" class="round" data-act="edit" aria-label="Reise bearbeiten" title="Reise bearbeiten">✎</button>
 </header>
 <main id="app"></main>
-<footer><span id="fCloud">Daten werden nur in diesem Browser gespeichert. Sicherung unter „Mehr › Reise speichern“.</span><span class="ver" id="ver"></span><span class="fattr">Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</span></footer>
+<footer><span id="fCloud">Daten werden nur in diesem Browser gespeichert. Sicherung unter „Mehr › Reise speichern“.</span><span class="ver" id="ver"></span><span class="fattr">Externe Dienste: Komoot (Routen), OpenStreetMap/Nominatim (Orts- und Adresssuche: Ortsnamen und Unterkunftsnamen werden übermittelt), AWS (Höhendaten), Supabase (nur angemeldet: Reisen und E-Mail-Adresse, Server in der EU).</span><span class="fattr">Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</span></footer>
 <nav class="tabs" aria-label="Navigation">
  <a href="#tour" data-go="tour" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19l6-9 4 5 3-4 7 8z"/></svg>Tour</a>
  <a href="#route" data-go="route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20c2-6 6-4 7-9s5-6 7-7"/><circle cx="5" cy="20" r="2"/><circle cx="19" cy="4" r="2"/></svg>Route</a>
@@ -249,7 +249,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 6.0 „Höhenlinie“ · 05.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Bikepacking Planer · Version 6.1 „Höhenlinie“ · 05.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -307,7 +307,7 @@ function fixTrip(t){t=Object.assign(newTrip(),t&&typeof t==='object'?t:{});t.id=
  t.persons=sNum(t.persons)??2;t.rooms=sNum(t.rooms)??1;t.tents=sNum(t.tents)??1;t.tent=!!t.tent;t.savedAt=sNum(t.savedAt);
  t.days=(Array.isArray(t.days)?t.days:[]).map(fixDay);t.todos=(Array.isArray(t.todos)?t.todos:[]).filter(x=>x&&typeof x==='object').map(x=>({id:sId(x.id),text:sStr(x.text,500),done:!!x.done}));return t}
 let S=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.trips)){s.trips=s.trips.map(fixTrip);s.sync=fixSync(s.sync);if(EXAMPLE)s.trips.forEach(t=>t.days.forEach(d=>{const e=d.tour&&!d.alt&&EXAMPLE.days.find(x=>x.tour===d.tour);if(e){d.alt=e.alt;d.ll=e.ll}}));if(!s.trips.find(t=>t.id===s.active))s.active=s.trips[0]?.id||null;return s}}catch(e){}
+function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.trips)){s.trips=s.trips.map(fixTrip);s.sync=fixSync(s.sync);if(s.prefs&&typeof s.prefs==='object'){const p=s.prefs;s.prefs={persons:sNum(p.persons),rooms:sNum(p.rooms),tent:!!p.tent,tents:sNum(p.tents),go:sTime(p.go)}}else delete s.prefs;if(EXAMPLE)s.trips.forEach(t=>t.days.forEach(d=>{const e=d.tour&&!d.alt&&EXAMPLE.days.find(x=>x.tour===d.tour);if(e){d.alt=e.alt;d.ll=e.ll}}));if(!s.trips.find(t=>t.id===s.active))s.active=s.trips[0]?.id||null;return s}}catch(e){}
  const t=EXAMPLE?[fixTrip(clone(EXAMPLE))]:[];return {v:2,active:t[0]?.id||null,trips:t,sync:{}}}
 /* Abgleich-Stand je Reise: v = Version in der Cloud, h = Prüfsumme beim letzten Abgleich, remote = liegt in der Cloud,
    owner = Besitzer:in, want = soll hochgeladen werden, local = bewusst nur auf diesem Gerät */
@@ -457,8 +457,12 @@ function moveDay(t,from,to){to=Math.max(0,Math.min(t.days.length-1,to));if(from=
  const [d]=t.days.splice(from,1);t.days.splice(to,0,d);
  /* Ruhetag mit automatisch gesetztem Ort (leer, Ort des bisherigen Vortags oder Ziel der letzten Etappe) → Ort des neuen Vortags */
  if(d.type==='rest'&&to>0&&d.from===d.to&&(!d.to||d.to===opTo||d.to===lrTo)){const p=t.days[to-1];d.from=d.to=p.to||p.from||'';d.country=p.country||d.country||''}
- const moved=before.filter(([x,dt],i)=>dt&&x.acc&&x.acc.status==='gebucht'&&hasNight(t,t.days.indexOf(x))&&dayDate(t,t.days.indexOf(x))!==dt).length;
- const rk=rideList(t).findIndex(r=>r.i===to);SEL=rk>=0?rk:null;save();render();jumpTo(to);toast(moved?`Tag verschoben. ${moved} gebuchte ${moved===1?'Nacht hat':'Nächte haben'} jetzt ein anderes Datum – Buchungen prüfen.`:'Tag verschoben.',moved?7000:2500);return true}
+ const moved=movedBooked(t,new Map(before.map(([x,dt])=>[x.id,dt])));
+ const rk=rideList(t).findIndex(r=>r.i===to);SEL=rk>=0?rk:null;save();render();jumpTo(to);toast(moved?'Tag verschoben. '+movedTxt(moved):'Tag verschoben.',moved?7000:2500);return true}
+/* Gebuchte/angefragte Nächte, deren Datum sich gegenüber vorher (Tag-ID → Datum) geändert hat */
+const dateMap=t=>new Map(t.days.map((d,i)=>[d.id,dayDate(t,i)]));
+const movedBooked=(t,before)=>t.days.filter((d,i)=>d.acc&&BST.includes(d.acc.status)&&hasNight(t,i)&&before.get(d.id)&&before.get(d.id)!==dayDate(t,i)).length;
+const movedTxt=n=>`${n} gebuchte bzw. angefragte ${n===1?'Nacht hat':'Nächte haben'} jetzt ein anderes Datum – Buchungen prüfen.`;
 /* Karten ziehen: lange drücken (Touch) bzw. mit der Maus ziehen */
 let DR=null,NOCLICK=0,LP=null;
 /* Kartenleiste direkt zur Karte i springen (ohne Animation), Karte aktiv setzen und kurz hervorheben */
@@ -544,21 +548,44 @@ function stayHTML(t,d,i){const a=d.acc,dd=dayDate(t,i),q=!!shiftOf(t,i)||!['gebu
  return `<div class="stay${q?' q':''}"><div class="bed">${camp?IC.tent:IC.bed}</div><div class="si"><div class="sn">${sn}</div><div class="nm">${a.name&&safeUrl(a.link)?`<a class="nml" href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener">${esc(a.name)}<span aria-hidden="true"> ↗</span></a>`:a.name?esc(a.name):a.status==='spontan'?'Platz vor Ort':'Unterkunft noch offen'}</div>${sub}</div></div>`}
 /* Tageslicht am Etappenziel: NOAA „General Solar Position Calculations“ (gml.noaa.gov/grad/solcalc/solareqns.PDF), Zenit 90,833°; Uhrzeit des Geräts */
 const GO='09:00',toMin=s=>{const m=String(s||'').match(/^(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null},goOf=(t,d)=>(d&&d.go)||t.go||GO,hmS=m=>(m<0?'−':'')+hm(Math.abs(Math.round(m)));
-function sunTimes(iso,lat,lng){if(!iso||lat==null||lng==null)return null;const [y,mo,da]=iso.split('-').map(Number),u=Date.UTC(y,mo-1,da);if(isNaN(u))return null;
+/* Zeitzone des Etappenziels aus dem Land (Inseln von Spanien/Portugal nach Längengrad); Länder mit mehreren Zeitzonen
+   oder unbekannt → Zeitzone des Geräts */
+const CC_TZ={DE:'Europe/Berlin',AT:'Europe/Vienna',CH:'Europe/Zurich',IT:'Europe/Rome',FR:'Europe/Paris',ES:'Europe/Madrid',PT:'Europe/Lisbon',GB:'Europe/London',IE:'Europe/Dublin',
+ NL:'Europe/Amsterdam',BE:'Europe/Brussels',LU:'Europe/Luxembourg',DK:'Europe/Copenhagen',NO:'Europe/Oslo',SE:'Europe/Stockholm',FI:'Europe/Helsinki',IS:'Atlantic/Reykjavik',
+ PL:'Europe/Warsaw',CZ:'Europe/Prague',SK:'Europe/Bratislava',HU:'Europe/Budapest',SI:'Europe/Ljubljana',HR:'Europe/Zagreb',BA:'Europe/Sarajevo',RS:'Europe/Belgrade',
+ ME:'Europe/Podgorica',AL:'Europe/Tirane',MK:'Europe/Skopje',XK:'Europe/Belgrade',GR:'Europe/Athens',BG:'Europe/Sofia',RO:'Europe/Bucharest',MD:'Europe/Chisinau',UA:'Europe/Kiev',
+ EE:'Europe/Tallinn',LV:'Europe/Riga',LT:'Europe/Vilnius',LI:'Europe/Vaduz',MC:'Europe/Monaco',SM:'Europe/San_Marino',VA:'Europe/Rome',AD:'Europe/Andorra',MT:'Europe/Malta',
+ CY:'Asia/Nicosia',TR:'Europe/Istanbul',GE:'Asia/Tbilisi',AM:'Asia/Yerevan',MA:'Africa/Casablanca',TN:'Africa/Tunis',IL:'Asia/Jerusalem',JO:'Asia/Amman',
+ JP:'Asia/Tokyo',KR:'Asia/Seoul',NZ:'Pacific/Auckland',ZA:'Africa/Johannesburg',VN:'Asia/Ho_Chi_Minh',TH:'Asia/Bangkok',IN:'Asia/Kolkata',KG:'Asia/Bishkek',NP:'Asia/Kathmandu',
+ AR:'America/Argentina/Buenos_Aires',CO:'America/Bogota',PE:'America/Lima',CR:'America/Costa_Rica'};
+const CN_CC=(()=>{const m={};for(const c of Object.keys(CC_TZ)){m[c.toLowerCase()]=c;try{if(RN)m[String(RN.of(c)).toLowerCase()]=c}catch(e){}}return m})();
+const tzOk=z=>{try{new Intl.DateTimeFormat('de',{timeZone:z});return true}catch(e){return false}};
+function tzOf(country,lat,lng){const cc=CN_CC[String(country||'').trim().toLowerCase()];if(!cc)return null;
+ let z=CC_TZ[cc];if(cc==='ES'&&lng<-12)z='Atlantic/Canary';if(cc==='PT'&&lng<-22)z='Atlantic/Azores';else if(cc==='PT'&&lng<-15)z='Atlantic/Madeira';
+ if(cc==='UA'&&!tzOk(z))z='Europe/Kyiv';return tzOk(z)?z:null}
+/* Abstand der Zeitzone zu UTC in Minuten zum Zeitpunkt ms (mit Sommerzeit) */
+function tzOff(z,ms){if(typeof z==='number')return z;if(!z)return -new Date(ms).getTimezoneOffset();const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));
+ return Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute)-Math.floor(ms/6e4)*6e4)/6e4)}
+/* Zeitzone für die Anzeige: bekannte Zeitzone; sonst Gerätezeit – außer sie liegt mehr als 3 h neben der Sonnenzeit am Ort
+   (z. B. USA vom deutschen Gerät aus): dann ungefähre Ortszeit aus dem Längengrad (ohne Sommerzeit) */
+function tzRes(country,lat,lng,iso){const z=tzOf(country,lat,lng);if(z||lng==null||!iso)return z;const dev=-new Date(iso+'T12:00:00Z').getTimezoneOffset();
+ return Math.abs(dev-lng*4)>180?Math.round(lng/15)*60:null}
+function sunTimes(iso,lat,lng,tz){if(!iso||lat==null||lng==null)return null;const [y,mo,da]=iso.split('-').map(Number),u=Date.UTC(y,mo-1,da);if(isNaN(u))return null;
  const L=(y%4===0&&y%100!==0)||y%400===0?366:365,N=Math.round((u-Date.UTC(y,0,1))/864e5)+1,g=2*Math.PI/L*(N-1),
  eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),
  dc=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),
  p=lat*Math.PI/180,c=Math.cos(90.833*Math.PI/180)/(Math.cos(p)*Math.cos(dc))-Math.tan(p)*Math.tan(dc);if(!(c>-1&&c<1))return null;
- const ha=Math.acos(c)*180/Math.PI,m0=new Date(y,mo-1,da).getTime(),loc=m=>Math.round((u+m*6e4-m0)/6e4);
+ const ha=Math.acos(c)*180/Math.PI,off=tzOff(tz,u+720*6e4),loc=m=>Math.round(m+off);
  return {rise:loc(720-4*(lng+ha)-eq),set:loc(720-4*(lng-ha)-eq)}}
-function sunHTML(t,d,i){const s=sunTimes(dayDate(t,i),num(d.eLat??d.sLat),num(d.eLng??d.sLng)),min=num(d.min);if(!s||!(min>0))return '';
+function sunHTML(t,d,i){const la=num(d.eLat??d.sLat),lo_=num(d.eLng??d.sLng),tz=tzRes(d.country,la,lo_,dayDate(t,i)),s=sunTimes(dayDate(t,i),la,lo_,tz),min=num(d.min);if(!s||!(min>0))return '';
  const s0=toMin(goOf(t,d))??540,s1=s0+min,buf=s.set-s1,lo=Math.min(240,s.rise-30,s0),hi=Math.max(1320,s.set+30,s1),P=m=>(m-lo)/(hi-lo)*100,f=x=>x.toFixed(2);
  const cols=buf>=0?`${s0-lo}fr minmax(max-content,${min}fr) minmax(max-content,${buf}fr) ${hi-s.set}fr`:`${s0-lo}fr minmax(max-content,${min}fr) max-content ${hi-s1}fr`;
  const tr='☀\uFE0E '+hm(s.rise),ts='☾\uFE0E '+hm(s.set),tg='Start '+hm(s0),te=hm(s1),W=x=>x.length*2+1;
  const cs=Math.max(P(s0),W(tr)+W(tg)/2),up=100-W(ts)-W(te)/2,ce=Math.min(Math.max(P(s1),cs+W(tg)/2+W(te)/2),up),showE=ce>=cs+W(tg)/2+W(te)/2-.01;
- return `<div class="sunl"><div class="sunv" style="grid-template-columns:${cols}"><span></span><b>${hm(min)} h</b><span class="buf${buf<0?' neg':''}">Puffer ${hmS(buf)} h</span><span></span></div>
+ const devTz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return ''}})(),tzt=typeof tz==='number'?'ungefähre Ortszeit (UTC'+(tz<0?'−':'+')+Math.abs(tz/60)+', ohne Sommerzeit)':tz?(tz===devTz?'':'Ortszeit '+tz.split('/').pop().replace(/_/g,' ')):(d.country?'Zeitzone dieses Landes unbekannt – Zeiten in Gerätezeit':'');
+ return `<div class="sunl"${tzt?` title="${esc(tzt)}"`:''}><div class="sunv" style="grid-template-columns:${cols}"><span></span><b>${hm(min)} h</b><span class="buf${buf<0?' neg':''}">Puffer ${hmS(buf)} h</span><span></span></div>
  <div class="sunt" aria-hidden="true"><i style="left:${f(P(s.rise))}%;width:${f(P(s.set)-P(s.rise))}%"></i><b style="left:${f(P(s0))}%;width:${f(P(s1)-P(s0))}%"></b></div>
- <div class="sunk"><span class="l">${tr}</span><span class="g" style="left:${f(cs)}%">${tg}</span>${showE?`<span class="e" style="left:${f(ce)}%">${te}</span>`:''}<span class="r">${ts}</span></div></div>`}
+ <div class="sunk"><span class="l">${tr}</span><span class="g" style="left:${f(cs)}%">${tg}</span>${showE?`<span class="e" style="left:${f(ce)}%">${te}</span>`:''}<span class="r">${ts}</span></div>${tzt&&tz?`<div class="sunz">${esc(tzt)}</div>`:''}</div>`}
 function miniSVG(d){const p=profOf(d),a=p.alt,mn=Math.min(...a),mx=Math.max(...a),W=300,H=58,c=cColor(d.country);
  const pts=a.map((v,j)=>[(j/(a.length-1)*W).toFixed(1),(H-3-(v-mn)/((mx-mn)||1)*(H-10)).toFixed(1)]).map(q=>q.join(',')).join(' ');
  return `<svg class="mini" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}" fill="${c}" opacity=".18"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" vector-effect="non-scaling-stroke" ${p.real?'':'stroke-dasharray="5 4"'}/></svg>
@@ -675,15 +702,18 @@ function drawRelief(){const cv=$('#route canvas.relief');if(!cv)return;const key
   const pq=(A,p)=>{if(!A.length)return 0;const s=Float32Array.from(A).sort();return s[Math.min(s.length-1,Math.floor(p*s.length))]};
   const ZF=Math.min(8,Math.max(1.8,.54/Math.max(pq(G,.9),1e-6))),IV=[25,50,100,250].find(v=>pq(HL,.95)/v<=6)||250;
   const dk=DARK.matches,PAPER=dk?[30,37,33]:[243,239,230],INK=dk?[8,10,9]:[70,72,62],LINE=dk?[88,99,90]:[185,174,151],HI=dk?[150,160,148]:[255,255,255],WAT=dk?[24,32,36]:[222,229,228];
-  for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const i=y*W+x,j=i*4;if(!ok[i]){o[j+3]=0;continue}
-   if(E[i]<-10){o[j]=WAT[0];o[j+1]=WAT[1];o[j+2]=WAT[2];o[j+3]=255;continue}
-   const dx=(at(x+1,y)-at(x-1,y))/(2*res)*ZF,dn=(at(x,y-1)-at(x,y+1))/(2*res)*ZF,len=Math.hypot(dx,dn,1);
-   const sh=(-dx*L[0]-dn*L[1]+L[2])/len,dark=Math.max(0,FL-sh)*1.35,lite=Math.max(0,sh-FL)*.9,e=E[i];
-   let c=PAPER.map((v,k)=>v+(INK[k]-v)*Math.min(.62,dark));c=c.map((v,k)=>v+(HI[k]-v)*Math.min(.5,lite));
-   if(e>2400)c=c.map((v,k)=>v+(HI[k]-v)*Math.min(.35,(e-2400)/2500));
-   const b=Math.floor(e/IV);if(b>0&&(Math.floor(at(x+1,y)/IV)!==b||Math.floor(at(x,y+1)/IV)!==b))c=c.map((v,k)=>v+(LINE[k]-v)*.45);
-   o[j]=c[0];o[j+1]=c[1];o[j+2]=c[2];o[j+3]=255}
-  out.zf=ZF;out.iv=IV;RELIEF[key]=out;const c2=$('#route canvas.relief');if(c2&&c2.dataset.key+(DARK.matches?'|d':'')===key)paintRelief(c2,out)})}
+  /* je Pixel ohne Hilfs-Arrays rechnen (bis zu 4 Mio. Pixel; Array.map je Pixel war der Engpass auf dem Handy) */
+  const [P0,P1,P2]=PAPER,[I0,I1,I2]=INK,[H0,H1,H2]=HI,[L0,L1,L2]=LINE,r2=2*res;
+  for(let y=0;y<Hh;y++){const ym=y>0?y-1:0,yp=y<Hh-1?y+1:Hh-1;for(let x=0;x<W;x++){const i=y*W+x,j=i*4;if(!ok[i]){o[j+3]=0;continue}
+   const e=E[i];if(e<-10){o[j]=WAT[0];o[j+1]=WAT[1];o[j+2]=WAT[2];o[j+3]=255;continue}
+   const xm=x>0?x-1:0,xp=x<W-1?x+1:W-1,ex=E[y*W+xp],ey=E[yp*W+x];
+   const dx=(ex-E[y*W+xm])/r2*ZF,dn=(E[ym*W+x]-ey)/r2*ZF,len=Math.sqrt(dx*dx+dn*dn+1);
+   const sh=(-dx*L[0]-dn*L[1]+L[2])/len,dk=Math.min(.62,Math.max(0,FL-sh)*1.35),lt=Math.min(.5,Math.max(0,sh-FL)*.9);
+   let r=P0+(I0-P0)*dk,g=P1+(I1-P1)*dk,b=P2+(I2-P2)*dk;r+=(H0-r)*lt;g+=(H1-g)*lt;b+=(H2-b)*lt;
+   if(e>2400){const k=Math.min(.35,(e-2400)/2500);r+=(H0-r)*k;g+=(H1-g)*k;b+=(H2-b)*k}
+   const bb=Math.floor(e/IV);if(bb>0&&(Math.floor(ex/IV)!==bb||Math.floor(ey/IV)!==bb)){r+=(L0-r)*.45;g+=(L1-g)*.45;b+=(L2-b)*.45}
+   o[j]=r;o[j+1]=g;o[j+2]=b;o[j+3]=255}}
+  out.zf=ZF;out.iv=IV;RELIEF[key]=out;{const ks=Object.keys(RELIEF).filter(k=>!k.endsWith('-busy'));while(ks.length>3)delete RELIEF[ks.shift()]}/* höchstens 3 Bilder (je bis 16 MB) behalten */const c2=$('#route canvas.relief');if(c2&&c2.dataset.key+(DARK.matches?'|d':'')===key)paintRelief(c2,out)})}
 function paintRelief(cv,img){if(img.zf){cv.dataset.zf=img.zf.toFixed(2);cv.dataset.iv=img.iv}cv.width=img.width;cv.height=img.height;cv.getContext('2d').putImageData(img,0,0);cv.classList.add('on')}
 function mapHi(k){document.querySelectorAll('#route [data-rk]').forEach(e=>{const r=+e.dataset.rk;e.classList.toggle('hi',k===r);e.classList.toggle('dim',k!=null&&k!==r)});const m=$('#route .tmap');if(m)layoutMap(m,k)}
 const EMPTYSVG=`<svg viewBox="0 0 240 110" aria-hidden="true"><path d="M0 100 L40 70 L60 82 L100 30 L130 62 L150 50 L190 88 L240 60 L240 110 L0 110Z" fill="#3a6b52" opacity=".15"/><path d="M0 100 L40 70 L60 82 L100 30 L130 62 L150 50 L190 88 L240 60" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="30" r="5" fill="var(--acc)"/></svg>`;
@@ -736,7 +766,7 @@ const editOpen=()=>['mWiz','mDay','mSave'].some(id=>!document.getElementById(id)
 
 /* ---------- Assistent ---------- */
 let W=null;
-function wizOpen(mode){const t=mode==='edit'?clone(cur()):newTrip();if(mode==='new'){t.persons=4;t.rooms=2;t.tents=2}W={mode,step:1,t,framed:mode==='edit'};$('#wTitle').textContent=mode==='edit'?'Reise bearbeiten':'Neue Reise';wizRender();openM('mWiz')}
+function wizOpen(mode){const t=mode==='edit'?clone(cur()):newTrip();if(mode==='new')Object.assign(t,lastPrefs());W={mode,step:1,t,framed:mode==='edit'};$('#wTitle').textContent=mode==='edit'?'Reise bearbeiten':'Neue Reise';wizRender();openM('mWiz')}
 
 function wizRender(){const t=W.t;
  $('#wBack').style.visibility=W.step>1?'visible':'hidden';$('#wNext').style.display=W.step<3?'':'none';$('#wSave').className='btn'+(W.step===3?' primary':'');$('#wSave').textContent=W.mode==='new'?'Reise anlegen':'Speichern';
@@ -803,8 +833,11 @@ async function wizImport(){wizRead();const ref=parseKomoot(W.t.komoot);const msg
  catch(e){box.classList.add('err');msg.textContent='Import fehlgeschlagen: '+e.message+'. Ist die Sammlung öffentlich und besteht eine Internetverbindung?'}finally{const b=$('#wImp');if(b)b.disabled=false}}
 function wizNext(){wizRead();if(W.step===1){if(!W.t.name){const i=$('#wName');i.classList.add('bad');i.focus();toast('Bitte einen Namen eingeben.');return}if(!wizCheck())return;wizFrame()}
  if(W.step===2)frameDays(W.t);W.step++;wizRender();$('#wBody').scrollTop=0}
+/* Neue Reise übernimmt Personen, Zimmer, Zelt und Abfahrt der zuletzt gespeicherten Reise (sonst der aktuellen) */
+function lastPrefs(){const p=S.prefs||cur();if(!p)return {};const o={persons:sNum(p.persons),rooms:sNum(p.rooms),tent:!!p.tent,tents:sNum(p.tents),go:sTime(p.go)};
+ return Object.fromEntries(Object.entries(o).filter(([k,v])=>v!=null&&v!==''))}
 function wizSave(){wizRead();const t=W.t;if(W.step===1&&!t.name){toast('Bitte einen Namen eingeben.');return}if(W.step===1){if(!wizCheck())return;wizFrame()}delete t.arrival;delete t.extra;delete t.arrDate;delete t.first;delete t.endDate;delete t.restDate;t.days.forEach(d=>delete d._auto);
- if(W.mode==='new'){S.trips.push(t);S.active=t.id;SEL=null;cloudWant(t)}else{const k=S.trips.findIndex(x=>x.id===t.id);S.trips[k]=t}save();closeM('mWiz');render();toast(W.mode==='new'?'Reise angelegt.':'Gespeichert.');W=null}
+ if(W.mode==='new'){S.trips.push(t);S.active=t.id;SEL=null;cloudWant(t)}else{const k=S.trips.findIndex(x=>x.id===t.id),bf=dateMap(S.trips[k]);S.trips[k]=t;W.moved=movedBooked(t,bf)}S.prefs={persons:t.persons,rooms:t.rooms,tent:!!t.tent,tents:t.tents,go:t.go};save();closeM('mWiz');render();toast(W.mode==='new'?'Reise angelegt.':W.moved?'Gespeichert. '+movedTxt(W.moved):'Gespeichert.',W.moved?7000:2500);W=null}
 
 /* ---------- Tag bearbeiten ---------- */
 let D=null;
@@ -1026,16 +1059,22 @@ function memShare(e,auto){const t=cur(),txt=`Hallo! Ich habe dich zur Reise „$
  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Einladungstext kopiert – z. B. per Messenger schicken.',5000)).catch(()=>{if(!auto)prompt('Einladungstext:',txt)});else if(!auto)prompt('Einladungstext:',txt)}
 
 /* ---------- Ereignisse ---------- */
-function act(a,el){const t=cur();
+/* Ungespeicherte Eingaben in Assistent und Tag-Fenster: beim Schließen nachfragen */
+const DIRTY_W=/^w-(add|del|up|down|import|gpx)$/,DIRTY_D=/^(c-(add|del|take)|d-rebook|addr-take|d-load)$/;
+function markDirty(el){if(!el||!el.closest)return;if(W&&el.closest('#mWiz'))W.dirty=1;if(D&&el.closest('#mDay'))D.dirty=1}
+document.addEventListener('input',e=>markDirty(e.target),true);document.addEventListener('change',e=>markDirty(e.target),true);
+function wizCancel(){if(W&&W.dirty&&!confirm('Ungespeicherte Änderungen verwerfen?'))return;closeM('mWiz');W=null}
+function dayCancel(){if(D&&D.dirty&&!confirm('Ungespeicherte Änderungen an diesem Tag verwerfen?'))return;closeM('mDay');D=null}
+function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.test(a))D.dirty=1;
  switch(a){
  case 'new':wizOpen('new');break;case 'edit':if(t)wizOpen('edit');break;
- case 'w-cancel':closeM('mWiz');W=null;break;case 'w-next':wizNext();break;case 'w-back':wizRead();W.step--;wizRender();break;case 'w-save':wizSave();break;case 'w-import':wizImport();break;case 'w-gpx':wizRead();$('#fileGpx').click();break;
+ case 'w-cancel':wizCancel();break;case 'w-next':wizNext();break;case 'w-back':wizRead();W.step--;wizRender();break;case 'w-save':wizSave();break;case 'w-import':wizImport();break;case 'w-gpx':wizRead();$('#fileGpx').click();break;
  case 'w-add':wizRead();W.t.days.push(newDay(el.dataset.type));frameDays(W.t);wizRender();break;
  case 'w-del':wizRead();W.t.days.splice(+el.dataset.i,1);wizRender();break;
  case 'w-up':case 'w-down':{wizRead();const i=+el.dataset.i,j=a==='w-up'?i-1:i+1;if(j<0||j>=W.t.days.length)break;[W.t.days[i],W.t.days[j]]=[W.t.days[j],W.t.days[i]];wizRender();break}
- case 'day':dayOpen(+el.dataset.i);break;case 'd-cancel':closeM('mDay');D=null;break;case 'd-save':daySave();break;case 'd-load':dayLoad();break;case 'd-rebook':{dayRead();D.d.acc.bdate=dayDate(t,D.i);dayRender();toast('Neues Datum übernommen – mit „Speichern“ bestätigen.');break}
- case 'd-del':if(confirm('Diesen Tag löschen? Die folgenden Tage rücken ein Datum nach vorne.')){t.days.splice(D.i,1);save();closeM('mDay');render();toast('Tag gelöscht.')}break;
- case 'd-up':case 'd-down':{dayRead();t.days[D.i]=D.d;const j=a==='d-up'?D.i-1:D.i+1;if(j<0||j>=t.days.length)break;[t.days[D.i],t.days[j]]=[t.days[j],t.days[D.i]];save();render();dayOpen(j);break}
+ case 'day':dayOpen(+el.dataset.i);break;case 'd-cancel':dayCancel();break;case 'd-save':daySave();break;case 'd-load':dayLoad();break;case 'd-rebook':{dayRead();D.d.acc.bdate=dayDate(t,D.i);dayRender();toast('Neues Datum übernommen – mit „Speichern“ bestätigen.');break}
+ case 'd-del':{const bk=t.days.filter((d,i)=>i>D.i&&BST.includes(d.acc.status)&&hasNight(t,i)).length;if(confirm('Diesen Tag löschen? Die folgenden Tage rücken ein Datum nach vorne.'+(bk&&t.start?`\n\nAchtung: Danach liegen ${bk} gebuchte bzw. angefragte ${bk===1?'Nacht':'Nächte'} – deren Datum ändert sich.`:''))){const bf=dateMap(t);t.days.splice(D.i,1);const n=movedBooked(t,bf);save();closeM('mDay');D=null;render();toast(n?'Tag gelöscht. '+movedTxt(n):'Tag gelöscht.',n?7000:2500)}break}
+ case 'd-up':case 'd-down':{dayRead();t.days[D.i]=D.d;const bf=dateMap(t);const j=a==='d-up'?D.i-1:D.i+1;if(j<0||j>=t.days.length)break;[t.days[D.i],t.days[j]]=[t.days[j],t.days[D.i]];save();render();dayOpen(j);{const n=movedBooked(t,bf);if(n)toast(movedTxt(n),7000)}break}
  case 'addr-take':{const c=el.closest('.acard');if(!c)break;const i=c.querySelector('[data-k=addr]');i.value=el.dataset.v;delete i.dataset.auto;el.parentElement.innerHTML='© OpenStreetMap';break}
  case 'c-add':dayRead();D.d.cands.push(newCand());dayRender();setTimeout(()=>{const x=document.querySelector('#cList [data-c]:last-child [data-k=link]');if(x){x.focus();x.scrollIntoView({block:'center'})}},30);break;
  case 'c-del':dayRead();D.d.cands.splice(+el.dataset.k,1);dayRender();break;
@@ -1090,13 +1129,13 @@ async function addrRun(card){if(!D||!document.body.contains(card))return;const q
  catch(e){h.textContent='Adresssuche nicht erreichbar'}}
 document.addEventListener('focusin',e=>{const el=e.target;if(!el.getBoundingClientRect||el.closest('.tabs,.top,.modal'))return;requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),tb=document.querySelector('.tabs'),hd=document.querySelector('.top');
  const lo=tb?tb.getBoundingClientRect().top-8:innerHeight,hi=hd?hd.getBoundingClientRect().bottom+8:0;if(r.bottom>lo)scrollBy({top:r.bottom-lo,behavior:'instant'});else if(r.top<hi)scrollBy({top:r.top-hi,behavior:'instant'})})});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-act][role=button]:not(button)')){e.preventDefault();act(e.target.dataset.act,e.target);return}
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-act][role=button]:not(button)')){e.preventDefault();try{act(e.target.dataset.act,e.target)}catch(err){console.error(err);toast('Fehler: '+err.message,6000)}return}
  if(e.key==='Escape'&&!$('#mSave').hidden){closeM('mSave');return}
  if(e.key==='Escape'&&!$('#mAuth').hidden){closeM('mAuth');return}
  if(e.key==='Escape'&&!$('#mMem').hidden){closeM('mMem');return}
  if(e.key==='Enter'&&e.target.closest&&e.target.closest('#aBody,#mBody')&&e.target.tagName==='INPUT'){e.preventDefault();const b=e.target.closest('.dlg-body').querySelector('.btn.primary');if(b&&!b.disabled)b.click();return}
  if(e.key==='Enter'&&e.target.id==='sName'){e.preventDefault();saveFile();return}
- if(e.key==='Escape'){if(!$('#mDay').hidden){closeM('mDay');D=null}else if(!$('#mWiz').hidden){closeM('mWiz');W=null}}
+ if(e.key==='Escape'){if(!$('#mDay').hidden)dayCancel();else if(!$('#mWiz').hidden)wizCancel()}
  else if(e.key==='Enter'&&e.target.id==='todoIn'){e.preventDefault();act('todo-add')}});
 function tabSpy(){const ids=['tour','route','naechte','todo','mehr'];let cur='tour';ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*.45)cur=id});if(cur==='todo')cur='naechte';document.querySelectorAll('.tabs a[data-go]').forEach(a=>a.classList.toggle('on',a.dataset.go===cur))}
 addEventListener('scroll',()=>{clearTimeout(tabSpy.h);tabSpy.h=setTimeout(tabSpy,80)},{passive:true});
