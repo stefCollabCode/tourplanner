@@ -55,7 +55,7 @@ main{max-width:1280px;margin:0 auto}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 8px}
 .stats div{background:var(--paper);border-radius:14px;padding:8px 8px 6px;min-width:0}
 .stats b{display:block;font-size:19px;font-weight:800}.stats small{font-size:11px;color:var(--mut)}
-.sunl{margin:14px 0 0}.sunv{display:grid;align-items:end;font-size:13px;line-height:1.2;white-space:nowrap}.sunv>*{text-align:center}.sunv b{font-weight:800}.sunv .buf{font-size:12px;font-weight:600;color:var(--attr)}.sunv .buf.neg{color:var(--acc-tx)}.sunt{position:relative;height:12px;margin-top:4px}.sunt::before{content:'';position:absolute;left:0;right:0;top:4px;height:4px;border-radius:2px;background:var(--sun-trk)}.sunt i{position:absolute;top:4px;height:4px;border-radius:2px;background:var(--sun-day)}.sunt b{position:absolute;top:1px;height:10px;border-radius:5px;background:var(--sun-ride)}.sunk{position:relative;height:16px;font-size:10.5px;color:var(--mut);margin-top:3px;white-space:nowrap}.sunk span{position:absolute;transform:translateX(-50%)}.sunk .l{left:0;transform:none}.sunk .r{right:0;transform:none}
+.sunl{margin:14px 0 0}.sunv{display:grid;align-items:end;font-size:13px;line-height:1.2;white-space:nowrap}.sunv>*{text-align:center}.sunv b{font-weight:800}.sunv .buf{font-size:12px;font-weight:600;color:var(--attr)}.sunv .buf.neg{color:var(--acc-tx)}.sunt{position:relative;height:12px;margin-top:4px}.sunt::before{content:'';position:absolute;left:0;right:0;top:4px;height:4px;border-radius:2px;background:var(--sun-trk)}.sunt i{position:absolute;top:4px;height:4px;border-radius:2px;background:var(--sun-day)}.sunt b{position:absolute;top:1px;height:10px;border-radius:5px;background:var(--sun-ride)}.sunk{position:relative;height:16px;font-size:10.5px;color:var(--mut);margin-top:3px;white-space:nowrap}.sunk span{position:absolute;transform:translateX(-50%)}.sunk .l{left:0;transform:none}.sunk .r{right:0;transform:none}.sunz{font-size:10.5px;color:var(--mut);text-align:right;margin-top:1px}
 .mini{display:block;width:100%;height:58px}
 .minil{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin-top:2px}
 .stay{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--paper);position:relative;min-height:66px}.stay.q{background:var(--warn-soft);border:1.5px dashed var(--acc-tx);padding:10.5px 12.5px}.stay .bed{flex:none;width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;color:var(--ink);font-size:22px}.stay.q .bed{background:var(--card);color:var(--acc-tx)}.stay .si{min-width:0;flex:1}.stay .sn{font-size:12.5px;color:var(--mut)}.stay .nml{display:inline-block;padding:4px 0;margin:-4px 0;color:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}.stay .nml span{font-size:.85em;color:var(--mut)}
@@ -307,7 +307,7 @@ function fixTrip(t){t=Object.assign(newTrip(),t&&typeof t==='object'?t:{});t.id=
  t.persons=sNum(t.persons)??2;t.rooms=sNum(t.rooms)??1;t.tents=sNum(t.tents)??1;t.tent=!!t.tent;t.savedAt=sNum(t.savedAt);
  t.days=(Array.isArray(t.days)?t.days:[]).map(fixDay);t.todos=(Array.isArray(t.todos)?t.todos:[]).filter(x=>x&&typeof x==='object').map(x=>({id:sId(x.id),text:sStr(x.text,500),done:!!x.done}));return t}
 let S=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.trips)){s.trips=s.trips.map(fixTrip);s.sync=fixSync(s.sync);if(EXAMPLE)s.trips.forEach(t=>t.days.forEach(d=>{const e=d.tour&&!d.alt&&EXAMPLE.days.find(x=>x.tour===d.tour);if(e){d.alt=e.alt;d.ll=e.ll}}));if(!s.trips.find(t=>t.id===s.active))s.active=s.trips[0]?.id||null;return s}}catch(e){}
+function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.trips)){s.trips=s.trips.map(fixTrip);s.sync=fixSync(s.sync);if(s.prefs&&typeof s.prefs==='object'){const p=s.prefs;s.prefs={persons:sNum(p.persons),rooms:sNum(p.rooms),tent:!!p.tent,tents:sNum(p.tents),go:sTime(p.go)}}else delete s.prefs;if(EXAMPLE)s.trips.forEach(t=>t.days.forEach(d=>{const e=d.tour&&!d.alt&&EXAMPLE.days.find(x=>x.tour===d.tour);if(e){d.alt=e.alt;d.ll=e.ll}}));if(!s.trips.find(t=>t.id===s.active))s.active=s.trips[0]?.id||null;return s}}catch(e){}
  const t=EXAMPLE?[fixTrip(clone(EXAMPLE))]:[];return {v:2,active:t[0]?.id||null,trips:t,sync:{}}}
 /* Abgleich-Stand je Reise: v = Version in der Cloud, h = Prüfsumme beim letzten Abgleich, remote = liegt in der Cloud,
    owner = Besitzer:in, want = soll hochgeladen werden, local = bewusst nur auf diesem Gerät */
@@ -548,21 +548,44 @@ function stayHTML(t,d,i){const a=d.acc,dd=dayDate(t,i),q=!!shiftOf(t,i)||!['gebu
  return `<div class="stay${q?' q':''}"><div class="bed">${camp?IC.tent:IC.bed}</div><div class="si"><div class="sn">${sn}</div><div class="nm">${a.name&&safeUrl(a.link)?`<a class="nml" href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener">${esc(a.name)}<span aria-hidden="true"> ↗</span></a>`:a.name?esc(a.name):a.status==='spontan'?'Platz vor Ort':'Unterkunft noch offen'}</div>${sub}</div></div>`}
 /* Tageslicht am Etappenziel: NOAA „General Solar Position Calculations“ (gml.noaa.gov/grad/solcalc/solareqns.PDF), Zenit 90,833°; Uhrzeit des Geräts */
 const GO='09:00',toMin=s=>{const m=String(s||'').match(/^(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null},goOf=(t,d)=>(d&&d.go)||t.go||GO,hmS=m=>(m<0?'−':'')+hm(Math.abs(Math.round(m)));
-function sunTimes(iso,lat,lng){if(!iso||lat==null||lng==null)return null;const [y,mo,da]=iso.split('-').map(Number),u=Date.UTC(y,mo-1,da);if(isNaN(u))return null;
+/* Zeitzone des Etappenziels aus dem Land (Inseln von Spanien/Portugal nach Längengrad); Länder mit mehreren Zeitzonen
+   oder unbekannt → Zeitzone des Geräts */
+const CC_TZ={DE:'Europe/Berlin',AT:'Europe/Vienna',CH:'Europe/Zurich',IT:'Europe/Rome',FR:'Europe/Paris',ES:'Europe/Madrid',PT:'Europe/Lisbon',GB:'Europe/London',IE:'Europe/Dublin',
+ NL:'Europe/Amsterdam',BE:'Europe/Brussels',LU:'Europe/Luxembourg',DK:'Europe/Copenhagen',NO:'Europe/Oslo',SE:'Europe/Stockholm',FI:'Europe/Helsinki',IS:'Atlantic/Reykjavik',
+ PL:'Europe/Warsaw',CZ:'Europe/Prague',SK:'Europe/Bratislava',HU:'Europe/Budapest',SI:'Europe/Ljubljana',HR:'Europe/Zagreb',BA:'Europe/Sarajevo',RS:'Europe/Belgrade',
+ ME:'Europe/Podgorica',AL:'Europe/Tirane',MK:'Europe/Skopje',XK:'Europe/Belgrade',GR:'Europe/Athens',BG:'Europe/Sofia',RO:'Europe/Bucharest',MD:'Europe/Chisinau',UA:'Europe/Kiev',
+ EE:'Europe/Tallinn',LV:'Europe/Riga',LT:'Europe/Vilnius',LI:'Europe/Vaduz',MC:'Europe/Monaco',SM:'Europe/San_Marino',VA:'Europe/Rome',AD:'Europe/Andorra',MT:'Europe/Malta',
+ CY:'Asia/Nicosia',TR:'Europe/Istanbul',GE:'Asia/Tbilisi',AM:'Asia/Yerevan',MA:'Africa/Casablanca',TN:'Africa/Tunis',IL:'Asia/Jerusalem',JO:'Asia/Amman',
+ JP:'Asia/Tokyo',KR:'Asia/Seoul',NZ:'Pacific/Auckland',ZA:'Africa/Johannesburg',VN:'Asia/Ho_Chi_Minh',TH:'Asia/Bangkok',IN:'Asia/Kolkata',KG:'Asia/Bishkek',NP:'Asia/Kathmandu',
+ AR:'America/Argentina/Buenos_Aires',CO:'America/Bogota',PE:'America/Lima',CR:'America/Costa_Rica'};
+const CN_CC=(()=>{const m={};for(const c of Object.keys(CC_TZ)){m[c.toLowerCase()]=c;try{if(RN)m[String(RN.of(c)).toLowerCase()]=c}catch(e){}}return m})();
+const tzOk=z=>{try{new Intl.DateTimeFormat('de',{timeZone:z});return true}catch(e){return false}};
+function tzOf(country,lat,lng){const cc=CN_CC[String(country||'').trim().toLowerCase()];if(!cc)return null;
+ let z=CC_TZ[cc];if(cc==='ES'&&lng<-12)z='Atlantic/Canary';if(cc==='PT'&&lng<-22)z='Atlantic/Azores';else if(cc==='PT'&&lng<-15)z='Atlantic/Madeira';
+ if(cc==='UA'&&!tzOk(z))z='Europe/Kyiv';return tzOk(z)?z:null}
+/* Abstand der Zeitzone zu UTC in Minuten zum Zeitpunkt ms (mit Sommerzeit) */
+function tzOff(z,ms){if(typeof z==='number')return z;if(!z)return -new Date(ms).getTimezoneOffset();const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));
+ return Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute)-Math.floor(ms/6e4)*6e4)/6e4)}
+/* Zeitzone für die Anzeige: bekannte Zeitzone; sonst Gerätezeit – außer sie liegt mehr als 3 h neben der Sonnenzeit am Ort
+   (z. B. USA vom deutschen Gerät aus): dann ungefähre Ortszeit aus dem Längengrad (ohne Sommerzeit) */
+function tzRes(country,lat,lng,iso){const z=tzOf(country,lat,lng);if(z||lng==null||!iso)return z;const dev=-new Date(iso+'T12:00:00Z').getTimezoneOffset();
+ return Math.abs(dev-lng*4)>180?Math.round(lng/15)*60:null}
+function sunTimes(iso,lat,lng,tz){if(!iso||lat==null||lng==null)return null;const [y,mo,da]=iso.split('-').map(Number),u=Date.UTC(y,mo-1,da);if(isNaN(u))return null;
  const L=(y%4===0&&y%100!==0)||y%400===0?366:365,N=Math.round((u-Date.UTC(y,0,1))/864e5)+1,g=2*Math.PI/L*(N-1),
  eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),
  dc=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),
  p=lat*Math.PI/180,c=Math.cos(90.833*Math.PI/180)/(Math.cos(p)*Math.cos(dc))-Math.tan(p)*Math.tan(dc);if(!(c>-1&&c<1))return null;
- const ha=Math.acos(c)*180/Math.PI,m0=new Date(y,mo-1,da).getTime(),loc=m=>Math.round((u+m*6e4-m0)/6e4);
+ const ha=Math.acos(c)*180/Math.PI,off=tzOff(tz,u+720*6e4),loc=m=>Math.round(m+off);
  return {rise:loc(720-4*(lng+ha)-eq),set:loc(720-4*(lng-ha)-eq)}}
-function sunHTML(t,d,i){const s=sunTimes(dayDate(t,i),num(d.eLat??d.sLat),num(d.eLng??d.sLng)),min=num(d.min);if(!s||!(min>0))return '';
+function sunHTML(t,d,i){const la=num(d.eLat??d.sLat),lo_=num(d.eLng??d.sLng),tz=tzRes(d.country,la,lo_,dayDate(t,i)),s=sunTimes(dayDate(t,i),la,lo_,tz),min=num(d.min);if(!s||!(min>0))return '';
  const s0=toMin(goOf(t,d))??540,s1=s0+min,buf=s.set-s1,lo=Math.min(240,s.rise-30,s0),hi=Math.max(1320,s.set+30,s1),P=m=>(m-lo)/(hi-lo)*100,f=x=>x.toFixed(2);
  const cols=buf>=0?`${s0-lo}fr minmax(max-content,${min}fr) minmax(max-content,${buf}fr) ${hi-s.set}fr`:`${s0-lo}fr minmax(max-content,${min}fr) max-content ${hi-s1}fr`;
  const tr='☀\uFE0E '+hm(s.rise),ts='☾\uFE0E '+hm(s.set),tg='Start '+hm(s0),te=hm(s1),W=x=>x.length*2+1;
  const cs=Math.max(P(s0),W(tr)+W(tg)/2),up=100-W(ts)-W(te)/2,ce=Math.min(Math.max(P(s1),cs+W(tg)/2+W(te)/2),up),showE=ce>=cs+W(tg)/2+W(te)/2-.01;
- return `<div class="sunl"><div class="sunv" style="grid-template-columns:${cols}"><span></span><b>${hm(min)} h</b><span class="buf${buf<0?' neg':''}">Puffer ${hmS(buf)} h</span><span></span></div>
+ const devTz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return ''}})(),tzt=typeof tz==='number'?'ungefähre Ortszeit (UTC'+(tz<0?'−':'+')+Math.abs(tz/60)+', ohne Sommerzeit)':tz?(tz===devTz?'':'Ortszeit '+tz.split('/').pop().replace(/_/g,' ')):(d.country?'Zeitzone dieses Landes unbekannt – Zeiten in Gerätezeit':'');
+ return `<div class="sunl"${tzt?` title="${esc(tzt)}"`:''}><div class="sunv" style="grid-template-columns:${cols}"><span></span><b>${hm(min)} h</b><span class="buf${buf<0?' neg':''}">Puffer ${hmS(buf)} h</span><span></span></div>
  <div class="sunt" aria-hidden="true"><i style="left:${f(P(s.rise))}%;width:${f(P(s.set)-P(s.rise))}%"></i><b style="left:${f(P(s0))}%;width:${f(P(s1)-P(s0))}%"></b></div>
- <div class="sunk"><span class="l">${tr}</span><span class="g" style="left:${f(cs)}%">${tg}</span>${showE?`<span class="e" style="left:${f(ce)}%">${te}</span>`:''}<span class="r">${ts}</span></div></div>`}
+ <div class="sunk"><span class="l">${tr}</span><span class="g" style="left:${f(cs)}%">${tg}</span>${showE?`<span class="e" style="left:${f(ce)}%">${te}</span>`:''}<span class="r">${ts}</span></div>${tzt&&tz?`<div class="sunz">${esc(tzt)}</div>`:''}</div>`}
 function miniSVG(d){const p=profOf(d),a=p.alt,mn=Math.min(...a),mx=Math.max(...a),W=300,H=58,c=cColor(d.country);
  const pts=a.map((v,j)=>[(j/(a.length-1)*W).toFixed(1),(H-3-(v-mn)/((mx-mn)||1)*(H-10)).toFixed(1)]).map(q=>q.join(',')).join(' ');
  return `<svg class="mini" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}" fill="${c}" opacity=".18"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" vector-effect="non-scaling-stroke" ${p.real?'':'stroke-dasharray="5 4"'}/></svg>
@@ -743,7 +766,7 @@ const editOpen=()=>['mWiz','mDay','mSave'].some(id=>!document.getElementById(id)
 
 /* ---------- Assistent ---------- */
 let W=null;
-function wizOpen(mode){const t=mode==='edit'?clone(cur()):newTrip();if(mode==='new'){t.persons=4;t.rooms=2;t.tents=2}W={mode,step:1,t,framed:mode==='edit'};$('#wTitle').textContent=mode==='edit'?'Reise bearbeiten':'Neue Reise';wizRender();openM('mWiz')}
+function wizOpen(mode){const t=mode==='edit'?clone(cur()):newTrip();if(mode==='new')Object.assign(t,lastPrefs());W={mode,step:1,t,framed:mode==='edit'};$('#wTitle').textContent=mode==='edit'?'Reise bearbeiten':'Neue Reise';wizRender();openM('mWiz')}
 
 function wizRender(){const t=W.t;
  $('#wBack').style.visibility=W.step>1?'visible':'hidden';$('#wNext').style.display=W.step<3?'':'none';$('#wSave').className='btn'+(W.step===3?' primary':'');$('#wSave').textContent=W.mode==='new'?'Reise anlegen':'Speichern';
@@ -810,8 +833,11 @@ async function wizImport(){wizRead();const ref=parseKomoot(W.t.komoot);const msg
  catch(e){box.classList.add('err');msg.textContent='Import fehlgeschlagen: '+e.message+'. Ist die Sammlung öffentlich und besteht eine Internetverbindung?'}finally{const b=$('#wImp');if(b)b.disabled=false}}
 function wizNext(){wizRead();if(W.step===1){if(!W.t.name){const i=$('#wName');i.classList.add('bad');i.focus();toast('Bitte einen Namen eingeben.');return}if(!wizCheck())return;wizFrame()}
  if(W.step===2)frameDays(W.t);W.step++;wizRender();$('#wBody').scrollTop=0}
+/* Neue Reise übernimmt Personen, Zimmer, Zelt und Abfahrt der zuletzt gespeicherten Reise (sonst der aktuellen) */
+function lastPrefs(){const p=S.prefs||cur();if(!p)return {};const o={persons:sNum(p.persons),rooms:sNum(p.rooms),tent:!!p.tent,tents:sNum(p.tents),go:sTime(p.go)};
+ return Object.fromEntries(Object.entries(o).filter(([k,v])=>v!=null&&v!==''))}
 function wizSave(){wizRead();const t=W.t;if(W.step===1&&!t.name){toast('Bitte einen Namen eingeben.');return}if(W.step===1){if(!wizCheck())return;wizFrame()}delete t.arrival;delete t.extra;delete t.arrDate;delete t.first;delete t.endDate;delete t.restDate;t.days.forEach(d=>delete d._auto);
- if(W.mode==='new'){S.trips.push(t);S.active=t.id;SEL=null;cloudWant(t)}else{const k=S.trips.findIndex(x=>x.id===t.id),bf=dateMap(S.trips[k]);S.trips[k]=t;W.moved=movedBooked(t,bf)}save();closeM('mWiz');render();toast(W.mode==='new'?'Reise angelegt.':W.moved?'Gespeichert. '+movedTxt(W.moved):'Gespeichert.',W.moved?7000:2500);W=null}
+ if(W.mode==='new'){S.trips.push(t);S.active=t.id;SEL=null;cloudWant(t)}else{const k=S.trips.findIndex(x=>x.id===t.id),bf=dateMap(S.trips[k]);S.trips[k]=t;W.moved=movedBooked(t,bf)}S.prefs={persons:t.persons,rooms:t.rooms,tent:!!t.tent,tents:t.tents,go:t.go};save();closeM('mWiz');render();toast(W.mode==='new'?'Reise angelegt.':W.moved?'Gespeichert. '+movedTxt(W.moved):'Gespeichert.',W.moved?7000:2500);W=null}
 
 /* ---------- Tag bearbeiten ---------- */
 let D=null;
