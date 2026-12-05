@@ -1,4 +1,4 @@
--- Bikepacking Planer – Datenbank für Supabase
+-- Gruppetto – Datenbank für Supabase
 -- Ausführen: Supabase-Dashboard › SQL Editor › New query › alles einfügen › Run.
 -- Das Skript kann gefahrlos mehrfach ausgeführt werden.
 --
@@ -126,7 +126,7 @@ alter function public.my_email() set search_path = public;
 alter function public.trips_touch() set search_path = public;
 alter function public.trips_init() set search_path = public;
 
--- ---------- Profile: Figur jeder Person ----------
+-- ---------- Profile: Figur und Spitzname jeder Person ----------
 -- Jede Person speichert ihre selbst zusammengestellte Figur (Trikot, Kopf, Brille …).
 -- E-Mail und ID setzt die Datenbank selbst; sehen kann man nur sich selbst und Personen,
 -- mit denen man eine Reise teilt.
@@ -138,6 +138,10 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 alter table public.profiles enable row level security;
+-- Spitzname (erscheint bei der Figur), höchstens 24 Zeichen
+alter table public.profiles add column if not exists nick text not null default '';
+alter table public.profiles drop constraint if exists profiles_nick_len;
+alter table public.profiles add constraint profiles_nick_len check (char_length(nick) <= 24);
 
 create or replace function public.profiles_set() returns trigger
 language plpgsql security definer set search_path = public as $$

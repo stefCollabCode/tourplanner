@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#121714" media="(prefers-color-scheme: dark)">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Bikepacking">
-<title>Bikepacking Planner</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Gruppetto">
+<title>Gruppetto</title>
 <style>
 :root{color-scheme:light dark;--paper:#f3efe6;--paper2:#ebe5d8;--card:#fffdf8;--field:#fff;--card2:#faf7f0;--ink:#17201b;--on-ink:#fff;--mut:#5f6559;--acc-tx:#b8401c;--on-acc:#fff;--fbd:#7f8479;--phc:#6b7064;--ph:#b3ab9a;--dim:#5d6359;--grey:#9a9a8e;--rt:#8f938b;--rtb:#7d8179;--halo:#fffdf8;--attr:#4b5048;--attr-bg:rgba(255,253,248,.8);--glass:rgba(255,255,255,.65);--fade:rgba(243,239,230,0);--tint1:rgba(243,239,230,.12);--tint2:rgba(243,239,230,.55);--okbg:#e6f2ea;--kbg:#eef5ef;--kbd:#d3e5d8;--kfg:#25553d;--errbg:#fff6f5;--errbd:#f3c9c4;--srchbd:#f6d5c9;--tabs:rgba(23,32,27,.9);--scrim:rgba(23,32,27,.42);--handle:rgba(23,32,27,.2);--topo:#b9ae97;--rg-on:#17201b;--rg-off:#a3a397;--rg-tx:#9a9a8e;--rg-sep:rgba(23,32,27,.14);--dot-ok:#276b49;--dot-req:#a8660f;--dot-open:#b42318;--dot-idea:#7f8479;--sun-trk:#e4ddcf;--sun-day:#f3cf86;--sun-ride:#e3a03a;--line:rgba(23,32,27,.12);--acc:#ff5a36;--ok:#276b49;--warn:#a33a1f;--warn-soft:#fff1ec;--info:#3d5878;--info-soft:#eef2f7;--danger:#b42318;--r:22px;--safe:env(safe-area-inset-bottom,0px);--sh:0 1px 0 var(--line),0 18px 40px -24px rgba(23,32,27,.35)}
 @media(prefers-color-scheme:dark){:root{--paper:#121714;--paper2:#1a201c;--card:#1c2420;--field:#232c27;--card2:#18201c;--ink:#ece8de;--on-ink:#121714;--mut:#a8aea2;--acc-tx:#ff7a5c;--on-acc:#121714;--fbd:#7a8277;--phc:#949b90;--ph:#6f776c;--dim:#c3c8bb;--grey:#8b9286;--rt:#7c8479;--rtb:#5f675d;--halo:#121714;--attr:#c3c8bb;--attr-bg:rgba(18,23,20,.8);--glass:rgba(28,36,32,.7);--fade:rgba(18,23,20,0);--tint1:rgba(18,23,20,.10);--tint2:rgba(18,23,20,.55);--line:rgba(236,232,222,.14);--acc:#ff7a5c;--ok:#6cc795;--warn:#ffa58a;--warn-soft:#3a221b;--info:#a9c2e0;--info-soft:#1f2a36;--danger:#ff8f85;--okbg:#1d3326;--kbg:#1a2c22;--kbd:#2c4636;--kfg:#9fd6b5;--errbg:#3a1f1d;--errbd:#6b3530;--srchbd:#5a3427;--tabs:rgba(10,13,11,.92);--scrim:rgba(0,0,0,.6);--handle:rgba(236,232,222,.25);--topo:#3a443d;--rg-on:#ece8de;--rg-off:#5f675d;--rg-tx:#8b9286;--rg-sep:rgba(236,232,222,.16);--dot-ok:#6cc795;--dot-req:#e0a43a;--dot-open:#ff8f85;--dot-idea:#949b90;--sun-trk:#2e3732;--sun-day:#8c6c2e;--sun-ride:#e3a03a;--sh:0 1px 0 var(--line),0 18px 40px -24px rgba(0,0,0,.7)}}
@@ -153,7 +153,7 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 .stline{font-weight:500}.stline i{width:12px;height:12px;border-radius:50%;margin:0 7px;flex:0 0 12px}
 .fine{font-size:12px;color:var(--mut);line-height:1.55;padding:10px 10px}.fine a{color:inherit;text-decoration:underline}
 .acctin{padding:16px 14px;display:grid;gap:10px}.acctin p{margin:0}
-.mlist li .fig{flex:0 0 28px;width:28px;height:28px}.acctin .btn{justify-content:center;text-align:center}.figbtn{border:0;background:none;padding:0;border-radius:50%;cursor:pointer;line-height:0}
+.mlist li .fig{flex:0 0 28px;width:28px;height:28px}.acctin .btn{justify-content:center;text-align:center}.fig[data-act]{cursor:pointer}.figbtn{border:0;background:none;padding:0;border-radius:50%;cursor:pointer;line-height:0}
 /* Figuren-Editor */
 .fprev{display:grid;place-items:center;margin:0 0 4px}.fprev .fig{width:132px;height:132px;box-shadow:0 12px 26px -12px rgba(0,0,0,.35)}
 #fBody .lbl{margin:16px 2px 8px}
@@ -282,7 +282,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 </form></div>
 
 <div class="modal" id="mFig" hidden><form onsubmit="return false" class="sform">
- <div class="dlg-head"><h3>Deine Figur</h3><button type="button" class="btn ghost" data-act="f-cancel" aria-label="Schließen">✕</button></div>
+ <div class="dlg-head"><h3>Dein Profil</h3><button type="button" class="btn ghost" data-act="f-cancel" aria-label="Schließen">✕</button></div>
  <div class="dlg-body" id="fBody"></div>
  <div class="dlg-foot"><div class="spacer"></div><button type="button" class="btn ghost" data-act="f-cancel">Abbrechen</button><button type="button" class="btn primary" data-act="f-save">Fertig</button></div>
 </form></div>
@@ -292,7 +292,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Bikepacking Planner · Version 7.0 „Gruppetto“ · 05.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Gruppetto · Version 7.1 „Spitzname“ · 05.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -943,8 +943,8 @@ async function syncTrip(){const t=cur(),ref=parseKomoot(t&&t.komoot);if(!ref)ret
 function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 /* Sicherung: alle Reisen in einer Datei (der kostenlose Supabase-Plan sichert nicht automatisch) */
 function backupAll(){if(!S.trips.length){toast('Keine Reisen zum Sichern.');return}
- const name='Bikepacking-Planner-Sicherung-'+new Date().toLocaleDateString('sv-SE')+'.json',done=n=>toast('Gesichert: '+(n||name)+' ('+S.trips.length+(S.trips.length===1?' Reise)':' Reisen)'));
- const text=JSON.stringify({app:'Bikepacking Planner',saved:new Date().toISOString(),trips:S.trips.map(t=>{const c=clone(t);LOCALK.forEach(k=>delete c[k]);return c})},null,1);
+ const name='Gruppetto-Sicherung-'+new Date().toLocaleDateString('sv-SE')+'.json',done=n=>toast('Gesichert: '+(n||name)+' ('+S.trips.length+(S.trips.length===1?' Reise)':' Reisen)'));
+ const text=JSON.stringify({app:'Gruppetto',saved:new Date().toISOString(),trips:S.trips.map(t=>{const c=clone(t);LOCALK.forEach(k=>delete c[k]);return c})},null,1);
  /* Touch-Gerät (iPhone/iPad): Teilen-Menü nur mit der Datei – ohne title, sonst legt „In Dateien sichern“ eine zusätzliche .txt an */
  let f=null;try{f=new File([text],name,{type:'application/json'})}catch(e){}
  if(f&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(()=>done()).catch(e=>{if(e&&e.name!=='AbortError'){download(name,text,'application/json');done()}});return}
@@ -1043,7 +1043,7 @@ function authRender(mode,note,err){AM=mode;const B=$('#aBody'),em=`<label class=
  const T={login:'Anmelden',signup:'Konto anlegen',sent:'E-Mail bestätigen',forgot:'Passwort vergessen',forgotsent:'Passwort vergessen',newpw:'Neues Passwort',account:'Konto'};$('#aTitle').textContent=T[mode];
  if(mode==='login')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Angemeldet werden deine Reisen mit der Cloud abgeglichen und du kannst Mitfahrende einladen.</p>${em}${pw('aPw','Passwort','current-password')}${msg}${go('login','Anmelden')}<div class="alinks">${lk('signup','Neu hier? Konto anlegen')}${lk('forgot','Passwort vergessen')}</div></div>`;
  else if(mode==='signup')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Eingeladen? Dann genau die Adresse verwenden, an die die Einladung ging.</p>${em}${pw('aPw','Passwort (mind. 8 Zeichen)','new-password')}${pw('aPw2','Passwort wiederholen','new-password')}${msg}${go('signup','Konto anlegen')}<div class="alinks">${lk('login','Schon ein Konto? Anmelden')}</div></div>`;
- else if(mode==='sent')B.innerHTML=`<div class="aform"><p style="margin:0">Wir haben eine Mail an <b>${esc(AEMAIL)}</b> geschickt (Absender „Bikepacking Planner“, ggf. im Spam-Ordner).</p><p class="muted" style="margin:0">1. In der Mail auf <b>„E-Mail-Adresse bestätigen“</b> tippen. Der Link öffnet sich im Browser.<br>2. Danach hier mit E-Mail und Passwort anmelden.</p>${msg}<button type="button" class="btn primary" data-act="a-mode" data-mode="login">Zur Anmeldung</button><div class="alinks"><button type="button" data-act="a-resend">Mail erneut senden</button></div></div>`;
+ else if(mode==='sent')B.innerHTML=`<div class="aform"><p style="margin:0">Wir haben eine Mail an <b>${esc(AEMAIL)}</b> geschickt (Absender „Gruppetto“, ggf. im Spam-Ordner).</p><p class="muted" style="margin:0">1. In der Mail auf <b>„E-Mail-Adresse bestätigen“</b> tippen. Der Link öffnet sich im Browser.<br>2. Danach hier mit E-Mail und Passwort anmelden.</p>${msg}<button type="button" class="btn primary" data-act="a-mode" data-mode="login">Zur Anmeldung</button><div class="alinks"><button type="button" data-act="a-resend">Mail erneut senden</button></div></div>`;
  else if(mode==='forgot')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Du bekommst eine Mail mit einem Link. Er öffnet die App im Browser, dort legst du ein neues Passwort fest.</p>${em}${msg}${go('forgot','Link anfordern')}<div class="alinks">${lk('login','Zurück zur Anmeldung')}</div></div>`;
  else if(mode==='forgotsent')B.innerHTML=`<div class="aform"><p style="margin:0">Falls es ein Konto mit <b>${esc(AEMAIL)}</b> gibt, ist eine Mail unterwegs (ggf. im Spam-Ordner).</p><p class="muted" style="margin:0">Auf <b>„Neues Passwort festlegen“</b> tippen, im Browser das neue Passwort festlegen und dich danach hier damit anmelden.</p>${msg}<button type="button" class="btn primary" data-act="a-mode" data-mode="login">Zur Anmeldung</button></div>`;
  else if(mode==='newpw')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Lege ein neues Passwort für <b>${esc(USER?USER.email:'')}</b> fest.</p>${pw('aPw','Neues Passwort (mind. 8 Zeichen)','new-password')}${pw('aPw2','Neues Passwort wiederholen','new-password')}${msg}${go('newpw','Passwort speichern')}</div>`;
@@ -1071,7 +1071,7 @@ async function memLoad(note,err){const t=cur();if(!t)return;const own=!isMember(
  try{const r=await sb.from('trip_members').select('email').eq('trip_id',t.id).order('email');if(r.error)throw r.error;MEM=r.data.map(x=>x.email);MEMS[t.id]=MEM.slice()}catch(e){err=err||aErr(e)}
  const me=USER.email.toLowerCase();
  $('#mBody').innerHTML=`<div class="aform"><p class="muted" style="margin:0">${own?'Eingeladene sehen und bearbeiten „'+esc(t.name)+'“, sobald sie sich in der App mit genau dieser Adresse anmelden. Löschen und einladen kannst nur du.':'Diese Reise wurde mit dir geteilt. Löschen und einladen kann nur die Person, die sie angelegt hat.'}</p>
- <ul class="mlist">${own?`<li>${figHTML(figOfId(USER.id))}<span>${esc(me)}</span><small>du · erstellt</small></li>`:`<li>${figHTML(figOfId(ownerOf(t)))}<span>${esc(PROF[ownerOf(t)]?.e||'Besitzer:in')}</span><small>hat die Reise erstellt</small></li>`}${MEM.map(e=>`<li>${figHTML(figOfMail(e))}<span>${esc(e)}</span>${e===me?'<small>du</small>':''}${own?`<button type="button" class="btn ghost sm" data-act="m-share" data-email="${esc(e)}" title="Einladungstext teilen">↗</button><button type="button" class="btn ghost sm danger" data-act="m-del" data-email="${esc(e)}" aria-label="${esc(e)} entfernen">✕</button>`:''}</li>`).join('')}</ul>
+ <ul class="mlist">${own?`<li>${figHTML(figOfId(USER.id))}<span><b>${esc(nameOf(USER.id))}</b><br><small>${esc(me)}</small></span><small>du · erstellt</small></li>`:`<li>${figHTML(figOfId(ownerOf(t)))}<span><b>${esc(nameOf(ownerOf(t)))}</b><br><small>${esc(PROF[ownerOf(t)]?.e||'')}</small></span><small>hat die Reise erstellt</small></li>`}${MEM.map(e=>`<li>${figHTML(figOfMail(e))}<span><b>${esc(nameOfMail(e))}</b><br><small>${esc(e)}</small></span>${e===me?'<small>du</small>':''}${own?`<button type="button" class="btn ghost sm" data-act="m-share" data-email="${esc(e)}" title="Einladungstext teilen">↗</button><button type="button" class="btn ghost sm danger" data-act="m-del" data-email="${esc(e)}" aria-label="${esc(e)} entfernen">✕</button>`:''}</li>`).join('')}</ul>
  ${note?`<p class="aok">${esc(note)}</p>`:''}${err?`<p class="aerr" role="alert">${esc(err)}</p>`:''}
  ${own?`<label class="f">E-Mail-Adresse<input type="email" id="mEmail" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de"></label><button type="button" class="btn primary" data-act="m-add">Einladen</button>`:`<button type="button" class="btn danger" data-act="m-leave">Reise verlassen</button>`}</div>`}
 async function memAdd(){const t=cur(),i=$('#mEmail'),e=(i&&i.value.trim().toLowerCase())||'';
@@ -1079,7 +1079,7 @@ async function memAdd(){const t=cur(),i=$('#mEmail'),e=(i&&i.value.trim().toLowe
  const b=$('#mBody .btn.primary');if(b)b.disabled=true;
  try{const r=await sb.from('trip_members').insert({trip_id:t.id,email:e});if(r.error&&r.error.code!=='23505')throw r.error;await memLoad(`${e} eingeladen. Schick der Person jetzt den Link zur App (↗ neben der Adresse).`);memShare(e,true)}catch(x){memLoad('',aErr(x))}}
 async function memDel(e){if(!confirm(`${e} entfernen? Die Person sieht die Reise danach nicht mehr.`))return;try{const r=await sb.from('trip_members').delete().eq('trip_id',cur().id).eq('email',e);if(r.error)throw r.error;memLoad(e+' entfernt.')}catch(x){memLoad('',aErr(x))}}
-function memShare(e,auto){const t=cur(),txt=`Hallo! Ich habe dich zur Reise „${t.name}“ im Bikepacking Planner eingeladen. Öffne ${APP_URL} , tippe unten auf „Konto“ › „Konto anlegen“ und nimm genau diese E-Mail-Adresse: ${e}`;
+function memShare(e,auto){const t=cur(),txt=`Hallo! Ich habe dich zur Reise „${t.name}“ in Gruppetto eingeladen (unsere Planungs-App). Öffne ${APP_URL} , tippe unten auf „Konto“ › „Konto anlegen“ und nimm genau diese E-Mail-Adresse: ${e}`;
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({text:txt}).catch(()=>{});return}
  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Einladungstext kopiert – z. B. per Messenger schicken.',5000)).catch(()=>{if(!auto)prompt('Einladungstext:',txt)});else if(!auto)prompt('Einladungstext:',txt)}
 
@@ -1123,23 +1123,29 @@ function figSVG(o){const J=JERSEY[o.j]||JERSEY.gelb,skin=SKIN[o.s]||SKIN[0],hair
   P.push(`<path d="M18.2 30c-.2-8.6 5.6-14 13.8-14s14 5.4 13.8 14z" fill="${b}"/><path d="M28.4 16.3c-1 4-1.4 8.6-1.3 13.7h3.4c-.1-5.2.1-9.7.8-14zM35.6 16.3c1 4 1.4 8.6 1.3 13.7h-3.4c.1-5.2-.1-9.7-.8-14z" fill="${s2}"/><path d="M18.3 28.6h27.4v1.8H18.3z" fill="${s2}" opacity=".9"/>`);
   P.push(`<path d="M23.6 29.4c-.6-5.4.2-10.4 2.2-14.4 4-1.2 8.4-1.2 12.4 0 2 4 2.8 9 2.2 14.4-5.6-1-11.2-1-16.8 0z" fill="${s2}" stroke="${b}" stroke-width="1" stroke-linejoin="round"/><path d="M26.4 18.4c3.6-.8 7.6-.8 11.2 0M25.4 22.6c4.4-.8 8.8-.8 13.2 0" fill="none" stroke="${b}" stroke-width=".9" opacity=".55"/>`)}
  P.push('</g>');return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${P.join('')}</svg>`}
-const figHTML=o=>`<span class="fig" aria-hidden="true">${figSVG(o)}</span>`;
+const figHTML=(o,name,attrs='')=>`<span class="fig"${name?` title="${esc(name)}" role="img" aria-label="${esc(name)}"`:' aria-hidden="true"'}${attrs}>${figSVG(o)}</span>`;
+const fixNick=x=>String(x==null?'':x).replace(/[\u0000-\u001f]+/g,'').replace(/\s+/g,' ').trim().slice(0,24);
 
 /* Profile (Figuren) der Personen mit gemeinsamen Reisen; zwischengespeichert für die Nutzung ohne Netz */
 let PROF={},MEMS={},PROFWARN=false;try{PROF=JSON.parse(localStorage.getItem(LS+'-prof')||'{}')||{}}catch(e){}
 const savePROF=()=>{try{localStorage.setItem(LS+'-prof',JSON.stringify(PROF))}catch(e){}};
 const figOfId=id=>fixFig(PROF[id]&&PROF[id].f,id);
-const figOfMail=m=>{const k=Object.keys(PROF).find(id=>PROF[id].e===m);return k?figOfId(k):fixFig(null,m)};
+const idOfMail=m=>Object.keys(PROF).find(id=>PROF[id].e===m);
+const figOfMail=m=>{const k=idOfMail(m);return k?figOfId(k):fixFig(null,m)};
+/* Spitzname; ohne Eintrag der Teil der E-Mail-Adresse vor dem @ */
+const nameOf=id=>{const p=PROF[id];return (p&&p.n)||(p&&p.e?p.e.split('@')[0]:'')||'Unbekannt'};
+const nameOfMail=m=>{const k=idOfMail(m);return k?nameOf(k):String(m||'').split('@')[0]};
 /* Wer hat die Reise erstellt? Geteilte Reise: Besitzer:in laut Cloud; sonst die angemeldete Person */
 const ownerOf=t=>{const m=t&&S.sync[t.id];return m&&m.remote&&m.owner?m.owner:USER?USER.id:null};
 async function profPull(){if(!USER||!sb)return;try{
- const [p,mm]=await Promise.all([sb.from('profiles').select('id,email,fig'),sb.from('trip_members').select('trip_id,email')]);
+ let [p,mm]=await Promise.all([sb.from('profiles').select('id,email,fig,nick'),sb.from('trip_members').select('trip_id,email')]);
+ if(p.error&&/nick/.test(p.error.message||''))p=await sb.from('profiles').select('id,email,fig');
  if(!mm.error){MEMS={};mm.data.forEach(r=>(MEMS[r.trip_id]=MEMS[r.trip_id]||[]).push(r.email))}
- if(!p.error){p.data.forEach(r=>{if(r.id===USER.id&&PROF[r.id]&&PROF[r.id].d)return;PROF[r.id]={e:r.email,f:r.fig}});savePROF();if(PROF[USER.id]&&PROF[USER.id].d)await figPush()}
+ if(!p.error){p.data.forEach(r=>{if(r.id===USER.id&&PROF[r.id]&&PROF[r.id].d)return;PROF[r.id]={e:r.email,f:r.fig,n:fixNick(r.nick)}});savePROF();if(PROF[USER.id]&&PROF[USER.id].d)await figPush()}
  pagesRender()}catch(e){console.error(e)}}
 async function figPush(){const me=USER&&PROF[USER.id];if(!me||!me.d)return;
- const r=await sb.from('profiles').upsert({id:USER.id,fig:me.f});
- if(r.error){if(/profiles|PGRST20|42P01/.test((r.error.code||'')+(r.error.message||''))){if(!PROFWARN){PROFWARN=true;toast('Deine Figur ist auf diesem Gerät gespeichert. Damit die anderen sie sehen, muss die Datenbank einmal aktualisiert werden (supabase/schema.sql im SQL Editor ausführen).',9000)}return}throw r.error}
+ const r=await sb.from('profiles').upsert({id:USER.id,fig:me.f,nick:me.n||''});
+ if(r.error){if(/profiles|nick|PGRST20|42P01|42703/.test((r.error.code||'')+(r.error.message||''))){if(!PROFWARN){PROFWARN=true;toast('Dein Profil ist auf diesem Gerät gespeichert. Damit die anderen sie sehen, muss die Datenbank einmal aktualisiert werden (supabase/schema.sql im SQL Editor ausführen).',9000)}return}throw r.error}
  delete me.d;savePROF()}
 
 /* ---------- Seiten „Reisen“ und „Konto“ ---------- */
@@ -1160,7 +1166,7 @@ const tripSpan=t=>t.days.length&&t.start?[dayDate(t,0),dayDate(t,t.days.length-1
 function tripsRender(){const today=new Date().toLocaleDateString('sv-SE'),L=S.trips.map(t=>{const [a,b]=tripSpan(t);return {t,a,b}});
  const past=L.filter(x=>x.b&&x.b<today).sort((x,y)=>y.a.localeCompare(x.a)),plan=L.filter(x=>!(x.b&&x.b<today)).sort((x,y)=>(x.a||'9').localeCompare(y.a||'9'));
  const card=({t,a,b},old)=>{const T=totals(t),o=ownerOf(t),nm=t.name||'Ohne Namen',ch=[T.rides+(T.rides===1?' Etappe':' Etappen')+(T.km?' · '+nf(T.km,0)+' km':'')];if(T.pp>0)ch.push(nf(T.total,0)+' € · '+nf(T.pp,0)+' € p. P.');
-  return `<div class="tcard${t.id===S.active?' on':''}${old?' past':''}" data-act="t-open" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(nm)} öffnen"${t.id===S.active?' aria-current="true"':''}>${o?figHTML(figOfId(o)):''}<h3>${esc(nm)}</h3><div class="d">${esc(rangeTxt(a,b))}</div><div class="m">${ch.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div><button type="button" class="more" data-act="t-more" data-id="${esc(t.id)}" aria-label="Aktionen für ${esc(nm)}">⋯</button></div>`};
+  return `<div class="tcard${t.id===S.active?' on':''}${old?' past':''}" data-act="t-open" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="${esc(nm)} öffnen"${t.id===S.active?' aria-current="true"':''}>${o?figHTML(figOfId(o),'Erstellt von '+(USER&&o===USER.id?'dir':nameOf(o)),' data-act="who"'):''}<h3>${esc(nm)}</h3><div class="d">${esc(rangeTxt(a,b))}</div><div class="m">${ch.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div><button type="button" class="more" data-act="t-more" data-id="${esc(t.id)}" aria-label="Aktionen für ${esc(nm)}">⋯</button></div>`};
  const n=S.trips.length;
  $('#pgTrips').innerHTML=`<div><h1>Reisen</h1><p class="sub">${n?n+(n===1?' Reise':' Reisen')+' · '+plan.length+' geplant, '+past.length+' vergangen':'Noch keine Reise'}</p>
  <button type="button" class="newb" data-act="new"><span>+</span> Neue Reise</button>
@@ -1170,10 +1176,10 @@ function tripsRender(){const today=new Date().toLocaleDateString('sv-SE'),L=S.tr
 let TS=null;
 const tsTrip=()=>S.trips.find(x=>x.id===TS)||null;
 function tsOpen(id){const t=S.trips.find(x=>x.id===id);if(!t)return;TS=id;const m=S.sync[id],mem=isMember(t),remote=!!(USER&&m&&m.remote),o=ownerOf(t),[a,b]=tripSpan(t);
- $('#tsTitle').textContent=t.name||'Ohne Namen';$('#tsSub').textContent=rangeTxt(a,b)+(o?' · erstellt von '+(USER&&o===USER.id?'dir':PROF[o]?.e||'einer anderen Person'):'');
+ $('#tsTitle').textContent=t.name||'Ohne Namen';$('#tsSub').textContent=rangeTxt(a,b)+(o?' · erstellt von '+(USER&&o===USER.id?'dir':nameOf(o)):'');
  const row=(act,ic,lbl,sm,cls)=>`<button type="button" class="row${cls?' '+cls:''}" data-act="${act}"${act?'':' disabled'}>${ic}${lbl}${sm?`<small>${sm}</small>`:''}</button>`,M=MEMS[id]||[];
  $('#tsBody').innerHTML=(id!==S.active?row('ts-open',IK.open,'Öffnen'):'')+row('ts-edit',IK.edit,'Bearbeiten','Name, Daten, Personen')
-  +(USER?remote?`<button type="button" class="row" data-act="ts-mem">${IK.ppl}Mitfahrende<small class="figs">${M.length?M.slice(0,5).map(e=>figHTML(figOfMail(e))).join(''):mem?'':'einladen'}</small></button>`
+  +(USER?remote?`<button type="button" class="row" data-act="ts-mem">${IK.ppl}Mitfahrende<small class="figs">${M.length?M.slice(0,5).map(e=>figHTML(figOfMail(e),nameOfMail(e))).join(''):mem?'':'einladen'}</small></button>`
    :m&&m.want?row('',IK.cloud,'Wird hochgeladen …'):row('ts-up',IK.cloud,'In die Cloud laden','für Mitfahrende'):'')
   +(parseKomoot(t.komoot)?row('ts-sync',IK.sync,'Komoot aktualisieren'):'')+row('ts-dup',IK.dup,'Duplizieren')
   +(mem?row('ts-del',IK.leave,'Reise verlassen','',' danger'):row('ts-del',IK.del,'Reise löschen',remote?'für alle':'','danger'));
@@ -1181,28 +1187,28 @@ function tsOpen(id){const t=S.trips.find(x=>x.id===id);if(!t)return;TS=id;const 
 function tsPick(){const t=tsTrip();closeM('mTrip');if(t&&t.id!==S.active){S.active=t.id;SEL=null;saveLocal();render()}return t}
 function acctRender(){let h='<div><h1>Konto</h1>';
  if(USER){const st={ok:'Alles abgeglichen',busy:'Abgleich läuft …',net:'Offline – Abgleich folgt',err:'Abgleich fehlgeschlagen',off:'Abgleich …'}[CST];
-  h+=`<p class="sub">Profil, Anmeldung und Sicherung</p><div class="box"><div class="who"><button type="button" class="figbtn" data-act="fig" aria-label="Figur anpassen">${figHTML(figOfId(USER.id))}</button><div><b>Angemeldet</b><span>${esc(USER.email)}</span></div></div>
+  h+=`<p class="sub">Profil, Anmeldung und Sicherung</p><div class="box"><div class="who"><button type="button" class="figbtn" data-act="fig" aria-label="Profil anpassen">${figHTML(figOfId(USER.id))}</button><div><b>${esc(nameOf(USER.id))}</b><span>${esc(USER.email)}</span></div></div>
   <button type="button" class="row stline" data-act="a-sync"><i class="cd ${CST}"></i>${st}<small>${CST==='err'&&CMSG?esc(CMSG):'jetzt abgleichen'}</small></button></div>
-  <div class="box">${`<button type="button" class="row" data-act="fig">${IK.edit}Figur anpassen<small>Trikot, Kopf, Brille …</small></button><button type="button" class="row" data-act="a-pw">${IK.key}Passwort ändern</button><button type="button" class="row" data-act="a-out">${IK.out}Abmelden</button>`}</div>`}
+  <div class="box">${`<button type="button" class="row" data-act="fig">${IK.edit}Profil anpassen<small>Spitzname, Trikot …</small></button><button type="button" class="row" data-act="a-pw">${IK.key}Passwort ändern</button><button type="button" class="row" data-act="a-out">${IK.out}Abmelden</button>`}</div>`}
  else h+=`<p class="sub">Anmeldung und Sicherung</p><div class="box"><div class="acctin"><p><b>Nicht angemeldet</b></p><p class="muted">Deine Reisen liegen nur in diesem Browser. Angemeldet werden sie mit der Cloud abgeglichen, du kannst Mitfahrende einladen und deine Figur zusammenstellen.</p>${sb?'<button type="button" class="btn primary" data-act="a-login">Anmelden</button><button type="button" class="btn" data-act="a-signup">Konto anlegen (mit Einladung)</button>':'<p class="muted">Cloud nicht verfügbar – Seite einmal mit Internet neu laden.</p>'}</div></div>`;
  h+=`<p class="lbl">Sicherung</p><div class="box"><button type="button" class="row" data-act="backup">${IK.down}Alle Reisen als Datei sichern</button><button type="button" class="row" data-act="import">${IK.up}Sicherung einspielen</button></div>
  <p class="lbl">Über die App</p><div class="box"><div class="fine">${esc(VERSION)}<br>Externe Dienste: Komoot (Routen), OpenStreetMap/Nominatim (Orts- und Adresssuche: Ortsnamen und Unterkunftsnamen werden übermittelt), AWS (Höhendaten), Supabase (nur angemeldet: Reisen, E-Mail-Adresse und Figur, Server in der EU).<br>Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</div></div></div>`;
  $('#pgAcct').innerHTML=h}
 /* Figuren-Editor */
-let FE=null;
-function figOpen(){if(!USER)return;FE=figOfId(USER.id);figRender();openM('mFig')}
-function figRender(){const o=FE,on=(k,v)=>String(o[k])===String(v),
+let FE=null,FN='';
+function figOpen(){if(!USER)return;FE=figOfId(USER.id);FN=PROF[USER.id]?.n||'';figRender();openM('mFig')}
+function figRender(){{const i=$('#fNick');if(i)FN=i.value}const o=FE,on=(k,v)=>String(o[k])===String(v),
  op=(k,v,l)=>`<button type="button" class="op" data-act="f-set" data-k="${k}" data-v="${v}" aria-pressed="${on(k,v)}">${figHTML(Object.assign({},o,{[k]:k==='gl'?+v:v}))}<span>${l}</span></button>`,
  dots=(c,J)=>J&&J.dots?`<i style="background:radial-gradient(${J.t} 2.2px,transparent 2.6px) 0 0/9px 9px"></i>`:'',
  sw=(k,v,col,l)=>`<button type="button" class="sw" data-act="f-set" data-k="${k}" data-v="${v}" aria-pressed="${on(k,v)}" aria-label="${l}" title="${l}" style="background:${col}"></button>`;
- $('#fBody').innerHTML=`<div class="fprev">${figHTML(o)}</div><p class="lbl">Trikot</p><div class="jr">${Object.entries(JERSEY).map(([k,J])=>`<button type="button" class="jw" data-act="f-set" data-k="j" data-v="${k}" aria-pressed="${o.j===k}"><span class="sw" style="background:${J.c}">${dots(J.c,J)}</span><span>${J.n}<br><small>${J.r}</small></span></button>`).join('')}</div>
+ $('#fBody').innerHTML=`<div class="fprev">${figHTML(o)}</div><label class="f">Spitzname<input id="fNick" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="z. B. Bergziege" value="${esc(FN)}"></label><p class="fine" style="padding:4px 2px 0">Erscheint bei deiner Figur, wenn man darauf zeigt oder tippt.</p><p class="lbl">Trikot</p><div class="jr">${Object.entries(JERSEY).map(([k,J])=>`<button type="button" class="jw" data-act="f-set" data-k="j" data-v="${k}" aria-pressed="${o.j===k}"><span class="sw" style="background:${J.c}">${dots(J.c,J)}</span><span>${J.n}<br><small>${J.r}</small></span></button>`).join('')}</div>
  <p class="lbl">Kopf</p><div class="ops">${op('head','helm','Helm')}${op('head','cap','Cap')}${op('head','ohne','Ohne')}</div>
  <p class="lbl">Brille</p><div class="ops">${op('gl',1,'Mit')}${op('gl',0,'Ohne')}</div>
  <p class="lbl">Frisur</p><div class="ops">${op('hair','kurz','Kurz')}${op('hair','zopf','Zopf')}</div>
  <p class="lbl">Bart</p><div class="ops">${op('beard','','Ohne')}${op('beard','bart','Bart')}${op('beard','voll','Vollbart')}</div>
  <p class="lbl">Haarfarbe</p><div class="sws">${Object.keys(HAIR).map(k=>sw('hc',k,HAIR[k],HAIRN[k])).join('')}</div>
  <p class="lbl">Hautton</p><div class="sws">${SKIN.map((c,i)=>sw('s',i,c,'Hautton '+(i+1))).join('')}</div>`}
-function figSave(){if(!USER||!FE)return;PROF[USER.id]={e:USER.email.toLowerCase(),f:fixFig(FE,USER.id),d:1};savePROF();closeM('mFig');FE=null;pagesRender();cq(figPush);toast('Figur gespeichert.')}
+function figSave(){if(!USER||!FE)return;const i=$('#fNick');PROF[USER.id]={e:USER.email.toLowerCase(),f:fixFig(FE,USER.id),n:fixNick(i?i.value:FN),d:1};savePROF();closeM('mFig');FE=null;pagesRender();cq(figPush);toast('Profil gespeichert.')}
 
 /* ---------- Ereignisse ---------- */
 /* Ungespeicherte Eingaben in Assistent und Tag-Fenster: beim Schließen nachfragen */
@@ -1242,7 +1248,7 @@ function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.t
  case 'ts-up':{const x=tsTrip();closeM('mTrip');if(x){const m=SM(x.id);m.local=false;m.want=true;save();render();toast('Reise wird in die Cloud geladen …')}break}
  case 'ts-dup':{const x=tsTrip();closeM('mTrip');if(!x)break;const c=clone(x);c.id=uid();c.name+=' (Kopie)';LOCALK.forEach(k=>delete c[k]);c.days.forEach(d=>d.id=uid());S.trips.push(c);cloudWant(c);S.active=c.id;save();render();toast('Kopie angelegt und geöffnet.');break}
  case 'ts-del':{const x=tsTrip();closeM('mTrip');delTrip(x);break}
- case 'fig':figOpen();break;case 'f-cancel':closeM('mFig');FE=null;break;case 'f-save':figSave();break;
+ case 'fig':figOpen();break;case 'who':toast(el.getAttribute('title')||'');break;case 'f-cancel':closeM('mFig');FE=null;break;case 'f-save':figSave();break;
  case 'f-set':if(FE){const k=el.dataset.k;FE[k]=k==='s'||k==='gl'?+el.dataset.v:el.dataset.v;figRender()}break;
  case 'a-login':case 'a-signup':if(sb){authRender(a==='a-login'?'login':'signup');openM('mAuth')}break;
  case 'a-pw':authRender('newpw');openM('mAuth');break;
