@@ -850,8 +850,8 @@ const tixTime=x=>tixTimed(x)&&(x.ab||x.an)?(x.ab?hhmm(x.ab):'?')+'–'+(x.an?hhm
 function tixTxt(x){return !x?'noch nichts eingetragen':TXL[x.m]+(tixTime(x)?' '+tixTime(x):'')+(x.m==='auto'?' · fährt selbst':x.m==='rad'?' · fährt mit dem Rad':x.s==='gebucht'?' · Ticket gebucht':' · Ticket offen')}
 function trvRow(t,d,i,dt){const me=meKey(),X=d.tix||{},mine=X[me]||(USER?X.ich:null),sf=mine&&(mine.m==='auto'||mine.m==='rad');const C=crew(t,d);
  const sub=d.from&&d.to&&d.from!==d.to?d.from+' → '+d.to:d.to||d.from||'';
- /* dritte Zeile: gemeinsame Notiz, eigene Notiz, eigene Ab-/An-Zeit */
- const tm=tixTimed(mine)?[mine.ab?'Ab '+hhmm(mine.ab):'',mine.an?'An '+hhmm(mine.an):''].filter(Boolean):[],nt=[d.note,mine&&mine.n].filter(Boolean),l3=[...nt.map(esc),...tm.map(x=>`<b>${x}</b>`)].join(' · ');
+ /* dritte Zeile: nur die eigene Ab-/An-Zeit (Notizen stehen im Tag selbst) */
+ const tm=tixTimed(mine)?[mine.ab?'Ab '+hhmm(mine.ab):'',mine.an?'An '+hhmm(mine.an):''].filter(Boolean):[],l3=tm.map(x=>`<b>${x}</b>`).join(' · ');
  return `<div class="nrow xrow" data-act="day" data-i="${i}" role="button" tabindex="0" aria-label="${esc(dayName(t,i))} bearbeiten"><div class="dd">${dt?`<small>${WDS[dt.getDay()]}</small><b>${dt.getDate()}</b>`:`<small>Tag</small><b>${i+1}</b>`}</div>
   <div class="tx"><b>${esc(dayName(t,i))}${mine&&IK[mine.m]?`<span class="mode" role="img" aria-label="${TXL[mine.m]}" title="${TXL[mine.m]}">${IK[mine.m]}</span>`:''}</b>${sub?`<small>${esc(sub)}</small>`:''}${l3?`<small class="abn">${l3}</small>`:''}
   ${C.length>1?`<div class="pp">${C.map(e=>`<span title="${esc(whoName(e)+': '+tixTxt(X[e]))}">${figHTML(figOfMail(e))}${tixBadge(X[e])}</span>`).join('')}</div>`:''}</div>
