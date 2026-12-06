@@ -30,6 +30,7 @@ Radpack ist die Planungs-App einer kleinen Radreise-Gruppe (4 Personen): Etappen
 
 ## Arbeitsweise mit der Nutzerin
 - Antworten auf Deutsch, direkt, kritisch; Vorschläge mit Empfehlung.
+- **Link zur App mitgeben**, wann immer sie die App öffnen, prüfen oder neu installieren soll (z. B. nach dem Mergen): https://stefcollabcode.github.io/tourplanner/
 - **Bei „erst Screenshots“ / „noch nicht umbauen“ die App nicht ändern**: Entwürfe nur per eingespritztem CSS/JS im Testbrowser zeigen.
 - Änderungen als Branch + Pull Request; **mergen nur, wenn sie es ausdrücklich sagt**.
 - Vor dem PR: `tests/run.sh` laufen lassen und Screenshots der echten App zeigen.
