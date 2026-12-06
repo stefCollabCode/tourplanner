@@ -13,15 +13,17 @@ Radpack ist die Planungs-App einer kleinen Radreise-Gruppe (4 Personen): Etappen
 - Reise: `name, start, persons, rooms, tent, komoot, notes, days[]` (`todos` gibt es nicht mehr; wird beim Laden geleert).
 - Tag: `type` = `ride` | `rest` | `travel`; `acc` = Unterkunft der Nacht (`status` offen/angefragt/gebucht/spontan/entfällt), `cands` = Optionen.
 - Reisetag vor der ersten Etappe = Anreise, nach der letzten = Rückreise (`dayName`).
-- `tix` am Reisetag: je Person (Schlüssel E-Mail, ohne Anmeldung `ich`) `{m: zug|auto|rad|andere, s: offen|gebucht, n}`. Jede Person ändert nur ihren Eintrag.
+- `tix` am Reisetag: je Person (Schlüssel E-Mail, ohne Anmeldung `ich`) `{m: zug|auto|rad|andere, s: offen|gebucht, n, ab, an}` (`ab`/`an` = Abfahrt/Ankunft „HH:MM“, nur bei zug/andere). Jede Person ändert nur ihren Eintrag.
 - Daten aus Cloud/Datei laufen immer durch `fixTrip`/`fixDay` (Bereinigung, Schutz vor kaputten Daten).
 
 ## Abgleich
 - `cloudPull`/`cloudPush` mit Versionsprüfung; Konflikte per Drei-Wege-Zusammenführung `merge3` (Objekte je Schlüssel, Listen mit `id` je Eintrag; gleiches Feld beidseitig geändert → eigene Eingabe gilt). Keine „(meine Fassung)“-Kopien mehr.
 - Neue Felder so anlegen, dass gleichzeitige Änderungen verschiedener Personen in verschiedenen Schlüsseln landen.
 
-## Oberfläche (Stand 8.0)
-- Tour: große Gesamt-km (bleiben stehen), Grat, Etappen-Karten (nur Etappen). Nächte-Liste chronologisch mit An-/Rückreise, Ampel nur als Punkt (grün/gelb/rot), darunter „+ Anreise / + Etappe / + Ruhetag / + Rückreise“.
+## Oberfläche (Stand 8.2)
+- Tour: große Gesamt-km (bleiben stehen), Grat, Etappen-Karten (nur Etappen). Nächte-Liste chronologisch mit An-/Rückreise (Zeile: Titel + Verkehrsmittel-Symbol ohne Text, darunter Strecke, darunter fett „Ab 8:12 · An 9:35“; Notizen nur im Tag selbst), Ampel nur als Punkt (grün/gelb/rot, kein Text), darunter „+ Anreise / + Etappe / + Ruhetag / + Rückreise“.
+- Route: Titel, darunter eine Zeile „N Etappen · km · ↗ hm · ↘ hm“, darunter die Karte und der Pflicht-Quellenhinweis der Kartendaten.
+- Kein Urheberrechtsvermerk/keine Lizenzdatei – so gewollt.
 - Reisename oben öffnet ein Auswahlmenü. Blätter schließen über den Griff (ziehen, antippen, daneben tippen); das ✕ ist nur noch für Tastatur/Vorlesen da. Ungespeicherte Änderungen → Rückfrage Speichern / Verwerfen / Weiter bearbeiten.
 
 ## Arbeitsweise mit der Nutzerin
@@ -38,5 +40,6 @@ Radpack ist die Planungs-App einer kleinen Radreise-Gruppe (4 Personen): Etappen
 
 ## Tests
 - `tests/run.sh` führt alle Tests aus (Node + Playwright + Chromium; in der Cloud-Umgebung vorhanden). Jeder Test startet einen eigenen Server und eine nachgebaute Supabase (`tests/lib/fake-sb.js`), keine echten Daten.
-- `abgleich` (Cloud-Abgleich, Einladen, Profile), `zusammenfuehren` (gleichzeitige Änderungen), `reisetage` (An-/Rückreise je Person, Menü), `ruhetage`, `einladungen`, `aufgaben`, `zeitzonen`, `fokus`, `blaetter` (Griff, Rückfrage).
+- `abgleich` (Cloud-Abgleich, Einladen, Profile), `zusammenfuehren` (gleichzeitige Änderungen), `reisetage` (An-/Rückreise je Person, Menü), `ruhetage`, `einladungen`, `aufgaben`, `zeitzonen`, `fokus`, `blaetter` (Griff, Rückfrage), `zugzeiten`.
+- Tests warten auf den tatsächlichen Zustand (`waitForFunction`/`waitForSelector`), nicht auf feste Pausen – sonst schlagen sie unter Last sporadisch fehl.
 - Neue Funktionen bekommen einen eigenen `*.test.js` im selben Stil (Ausgabe endet mit „N bestanden, M fehlgeschlagen“).
