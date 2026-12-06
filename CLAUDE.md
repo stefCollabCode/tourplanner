@@ -5,6 +5,7 @@ Radpack ist die Planungs-App einer kleinen Radreise-Gruppe (4 Personen): Etappen
 ## Aufbau
 - **Eine Datei**: `index.html` enthält HTML, CSS und JS (kein Build). `sw.js` ist der Service Worker, `manifest.webmanifest` das PWA-Manifest.
 - **Veröffentlichung**: GitHub Pages aus `main` → https://stefcollabcode.github.io/tourplanner/ (Adresse bleibt so, Repo nicht umbenennen).
+- **Icon**: Quelle sind `icon-quelle.svg` (192/512/apple-touch 180) und `icon-maskable-quelle.svg` (Android, Motiv kleiner für die runde Maske); PNGs daraus mit Chromium erzeugen, keine gemalten Ecken.
 - **Version**: Bei jeder Änderung `VERSION` in `index.html` (wird unter Konto angezeigt) und `CACHE` in `sw.js` (`planer-X.Y`) gemeinsam hochzählen.
 - **Speicher im Browser**: `localStorage` unter `LS='bikepacking-planer-v2'` (Schlüssel nicht ändern, sonst sind die Daten weg); daneben `-base` (Abgleich-Basis), `-seen`, `-prof`.
 - **Supabase**: Tabellen `trips` (id, data jsonb, version, owner), `trip_members` (trip_id, email, invited_by), `profiles` (id, email, fig, nick); Schema und RLS in `supabase/schema.sql`. Registrierung nur mit Einladung.
@@ -21,7 +22,7 @@ Radpack ist die Planungs-App einer kleinen Radreise-Gruppe (4 Personen): Etappen
 - `cloudPull`/`cloudPush` mit Versionsprüfung; Konflikte per Drei-Wege-Zusammenführung `merge3` (Objekte je Schlüssel, Listen mit `id` je Eintrag; gleiches Feld beidseitig geändert → eigene Eingabe gilt). Keine „(meine Fassung)“-Kopien mehr.
 - Neue Felder so anlegen, dass gleichzeitige Änderungen verschiedener Personen in verschiedenen Schlüsseln landen.
 
-## Oberfläche (Stand 8.8)
+## Oberfläche (Stand 8.9)
 - Tour: große km-Zahl oben zeigt die aktive Karte (Startkarte → Gesamte Tour, Etappe → deren km/hm/Zeit/Datum), Grat, Kartenleiste. Erste Karte = **Startkarte** (Sonderkarte ohne farbigen Rand, ohne Profil und ohne graue Felder): Start → Ziel, Zeitraum, Countdown, Gesamtwerte als Zeile, Etappen/Nächte/Buchungsstand, Länder, Text „Es geht los …“ (= `notes`, ungekürzt; im Assistenten gleich benannt). Antippen öffnet Reise bearbeiten mit Fokus in diesem Text; nicht verschiebbar. Danach Etappen-Karten (Knopf „Gefahrene Tour hochladen“ unter der Unterkunft, immer sichtbar, vor dem Etappentag nur Hinweis „geht erst ab …“; sonst Komoot-Link, GPX oder von Hand; danach zeigt die Karte die gefahrenen Werte mit „✓ Gefahren“, oben bleiben die geplanten mit „· geplant“). Letzte Karte = **Zielkarte**, Aufbau wie die Startkarte: Ziel, Stand geplant/unterwegs/geschafft, gefahrene Gesamtwerte (fehlende Etappen mit Planwerten, „N von M gefahren“), Länder, „Angekommen …“ je Person (auf der Karte 3 Zeilen, Antippen öffnet das Blatt mit ganzem Text). Nächte-Liste chronologisch mit An-/Rückreise (Zeile: Titel + Verkehrsmittel-Symbol ohne Text, darunter Strecke, darunter fett „Ab 8:12 · An 9:35“; Notizen nur im Tag selbst), Ampel nur als Punkt (grün/gelb/rot, kein Text), darunter „+ Anreise / + Etappe / + Ruhetag / + Rückreise“.
 - Route: Titel, darunter eine Zeile „N Etappen · km · ↗ hm · ↘ hm“, darunter die Karte und der Pflicht-Quellenhinweis der Kartendaten.
 - Kein Urheberrechtsvermerk/keine Lizenzdatei – so gewollt.
