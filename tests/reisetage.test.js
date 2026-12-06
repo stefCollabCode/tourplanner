@@ -49,7 +49,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Statistik zählt nur Nächte',/^1gebucht0angefragt2offen/.test((await A.textContent('.nstat')).replace(/\s/g,'')),await A.textContent('.nstat'));
  await A.click('#naechte .xrow');await A.waitForSelector('#mDay:not([hidden])');await A.click('[data-act=tx][data-v=zug]');await A.click('[data-act=tx][data-v=gebucht]');await A.fill('#dTixN','ICE 8:12');await A.click('[data-act=d-save]');
  chk('lokal: eigener Eintrag',JSON.stringify(await A.evaluate(()=>cur().days[0].tix))==='{"ich":{"m":"zug","s":"gebucht","n":"ICE 8:12"}}',await A.evaluate(()=>cur().days[0].tix));
- chk('Zeile zeigt Zug + gebucht',/Zug/.test(await A.textContent('#naechte .xrow .tx b'))&&!!(await A.$('#naechte .xrow .tl.ok'))&&!(await A.$('#naechte .st')));
+ chk('Zeile zeigt Zug + gebucht',(await A.getAttribute('#naechte .xrow .mode','aria-label'))==='Zug'&&!!(await A.$('#naechte .xrow .tl.ok'))&&!(await A.$('#naechte .st')));
  await A.click('#tName');chk('Menü offen',!!await A.$('#pMenu'));chk('Menü: Reise mit Haken',!!await A.$('#pMenu [data-id=trip02] .ck svg'));
  await A.mouse.click(5,300);chk('Klick daneben schließt',!await A.$('#pMenu'));
  await A.click('#tName');await A.click('#pMenu [data-act=pg-trips]');chk('Alle Reisen öffnet Seite',await A.evaluate(()=>PG)==='trips');await home(A);

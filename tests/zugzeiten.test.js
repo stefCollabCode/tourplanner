@@ -48,11 +48,11 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Zeiten bleiben beim Umschalten des Tickets',(await A.inputValue('#dTixAb'))==='08:12'&&(await A.inputValue('#dTixAn'))==='10:05');
  await A.click('[data-act=d-save]');
  chk('gespeichert',JSON.stringify(await A.evaluate(()=>cur().days[0].tix.ich))==='{"m":"zug","s":"gebucht","ab":"08:12","an":"10:05"}',await A.evaluate(()=>cur().days[0].tix));
- chk('Zeile zeigt 8:12–10:05',/Zug\s*8:12–10:05/.test(await A.textContent('#naechte .xrow .mode')),await A.textContent('#naechte .xrow .mode'));
+ chk('dritte Zeile: Ab 8:12 · An 10:05',(await A.textContent('#naechte .xrow .abn'))==='Ab 8:12 · An 10:05',await A.textContent('#naechte .xrow .abn'));chk('Symbol ohne Text',(await A.textContent('#naechte .xrow .mode')).trim()===''&&(await A.getAttribute('#naechte .xrow .mode','aria-label'))==='Zug');
  await A.click('#naechte .xrow');await A.click('[data-act=tx][data-v=auto]');chk('Auto: keine Zeitfelder',!await A.$('#dTixAb'));await A.click('[data-act=d-save]');
  chk('Auto: Zeiten entfernt',JSON.stringify(await A.evaluate(()=>cur().days[0].tix.ich))==='{"m":"auto","s":"gebucht"}',await A.evaluate(()=>cur().days[0].tix.ich));
  await A.click('#naechte .xrow >> nth=-1');await A.click('[data-act=tx][data-v=andere]');chk('Andere (z. B. Bus): auch Zeiten',!!await A.$('#dTixAb'));await A.fill('#dTixAb','17:30');await A.click('[data-act=d-save]');
- chk('nur Abfahrt: 17:30–?',/17:30–\?/.test(await A.textContent('#naechte .xrow >> nth=-1')));
+ chk('nur Abfahrt: Ab 17:30',(await A.textContent('#naechte .xrow >> nth=-1 >> .abn'))==='Ab 17:30');
  await A.evaluate(()=>{cur().days[2].tix.ich.ab='<b>x';save();render()});chk('ungültige Zeit nicht übernommen beim Laden',await A.evaluate(()=>{const t=fixTrip(JSON.parse(JSON.stringify(cur())));return !t.days[2].tix.ich.ab}));
  // die anderen sehen die Zeiten
  await A.evaluate(()=>{const d=cur().days[0];d.tix['ben@x.de']={m:'zug',s:'offen',ab:'07:05',an:'09:40'};save();render()});
