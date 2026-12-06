@@ -54,6 +54,12 @@ main{max-width:1280px;margin:0 auto}
 .svals b{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em}.svals small{font-size:11px;color:var(--mut)}
 .sline{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut);margin-top:6px}.sline b{color:var(--ink)}
 .sline i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.day.ziel{padding-left:18px}.day.ziel::before{display:none}.day.ziel .cd{color:var(--acc-tx)}.svals.plan b{color:var(--mut)}
+.arr{display:flex;gap:10px;margin-top:10px}.arr .fig{width:30px;height:30px;flex:0 0 30px}.arr b{display:block;font-size:13px}.arr p{margin:1px 0 0;font-size:14.5px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.arr p.ph{color:var(--ph)}
+.upb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 2px;padding:10px;border-radius:14px;border:1.5px dashed var(--line);background:none;color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.gtag{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:8px;border:0;background:none;padding:0;margin:14px 0 -8px;font:inherit;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--dot-ok);cursor:pointer;text-align:left}.gtag small{color:var(--mut);text-transform:none;letter-spacing:0;font-weight:500;font-size:11.5px;text-align:right}
+.upb:focus-visible,.gtag:focus-visible{outline:2px solid var(--acc-tx);outline-offset:2px}
+.gdf{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:10px}.gdnow{font-size:14px;margin:12px 2px 0}
 .brief{margin-top:14px}.brief small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--acc-tx);margin-bottom:4px}
 .brief p{margin:0;font-size:15px;line-height:1.42;white-space:pre-line;overflow-wrap:anywhere}
 .kmt{display:inline-grid;place-items:center;width:30px;height:30px;margin:-7px 0 -7px 8px;vertical-align:middle;border-radius:50%;background:var(--paper);border:1px solid var(--line);color:var(--ink);font-size:16px}.kmt:focus-visible{outline:2px solid var(--acc-tx);outline-offset:2px}
@@ -340,6 +346,15 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <div class="page" id="pgTrips" hidden aria-label="Reisen"></div>
 <div class="page" id="pgAcct" hidden aria-label="Konto"></div>
 
+<div class="modal" id="mDone" hidden><form onsubmit="return false" class="sform">
+ <div class="dlg-head"><div><h3 id="gdTitle"></h3><p class="muted" id="gdSub" style="margin:2px 0 0;font-size:13.5px"></p></div><button type="button" class="btn ghost xbtn" data-act="gd-cancel" aria-label="Schließen">✕</button></div>
+ <div class="dlg-body" id="gdBody"></div>
+</form></div>
+<div class="modal" id="mFin" hidden><form onsubmit="return false" class="sform">
+ <div class="dlg-head"><div><h3>Angekommen …</h3><p class="muted" id="finSub" style="margin:2px 0 0;font-size:13.5px"></p></div><button type="button" class="btn ghost xbtn" data-act="fin-cancel" aria-label="Schließen">✕</button></div>
+ <div class="dlg-body" id="finBody"></div>
+</form></div>
+<input type="file" id="fileDone" hidden><!-- GPX der gefahrenen Etappe; ohne accept wie #fileGpx -->
 <div class="modal" id="mTrip" hidden><form onsubmit="return false" class="sform">
  <div class="dlg-head"><div><h3 id="tsTitle"></h3><p class="muted" id="tsSub" style="margin:2px 0 0;font-size:13.5px"></p></div><button type="button" class="btn ghost xbtn" data-act="ts-cancel" aria-label="Schließen">✕</button></div>
  <div class="dlg-body" id="tsBody"></div>
@@ -356,7 +371,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.6 „Es geht los“ · 06.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.7 „Zielkarte“ · 06.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -410,12 +425,18 @@ function fixPlace(o,base,stats){o=Object.assign(base,o&&typeof o==='object'?o:{}
 /* An- und Rückreise je Person (Schlüssel: E-Mail, ohne Anmeldung „ich“): m = Verkehrsmittel, s = Ticket offen/gebucht, n = eigene Notiz */
 const TXM=['zug','auto','rad','andere'],TXL={zug:'Zug',auto:'Auto',rad:'Rad',andere:'Andere'};
 function fixTix(o){const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const [k,v] of Object.entries(o)){if(!k||k.length>200||!v||typeof v!=='object'||Array.isArray(v))continue;const n=sStr(v.n,300),e={m:sOne(v.m,TXM,'zug'),s:sOne(v.s,['offen','gebucht'],'offen')};if(n)e.n=n;const ab=sTime(v.ab),an=sTime(v.an);if(ab)e.ab=ab;if(an)e.an=an;r[k.toLowerCase()]=e}return r}
+/* Gefahrene Werte je Etappe: d.done[Person] (E-Mail, ohne Anmeldung „ich“) oder d.done['*'] = von der Erstellerin für alle.
+   „Angekommen …“ je Person: t.fin[Person]. Jede Person ändert nur ihren Schlüssel – so mischt der Abgleich gleichzeitige Einträge. */
+const pObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),DSRC=['komoot','gpx','hand'],DSRCL={komoot:'Komoot',gpx:'GPX',hand:'von Hand'};
+function fixDone(o){const r={};if(pObj(o))for(const [k,v] of Object.entries(o)){if(!k||k.length>200||!pObj(v))continue;const e={km:sNum(v.km),min:sNum(v.min),up:sNum(v.up),dn:sNum(v.dn),src:sOne(v.src,DSRC,'hand')};
+ if(e.km==null||e.km<0)continue;const a=sAlt(v.alt);if(a)e.alt=a;const tr=sStr(v.tour,40);if(tr)e.tour=tr;r[k==='*'?'*':k.toLowerCase()]=e}return r}
+function fixFin(o){const r={};if(pObj(o))for(const [k,v] of Object.entries(o)){if(!k||k.length>200)continue;const x=sStr(v,3000).trim();if(x)r[k.toLowerCase()]=x}return r}
 function fixDay(d){d=d&&typeof d==='object'?d:{};d=Object.assign(newDay(sOne(d.type,['ride','rest','travel'],'ride')),d);d.type=sOne(d.type,['ride','rest','travel'],'ride');d.id=sId(d.id);delete d.sub;delete d.rooms;
  for(const k of ['from','to','diff','country','tour','note','gpx'])d[k]=sStr(d[k]);for(const k of ['km','min','up','dn','sLat','sLng','eLat','eLng'])d[k]=sNum(d[k]);d.go=sTime(d.go);d.alt=sAlt(d.alt);d.ll=sLL(d.ll);
- if(d.tix!==undefined){d.tix=fixTix(d.tix);if(!Object.keys(d.tix).length)delete d.tix}d.acc=fixPlace(d.acc,newAcc(),ASTAT);d.cands=(Array.isArray(d.cands)?d.cands:[]).map(c=>{c=fixPlace(c,newCand(),CSTAT);delete c.bdate;return c});return d}
+ if(d.tix!==undefined){d.tix=fixTix(d.tix);if(!Object.keys(d.tix).length)delete d.tix}if(d.done!==undefined){d.done=fixDone(d.done);if(d.type!=='ride'||!Object.keys(d.done).length)delete d.done}d.acc=fixPlace(d.acc,newAcc(),ASTAT);d.cands=(Array.isArray(d.cands)?d.cands:[]).map(c=>{c=fixPlace(c,newCand(),CSTAT);delete c.bdate;return c});return d}
 function fixTrip(t){t=Object.assign(newTrip(),t&&typeof t==='object'?t:{});t.id=sId(t.id);for(const k of ['name','komoot','notes','file','savedHash'])t[k]=sStr(t[k]);t.start=sDate(t.start);t.go=sTime(t.go)||'09:00';
  t.persons=sNum(t.persons)??2;t.rooms=sNum(t.rooms)??1;t.tents=sNum(t.tents)??1;t.tent=!!t.tent;t.savedAt=sNum(t.savedAt);
- t.days=(Array.isArray(t.days)?t.days:[]).map(fixDay);/* Eigene Aufgaben gibt es nicht mehr: alte Einträge werden beim Laden verworfen (leere Liste bleibt für ältere App-Versionen) */t.todos=[];return t}
+ t.days=(Array.isArray(t.days)?t.days:[]).map(fixDay);if(t.fin!==undefined){t.fin=fixFin(t.fin);if(!Object.keys(t.fin).length)delete t.fin}/* Eigene Aufgaben gibt es nicht mehr: alte Einträge werden beim Laden verworfen (leere Liste bleibt für ältere App-Versionen) */t.todos=[];return t}
 let S=load();
 function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.trips)){s.trips=s.trips.map(fixTrip);s.sync=fixSync(s.sync);if(s.prefs&&typeof s.prefs==='object'){const p=s.prefs;s.prefs={persons:sNum(p.persons),rooms:sNum(p.rooms),tent:!!p.tent,tents:sNum(p.tents),go:sTime(p.go)}}else delete s.prefs;if(EXAMPLE)s.trips.forEach(t=>t.days.forEach(d=>{const e=d.tour&&!d.alt&&EXAMPLE.days.find(x=>x.tour===d.tour);if(e){d.alt=e.alt;d.ll=e.ll}}));if(!s.trips.find(t=>t.id===s.active))s.active=s.trips[0]?.id||null;return s}}catch(e){}
  const t=EXAMPLE?[fixTrip(clone(EXAMPLE))]:[];return {v:2,active:t[0]?.id||null,trips:t,sync:{}}}
@@ -540,7 +561,7 @@ const tourUrl=id=>'https://www.komoot.com/de-de/tour/'+encodeURIComponent(id);
 const CPAL={'Deutschland':'#3a6b52','Österreich':'#c8473a','Italien':'#d9922b','Schweiz':'#7b5ea7','Frankreich':'#3f6fb5','Slowenien':'#2f8f8f','Liechtenstein':'#8a6d3b','Kroatien':'#b0485f'};
 const XPAL=['#5b7f9e','#9b6b3d','#6d8f3a','#a0527a','#4f8a7b','#8c6bb1'];
 function cColor(c){if(!c)return '#9aa39a';if(CPAL[c])return CPAL[c];let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))>>>0;return XPAL[h%XPAL.length]}
-let SEL=null,IO=null,LOCK=0,MAPSEL=null;
+let SEL=null,IO=null,LOCK=0,MAPSEL=null,ZON=false;
 /* Tag von Position from nach to verschieben; Ruhetag ohne Ort übernimmt den Ort davor; Hinweis bei gebuchten Nächten */
 function moveDay(t,from,to){to=Math.max(0,Math.min(t.days.length-1,to));if(from===to)return false;const before=t.days.map((d,i)=>[d,dayDate(t,i)]);
  const op=from>0?t.days[from-1]:null,opTo=op?(op.to||op.from||''):'',lr=t.days.filter(x=>x.type==='ride').pop(),lrTo=lr?lr.to||'':'';
@@ -564,11 +585,11 @@ function dragStart(card,x){const rail=$('#rail');if(!rail)return;DR={card,rail,f
 function dragMove(x){if(!DR)return;DR.x=x;const {card,rail}=DR,r=rail.getBoundingClientRect();
  if(x<r.left+48)rail.scrollLeft-=14;else if(x>r.right-48)rail.scrollLeft+=14;
  card.style.transform=`translateX(${x-DR.x0+rail.scrollLeft-DR.sl0}px) scale(1.03)`;
- const others=[...rail.querySelectorAll('.day:not(.start)')].filter(c=>c!==card);let to=0;others.forEach(c=>{const b=c.getBoundingClientRect();if(x>b.left+b.width/2)to++});DR.to=to;
+ const others=[...rail.querySelectorAll('.day:not(.start):not(.ziel)')].filter(c=>c!==card);let to=0;others.forEach(c=>{const b=c.getBoundingClientRect();if(x>b.left+b.width/2)to++});DR.to=to;
  others.forEach((c,k)=>{c.classList.toggle('ins-b',k===to);c.classList.toggle('ins-a',to===others.length&&k===others.length-1)})}
 function dragEnd(){if(!DR)return;const {card,rail,from,to}=DR;DR=null;NOCLICK=Date.now()+450;card.classList.remove('drag');card.style.transform='';rail.classList.remove('dragging');
  rail.querySelectorAll('.ins-b,.ins-a').forEach(c=>c.classList.remove('ins-b','ins-a'));const t=cur();if(t)moveDay(t,from,to)}
-const dragCard=e=>{const c=e.target.closest&&e.target.closest('#rail .day:not(.start)');return c&&!e.target.closest('a,button,input,select')?c:null};
+const dragCard=e=>{const c=e.target.closest&&e.target.closest('#rail .day:not(.start):not(.ziel)');return c&&!e.target.closest('a,button,input,select')?c:null};
 document.addEventListener('touchstart',e=>{const c=dragCard(e);if(!c||e.touches.length>1)return;const p=e.touches[0];clearTimeout(LP&&LP.h);LP={c,x:p.clientX,y:p.clientY,h:setTimeout(()=>{if(LP&&LP.c===c)dragStart(c,LP.x)},450)}},{passive:true});
 document.addEventListener('touchmove',e=>{const p=e.touches[0];if(DR){e.preventDefault();dragMove(p.clientX);return}if(LP&&Math.hypot(p.clientX-LP.x,p.clientY-LP.y)>8){clearTimeout(LP.h);LP=null}},{passive:false});
 document.addEventListener('touchend',()=>{if(LP){clearTimeout(LP.h);LP=null}if(DR)dragEnd()});
@@ -619,10 +640,10 @@ function ridgeSVG(t,sel){const R=rideList(t);if(!R.length)return '';const RW=100
 function readout(t,k){const T=totals(t);
  /* Startkarte aktiv (k==null): ganze Tour; Etappe aktiv: deren Werte */
  const R=rideList(t),r=k!=null&&R[k];
- if(r){const d=r.d,dt=dayDate(t,r.i);return {lbl:`Etappe ${k+1}`+(d.from||d.to?' · '+esc(d.from||'?')+' → '+esc(d.to||'?'):''),big:(d.km!=null?nf(d.km,1):'–')+'<sup>km</sup>',
+ if(r){const d=r.d,dt=dayDate(t,r.i);return {lbl:`Etappe ${k+1} · geplant`+(d.from||d.to?' · '+esc(d.from||'?')+' → '+esc(d.to||'?'):''),big:(d.km!=null?nf(d.km,1):'–')+'<sup>km</sup>',
   side:`<b>${IC.up} ${nf(d.up)} hm</b> · ${IC.dn} ${nf(d.dn)} hm<br>${[d.min?hm(d.min)+' h':'',dt?wdOf(dt).slice(0,2)+' '+dShort(dt):''].filter(Boolean).join(' · ')||'&nbsp;'}`}}
- return {lbl:'Gesamte Tour',big:nf(T.km,1)+'<sup>km</sup>',side:`<b>${IC.up} ${nf(T.up)} hm</b> · ${IC.dn} ${nf(T.dn)} hm<br>${T.rides} Etappe${T.rides===1?'':'n'} · ${T.nights} ${T.nights===1?'Nacht':'Nächte'}`};}
-function setSel(k){const t=cur();if(!t)return;SEL=k;const o=readout(t,k);$('#rLbl').innerHTML=o.lbl;$('#rKm').innerHTML=o.big;$('#rSide').innerHTML=o.side;const s=$('#ridge');if(s){s.innerHTML=ridgeSVG(t,k);ridgeShow(k,true)}MAPSEL=k;mapHi(k)}
+ return {lbl:ZON?'Gesamte Tour · geplant':'Gesamte Tour',big:nf(T.km,1)+'<sup>km</sup>',side:`<b>${IC.up} ${nf(T.up)} hm</b> · ${IC.dn} ${nf(T.dn)} hm<br>${T.rides} Etappe${T.rides===1?'':'n'} · ${T.nights} ${T.nights===1?'Nacht':'Nächte'}`};}
+function setSel(k){const t=cur();if(!t)return;SEL=k;if(k!=null)ZON=false;const o=readout(t,k);$('#rLbl').innerHTML=o.lbl;$('#rKm').innerHTML=o.big;$('#rSide').innerHTML=o.side;const s=$('#ridge');if(s){s.innerHTML=ridgeSVG(t,k);ridgeShow(k,true)}MAPSEL=k;mapHi(k)}
 function ridgeEdge(){const w=$('#rwrap');if(!w)return;const m=w.scrollWidth-w.clientWidth;w.classList.toggle('rs',m>1);w.classList.toggle('fl',w.scrollLeft>1);w.classList.toggle('fr',w.scrollLeft<m-1)}
 function ridgeShow(k,smooth){const w=$('#rwrap'),s=$('#ridge');if(!w||!s||k==null||w.scrollWidth-w.clientWidth<=1){ridgeEdge();return}const r=s.querySelector(`[data-rk="${k}"] rect`);if(!r)return;
  const u=s.clientWidth/s.viewBox.baseVal.width,x=(+r.getAttribute('x')+ +r.getAttribute('width')/2)*u,left=Math.max(0,Math.min(w.scrollWidth-w.clientWidth,x-w.clientWidth/2));
@@ -687,6 +708,62 @@ function miniSVG(d){const p=profOf(d),a=p.alt,mn=Math.min(...a),mx=Math.max(...a
 /* Startkarte: Start → Ziel, Gesamtwerte, Buchungsstand, Länder, Text „Es geht los …“ (= Beschreibung der Reise) */
 function countdown(first,last){if(!first)return '';const td=new Date().toLocaleDateString('sv-SE'),n=Math.round((new Date(first+'T12:00:00')-new Date(td+'T12:00:00'))/864e5);
  if(n>1)return 'noch '+n+' Tage';if(n===1)return 'morgen';if(n===0)return 'heute';if(last&&td<=last)return 'unterwegs · Tag '+(1-n);return ''}
+const todayIso=()=>new Date().toLocaleDateString('sv-SE');
+const isOwnerT=t=>!USER||ownerOf(t)===USER.id;
+/* Gefahrene Werte, die ich sehe: meine, sonst die der Erstellerin für alle */
+function doneOf(d){const X=d&&d.done;if(!X)return null;return X[meKey()]||X['*']||(USER?X.ich:null)||null}
+function doneSum(t){const R=rideList(t);let n=0;const v={km:0,min:0,up:0,dn:0};R.forEach(({d})=>{const g=doneOf(d);if(g)n++;const x=g||d;for(const k in v)v[k]+=num(x[k])||0});return {n,of:R.length,v}}
+function zielCard(t){const R=rideList(t),f=t.days.length?dayDate(t,0):'',l=t.days.length?dayDate(t,t.days.length-1):'',td=todayIso(),a=R[0].d.from,b=R[R.length-1].d.to,S_=doneSum(t),v=S_.v,T=totals(t);
+ const ph=!f||td<f?'geplant':l&&td<=l?'unterwegs':'geschafft ✓',F=t.fin||{},me=meKey();
+ const who=crew(t,{tix:F}),txt=e=>F[e]||(USER&&e===me?F.ich:'')||'';
+ return `<article class="day ziel" data-act="fin" data-k="-2" tabindex="0" role="button" aria-label="Ziel und „Angekommen …“ bearbeiten">
+ <div class="meta"><span>Ziel</span><span class="cd">${ph}</span></div>
+ <div class="dest">${b?esc(b).replace(/\//g,'/<wbr>'):'<span class="ph">Ziel offen</span>'}</div>
+ <div class="from">${[a?'aus '+esc(a):'',f?rangeTxt(f,l):''].filter(Boolean).join(' · ')}</div>
+ <div class="svals num${S_.n?'':' plan'}"><div><b>${nf(v.km,0)}</b><small>km</small></div><div><b>${v.min?Math.round(v.min/60):'–'}</b><small>${IC.time} h</small></div><div><b>${nf(v.up)}</b><small>${IC.up} hm</small></div><div><b>${nf(v.dn)}</b><small>${IC.dn} hm</small></div></div>
+ <div class="sline"><span><b>${S_.n}</b> von ${S_.of} Etappe${S_.of===1?'':'n'} gefahren${S_.n===0?' · noch geplante Werte':S_.n<S_.of?' · Rest geplant':''}</span></div>
+ ${T.countries.length?`<div class="sline">${T.countries.map(x=>`<span><i style="background:${cColor(x)}"></i>${esc(x)}</span>`).join('')}</div>`:''}
+ <div class="brief"><small>Angekommen …</small>${who.map(e=>{const x=txt(e);return `<div class="arr">${figHTML(figOfMail(e))}<div><b>${esc(whoName(e))}</b>${x?`<p>${esc(x)}</p>`:`<p class="ph">${e===me?'antippen zum Schreiben':'noch nichts geschrieben'}</p>`}</div></div>`}).join('')}</div>
+</article>`}
+/* Blatt „Gefahrene Tour“: Komoot-Tour, GPX-Datei oder von Hand; Erstellerin kann für alle eintragen */
+let GD=null;
+function gdDay(){const t=cur();return t&&GD?t.days.find(d=>d.id===GD.id):null}
+function gdKey(){return GD.who==='*'?'*':meKey()}
+function gdOpen(i){const t=cur(),d=t&&t.days[i];if(!d)return;const R=rideList(t),k=R.findIndex(r=>r.i===i),X=d.done||{};
+ GD={id:d.id,who:X[meKey()]||!X['*']||!isOwnerT(t)?'me':'*',mode:null,dirty:false};$('#gdTitle').textContent='Gefahrene Tour · Etappe '+(k+1);
+ const dt=dayDate(t,i);$('#gdSub').textContent=[d.from&&d.to?d.from+' → '+d.to:d.to||d.from||'',dt?wdOf(dt).slice(0,2)+' '+dShort(dt):''].filter(Boolean).join(' · ');gdRender();openM('mDone')}
+function gdRender(){const t=cur(),d=gdDay();if(!d){closeM('mDone');GD=null;return}const X=d.done||{},cur_=X[gdKey()],many=isOwnerT(t)&&crew(t,d).length>1;
+ const row=(act,ic,l,sm,cls)=>`<button type="button" class="row${cls?' '+cls:''}" data-act="${act}">${ic}${l}${sm?`<small>${sm}</small>`:''}</button>`,v=cur_||{km:d.km,min:d.min,up:d.up,dn:d.dn};
+ $('#gdBody').innerHTML=`${many?`<p class="lbl" style="margin:4px 0 0">Gilt für</p><div class="seg" role="group" aria-label="Gilt für"><button type="button" data-act="gd-who" data-v="me" aria-pressed="${GD.who==='me'}">Nur mich</button><button type="button" data-act="gd-who" data-v="*" aria-pressed="${GD.who==='*'}">Alle (Erstellerin)</button></div>`:''}
+ ${cur_?`<p class="gdnow num"><b>Eingetragen:</b> ${nf(cur_.km,1)} km · ${hm(cur_.min)} h · ${IC.up} ${nf(cur_.up)} hm · ${IC.dn} ${nf(cur_.dn)} hm (${DSRCL[cur_.src]})</p>`:''}
+ <div class="grp" style="margin-top:12px">${row('gd-komoot',IC.route,'Komoot-Tour übernehmen','Link einfügen')}
+ ${GD.mode==='komoot'?`<div style="padding:4px 14px 12px"><label class="f">Link zur gefahrenen Tour<input id="gdLink" value="${esc(cur_&&cur_.tour?tourUrl(cur_.tour):'')}" placeholder="https://www.komoot.com/de-de/tour/…"></label><button type="button" class="btn primary sm" id="gdKload" data-act="gd-kload" style="margin-top:8px">Übernehmen</button><p class="gnote" style="margin:6px 0 0">Die Tour muss in Komoot öffentlich sein.</p></div>`:''}
+ ${row('gd-gpx',IK.up,'GPX-Datei hochladen','Komoot, Garmin, Wahoo …')}${row('gd-hand',IK.edit,'Von Hand eintragen','km, Zeit, hm')}
+ ${GD.mode==='hand'?`<div style="padding:4px 14px 12px"><div class="gdf"><label class="f">km<input id="gdKm" inputmode="decimal" value="${v.km!=null?fIn(v.km):''}"></label><label class="f">Zeit (h:mm)<input id="gdMin" value="${v.min!=null?hm(v.min):''}" placeholder="5:30"></label>
+  <label class="f">↗ hm<input id="gdUp" inputmode="numeric" value="${v.up??''}"></label><label class="f">↘ hm<input id="gdDn" inputmode="numeric" value="${v.dn??''}"></label></div><button type="button" class="btn primary sm" data-act="gd-save" style="margin-top:10px">Speichern</button></div>`:''}
+ ${cur_?row('gd-del',IK.del,'Gefahrene Werte löschen','','danger'):''}</div>
+ <p class="gnote">Die geplanten Werte oben über den Karten bleiben stehen.${GD.who==='*'?' „Alle“ gilt für jede Person, die nichts Eigenes eingetragen hat.':''}</p>`}
+function gdSet(v){const t=cur(),d=gdDay();if(!d)return;d.done=d.done||{};d.done[gdKey()]=v;Object.assign(d,fixDay(d));save();closeM('mDone');GD=null;render();toast(`Gefahren: ${nf(v.km,1)} km, ${hm(v.min)} h, ↗ ${nf(v.up)} hm, ↘ ${nf(v.dn)} hm`)}
+function gdHand(){const km=num($('#gdKm').value),mt=$('#gdMin').value.trim(),m=toMin(mt)??(num(mt)!=null?Math.round(num(mt)*60):null);
+ if(km==null||km<0){$('#gdKm').classList.add('bad');$('#gdKm').focus();toast('Bitte die gefahrenen km eintragen.');return false}
+ const r=x=>{const n=num(x);return n==null?null:Math.round(n)};gdSet({km:Math.round(km*10)/10,min:m,up:r($('#gdUp').value),dn:r($('#gdDn').value),src:'hand'});return true}
+async function gdKomoot(){const ref=parseKomoot($('#gdLink').value);if(!ref||ref.kind!=='tour'){toast('Bitte einen Link zu einer Komoot-Tour (…/tour/123…) eintragen.');return}
+ const b=$('#gdKload');b.disabled=true;try{const k=(await komootTours(ref,x=>b.textContent=x))[0];gdSet({km:k.km,min:k.min,up:k.up,dn:k.dn,alt:k.alt,tour:ref.id,src:'komoot'})}
+ catch(e){toast('Laden fehlgeschlagen: '+e.message,6000);const x=$('#gdKload');if(x){x.disabled=false;x.textContent='Übernehmen'}}}
+async function gdGpx(f){if(!GD)return;try{const L=gpxStages(await f.text(),f.name);if(!L.length)throw new Error('keine Strecke gefunden');
+ const s_=k=>L.some(x=>x[k]!=null)?L.reduce((a,x)=>a+(x[k]||0),0):null;gdSet({km:Math.round(s_('km')*10)/10,min:s_('min'),up:s_('up'),dn:s_('dn'),alt:L.length===1?L[0].alt:null,src:'gpx'})}
+ catch(e){toast('GPX-Datei nicht lesbar: '+e.message,6000)}}
+function gdDel(){const d=gdDay();if(!d||!d.done)return;delete d.done[gdKey()];if(!Object.keys(d.done).length)delete d.done;save();closeM('mDone');GD=null;render();toast('Gefahrene Werte gelöscht.')}
+async function gdCancel(){if(GD&&GD.dirty&&GD.mode==='hand'){const v=await askSave('Gefahrene Werte speichern?');if(v==='save'){gdHand();return}if(v!=='drop')return}closeM('mDone');GD=null}
+/* Blatt „Angekommen …“: eigener Text, darunter die der anderen ungekürzt */
+let FIN=null;
+function finOpen(){const t=cur();if(!t)return;const R=rideList(t),F=t.fin||{},me=meKey(),mine=F[me]||(USER?F.ich:'')||'';FIN={v:mine};
+ $('#finSub').textContent=R.length&&R[R.length-1].d.to?'Ziel '+R[R.length-1].d.to:'';const O=crew(t,{tix:F}).filter(e=>e!==me&&F[e]);
+ $('#finBody').innerHTML=`<label class="f">Dein Text<textarea id="finTxt" rows="5" placeholder="Was war schön, was nehmen wir mit?">${esc(mine)}</textarea></label><button type="button" class="btn primary sm" data-act="fin-save" style="margin-top:10px">Speichern</button>
+ ${O.length?`<p class="lbl" style="margin-top:18px">Die anderen</p><div class="grp">${O.map(e=>`<div class="orow" style="align-items:flex-start">${figHTML(figOfMail(e))}<div class="nm">${esc(whoName(e))}<small style="display:block;white-space:pre-line;font-weight:400;font-size:14px;color:var(--ink);margin-top:2px">${esc(F[e])}</small></div></div>`).join('')}</div><p class="gnote">Jede Person schreibt ihren eigenen Text. Die anderen siehst du hier nur.</p>`:''}`;openM('mFin')}
+function finSave(){const t=cur();if(!t||!FIN)return;const v=$('#finTxt').value.trim(),me=meKey();t.fin=Object.assign({},t.fin);if(v)t.fin[me]=v.slice(0,3000);else delete t.fin[me];if(USER&&t.fin.ich&&me!=='ich')delete t.fin.ich;if(!Object.keys(t.fin).length)delete t.fin;
+ save();closeM('mFin');FIN=null;ZON=true;SEL=null;render();toast(v?'Gespeichert.':'Text gelöscht.')}
+async function finCancel(){if(FIN&&$('#finTxt')&&$('#finTxt').value.trim()!==FIN.v.trim()){const v=await askSave('Text speichern?');if(v==='save'){finSave();return}if(v!=='drop')return}closeM('mFin');FIN=null}
 function startCard(t){const T=totals(t),R=rideList(t),f=t.days.length?dayDate(t,0):'',l=t.days.length?dayDate(t,t.days.length-1):'',a=R[0].d.from,b=R[R.length-1].d.to;
  const c={g:0,o:0};t.days.forEach((d,i)=>{if(hasNight(t,i)&&d.acc.status!=='entfällt')['gebucht','spontan'].includes(d.acc.status)?c.g++:c.o++});
  return `<article class="day start" data-act="start" data-k="-1" tabindex="0" role="button" aria-label="Start und „Es geht los …“ bearbeiten">
@@ -704,7 +781,7 @@ function dayCard(t,d,i){const R=rideList(t),k=R.findIndex(r=>r.i===i),ride=k>=0,
  <div class="meta"><span>${ride?'Etappe '+(k+1):dayName(t,i)}${ride&&d.tour?`<a class="kmt" href="${tourUrl(d.tour)}" target="_blank" rel="noopener" aria-label="Etappe ${k+1} in Komoot öffnen" title="Etappe in Komoot">${IC.route}</a>`:''}</span><span>${date?wdOf(date).slice(0,2)+' '+dShort(date):'Tag '+(i+1)}</span></div>
  <div class="dest">${dest?esc(dest).replace(/\//g,'/<wbr>'):'<span class="ph">Ort offen</span>'}</div>
  <div class="from">${ride?(d.from?'aus '+esc(d.from):'<span class="ph">Start offen</span>'):esc(d.from&&d.to&&d.from!==d.to?d.from+' → '+d.to:'')}${d.country?' · '+esc(d.country):''}</div>
- ${ride?sunHTML(t,d,i):''}${ride?`<div class="stats num"><div><b>${d.km!=null?nf(d.km,1):'–'}</b><small>km</small></div><div><b>${hm(d.min)}</b><small>${IC.time} h</small></div><div><b>${nf(d.up)}</b><small>${IC.up} hm</small></div><div><b>${nf(d.dn)}</b><small>${IC.dn} hm</small></div></div>${d.km!=null?miniSVG(d):''}`:''}
+ ${ride?sunHTML(t,d,i):''}${ride?(()=>{const g=doneOf(d),v=g||d;return `${g?`<button type="button" class="gtag" data-act="done" data-i="${i}" aria-label="Gefahrene Werte ändern"><span>✓ Gefahren</span><small>${DSRCL[g.src]}${d.km!=null?' · geplant '+nf(d.km,1)+' km':''}</small></button>`:''}<div class="stats num"><div><b>${v.km!=null?nf(v.km,1):'–'}</b><small>km</small></div><div><b>${hm(v.min)}</b><small>${IC.time} h</small></div><div><b>${nf(v.up)}</b><small>${IC.up} hm</small></div><div><b>${nf(v.dn)}</b><small>${IC.dn} hm</small></div></div>${g&&g.alt?miniSVG({...d,alt:g.alt}):d.km!=null?miniSVG(d):''}${!g&&date&&date<=todayIso()?`<button type="button" class="upb" data-act="done" data-i="${i}">↥ Gefahrene Tour hochladen</button>`:''}`})():''}
  ${night?stayHTML(t,d,i):''}
  ${(()=>{const sh=night&&shiftOf(t,i);return sh?`<div class="note shift" role="status">${IC.warn} ${esc(shiftTxt(t,i,sh))}</div>`:''})()}
 </article>`}
@@ -835,7 +912,7 @@ function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();I
  ${R.length?`<div class="rwrap" id="rwrap"><svg id="ridge" viewBox="0 0 ${Math.round(1000*ridgeZ(R.length))} 250" style="--rz:${ridgeZ(R.length)}" role="img" aria-label="Höhenprofil der Tour, Etappe antippen"></svg></div><div class="legend">${countries.map(c=>`<span><i style="background:${cColor(c)}"></i>${esc(c)}</span>`).join('')}${R.some(r=>!(r.d.alt&&r.d.alt.length))?'<span>- - - geschätzt</span>':''}</div>`
   :`<div class="hint">Noch keine Etappen. ${parseKomoot(t.komoot)?'<button type="button" class="btn sm primary" data-act="sync">⟳ Aus Komoot übernehmen</button>':'<button type="button" class="btn sm primary" data-act="edit">Komoot-Link eintragen</button>'}</div>`}
  ${!R.length&&t.notes?`<p class="hint">${esc(t.notes)}</p>`:''}</div>
- ${R.length?`<div class="rail" id="rail">${startCard(t)}${t.days.map((d,i)=>d.type==='ride'?dayCard(t,d,i):'').join('')}</div>`:''}
+ ${R.length?`<div class="rail" id="rail">${startCard(t)}${t.days.map((d,i)=>d.type==='ride'?dayCard(t,d,i):'').join('')}${zielCard(t)}</div>`:''}
  ${R.length?`<section class="blk" id="route"><p class="lbl">Route</p><div class="sh"><h2>${R[0].d.from&&R[R.length-1].d.to?esc(R[0].d.from)+' → '+esc(R[R.length-1].d.to):'Die Route'}</h2>${safeUrl(t.komoot)?`<a class="pill" href="${esc(safeUrl(t.komoot))}" target="_blank" rel="noopener">Komoot ↗</a>`:''}</div><p class="rsum num">${T.rides} Etappe${T.rides===1?'':'n'} · ${nf(T.km,1)} km · ${IC.up} ${nf(T.up)} hm · ${IC.dn} ${nf(T.dn)} hm</p><div class="panel mpanel">${mapHTML(t)||'<p class="muted" style="padding:10px">Karte erscheint nach dem Komoot-Import.</p>'}</div><p class="fine">Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</p></section>`:''}
  <section class="blk" id="naechte"><p class="lbl">Nächte</p>
  ${N.length||t.days.some(d=>d.type==='travel')?nightsHTML(t,N,T)+xaddHTML(t)+(N.length?`
@@ -845,12 +922,12 @@ function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();I
  mapFit();layoutBadges();drawRelief();pagesRender();
 if(!$('#rail')){markOn();return}
  const rail=$('#rail');const pick=()=>{if(Date.now()<LOCK)return;const best=railPick(rail);
-  if(!best)return;rail.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===best));const k=+best.dataset.k,nk=k>=0?k:null;if(nk!==SEL)setSel(nk)};
+  if(!best)return;rail.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===best));const k=+best.dataset.k,nk=k>=0?k:null,z=k===-2;if(nk!==SEL||z!==ZON){ZON=z;setSel(nk)}};
  rail.addEventListener('scroll',()=>{clearTimeout(pick.h);pick.h=setTimeout(pick,90)},{passive:true});
- if(SEL!=null){const c=rail.querySelector(`.day[data-k="${SEL}"]`);if(c)rail.scrollLeft=c.offsetLeft-(rail.clientWidth-c.clientWidth)/2}markOn()}
+ const sc=SEL!=null?rail.querySelector(`.day[data-k="${SEL}"]`):ZON?rail.querySelector('.day.ziel'):null;if(sc)rail.scrollLeft=sc.offsetLeft-(rail.clientWidth-sc.clientWidth)/2;markOn()}
 /* Aktive Karte: am Anfang der Leiste die erste (z. B. Anreise), sonst die nächst der Mitte */
-function railPick(r){const C=[...r.querySelectorAll('.day')];if(!C.length)return null;if(r.scrollLeft<=2)return C[0];const mid=r.scrollLeft+r.clientWidth/2;let best=null,bd=1e9;C.forEach(c=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=c}});return best}
-function markOn(){const r=$('#rail');if(!r)return;const k=SEL==null?null:SEL;let tgt=k!=null?r.querySelector(`.day[data-k="${k}"]`):null;
+function railPick(r){const C=[...r.querySelectorAll('.day')];if(!C.length)return null;if(r.scrollLeft<=2)return C[0];if(r.scrollLeft>=r.scrollWidth-r.clientWidth-2)return C[C.length-1];const mid=r.scrollLeft+r.clientWidth/2;let best=null,bd=1e9;C.forEach(c=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=c}});return best}
+function markOn(){const r=$('#rail');if(!r)return;const k=SEL==null?null:SEL;let tgt=k!=null?r.querySelector(`.day[data-k="${k}"]`):ZON?r.querySelector('.day.ziel'):null;
  if(!tgt)tgt=railPick(r);
  r.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===tgt))}
 const WDS=['So','Mo','Di','Mi','Do','Fr','Sa'];
@@ -1399,7 +1476,7 @@ function figSave(){if(!USER||!FE)return;const i=$('#fNick');PROF[USER.id]={e:USE
 /* ---------- Ereignisse ---------- */
 /* Ungespeicherte Eingaben in Assistent und Tag-Fenster: beim Schließen nachfragen */
 const DIRTY_W=/^w-(add|del|up|down|import|gpx)$/,DIRTY_D=/^(c-(add|del|take)|d-rebook|addr-take|d-load|tx)$/;
-function markDirty(el){if(!el||!el.closest)return;if(W&&el.closest('#mWiz'))W.dirty=1;if(D&&el.closest('#mDay'))D.dirty=1}
+function markDirty(el){if(!el||!el.closest)return;if(GD&&el.closest('#mDone'))GD.dirty=true;if(W&&el.closest('#mWiz'))W.dirty=1;if(D&&el.closest('#mDay'))D.dirty=1}
 document.addEventListener('input',e=>markDirty(e.target),true);document.addEventListener('change',e=>markDirty(e.target),true);
 /* Rückfrage bei ungespeicherten Änderungen: Speichern, Verwerfen oder weiter bearbeiten */
 let ASK=null;
@@ -1411,7 +1488,7 @@ async function wizCancel(){if(W&&W.dirty){const v=await askSave('Änderungen an 
 async function dayCancel(){if(D&&D.dirty){const v=await askSave('Änderungen an diesem Tag speichern?');if(v==='save'){daySave();return}if(v!=='drop')return}closeM('mDay');D=null}
 function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.test(a))D.dirty=1;
  switch(a){
- case 'new':wizOpen('new');break;case 'edit':if(t)wizOpen('edit');break;case 'start':if(t){wizOpen('edit');setTimeout(()=>{const n=$('#wNotes');if(n){n.focus({preventScroll:true});n.scrollIntoView({block:'center'})}},60)}break;
+ case 'new':wizOpen('new');break;case 'edit':if(t)wizOpen('edit');break;case 'done':gdOpen(+el.dataset.i);break;case 'gd-cancel':gdCancel();break;case 'gd-who':GD.who=el.dataset.v;gdRender();break;case 'gd-komoot':GD.mode=GD.mode==='komoot'?null:'komoot';gdRender();if(GD.mode)$('#gdLink').focus();break;case 'gd-hand':GD.mode=GD.mode==='hand'?null:'hand';GD.dirty=false;gdRender();if(GD.mode)$('#gdKm').focus();break;case 'gd-save':gdHand();break;case 'gd-kload':gdKomoot();break;case 'gd-gpx':$('#fileDone').click();break;case 'gd-del':gdDel();break;case 'fin':finOpen();break;case 'fin-save':finSave();break;case 'fin-cancel':finCancel();break;case 'start':if(t){wizOpen('edit');setTimeout(()=>{const n=$('#wNotes');if(n){n.focus({preventScroll:true});n.scrollIntoView({block:'center'})}},60)}break;
  case 'ask':askEnd(el.dataset.v);break;
  case 'w-cancel':wizCancel();break;case 'w-next':wizNext();break;case 'w-back':wizRead();W.step--;wizRender();break;case 'w-save':wizSave();break;case 'w-import':wizImport();break;case 'w-gpx':wizRead();$('#fileGpx').click();break;
  case 'w-add':wizRead();W.t.days.push(newDay(el.dataset.type));frameDays(W.t);wizRender();break;
@@ -1457,6 +1534,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('#ridge [data-rk]
  if(e.target.closest('a,input[type=checkbox]')&&el.dataset.act==='day')return;e.preventDefault();try{act(el.dataset.act,el)}catch(err){console.error(err);toast('Fehler: '+err.message,6000)}});
 document.addEventListener('change',e=>{if(e.target.id==='fileImp'&&e.target.files[0]){importJSON(e.target.files[0]);e.target.value=''}
  else if(e.target.id==='fileGpx'&&e.target.files.length){const f=[...e.target.files];e.target.value='';wizGpx(f)}
+ else if(e.target.id==='fileDone'&&e.target.files.length){const f=e.target.files[0];e.target.value='';gdGpx(f)}
  else if(e.target.id==='wName'){e.target.classList.remove('bad');if(W)W.autoName=false}
  else if(e.target.id==='aStatus'&&e.target.value==='Idee'&&D){dayRead();const a=D.d.acc,F=['name','addr','link','pp','bf','by','kind'];
   if(a.name||a.link||a.addr||a.pp!=null){D.d.cands.push(Object.assign(newCand(),Object.fromEntries(F.map(f=>[f,a[f]])),{status:'Idee'}));toast(`„${a.name||'Unterkunft'}“ ist wieder Option.`)}
@@ -1487,6 +1565,8 @@ document.addEventListener('focusin',e=>{const el=e.target;if(!el.getBoundingClie
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-act][role=button]:not(button)')){e.preventDefault();try{act(e.target.dataset.act,e.target)}catch(err){console.error(err);toast('Fehler: '+err.message,6000)}return}
  if(e.key==='Escape'&&$('#mAsk')){askEnd('back');return}
  if(e.key==='Escape'&&$('#pMenu')){pmClose();$('#tName').focus();return}
+ if(e.key==='Escape'&&!$('#mDone').hidden){gdCancel();return}
+ if(e.key==='Escape'&&!$('#mFin').hidden){finCancel();return}
  if(e.key==='Escape'&&!$('#mTrip').hidden){closeM('mTrip');return}
  if(e.key==='Escape'&&!$('#mFig').hidden){closeM('mFig');FE=null;return}
  if(e.key==='Escape'&&!$('#mAuth').hidden){closeM('mAuth');return}
