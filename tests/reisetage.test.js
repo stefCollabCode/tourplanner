@@ -45,6 +45,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Leiste ohne Reisetage',(await A.$$('#rail .day.travel')).length===0&&(await A.$$('#rail .day.ride')).length===2);
  const rows=()=>A.$$eval('#naechte .nrow',x=>x.map(e=>(e.classList.contains('xrow')?'X:':'N:')+e.querySelector('.dd').textContent+' '+e.querySelector('.tx b').textContent));
  chk('Liste: Anreise, Nächte, Rückreise',JSON.stringify(await rows())===JSON.stringify(['X:Fr9 Anreise','N:Fr9 Hotel Zugspitze','N:Sa10 Unterkunft suchen','N:So11 Unterkunft suchen','X:Mo12 Rückreise']),await rows());
+ chk('Route: Summe unter der Karte',(await A.textContent('#route .rsum')).replace(/\s+/g,' ').trim()==='2 Etappen · 150,0 km · bergauf 2.750 hm · bergab 2.300 hm',await A.textContent('#route .rsum'));
  chk('Gesamt mit ↘ hm',/2\.300 hm/.test(await A.textContent('#rSide')),await A.textContent('#rSide'));
  chk('Statistik zählt nur Nächte',/^1gebucht0angefragt2offen/.test((await A.textContent('.nstat')).replace(/\s/g,'')),await A.textContent('.nstat'));
  await A.click('#naechte .xrow');await A.waitForSelector('#mDay:not([hidden])');await A.click('[data-act=tx][data-v=zug]');await A.click('[data-act=tx][data-v=gebucht]');await A.fill('#dTixN','ICE 8:12');await A.click('[data-act=d-save]');
