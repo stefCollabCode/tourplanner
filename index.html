@@ -159,6 +159,15 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 .nrow .tx{flex:1;min-width:0}.nrow .tx b{display:block;font-size:16.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nrow .tx small{color:var(--mut);font-size:14px}
 .st{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto}.st.ok{color:var(--dot-ok);background:color-mix(in srgb,var(--dot-ok) 14%,transparent)}.st.req{color:var(--dot-req);background:color-mix(in srgb,var(--dot-req) 15%,transparent)}.st.open{color:var(--dot-open);background:color-mix(in srgb,var(--dot-open) 12%,transparent)}.st.idea{color:var(--mut);background:var(--paper2)}
 #naechte details.det{margin-top:14px}
+.xrow{background:color-mix(in srgb,var(--paper2) 55%,var(--card));align-items:flex-start}.xrow .dd{padding-top:2px}.xrow .tx b{white-space:normal}
+.mode{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 6px;margin-left:6px;vertical-align:2px}.mode svg{width:15px;height:15px}
+.pp{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}.pp span{position:relative;display:inline-flex}.pp .fig{width:26px;height:26px}.pp i{position:absolute;right:-4px;bottom:-3px;width:15px;height:15px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:900;font-style:normal;color:#fff;box-shadow:0 0 0 2px var(--card)}.pp i.ok{background:var(--dot-ok)}.pp i.op{background:var(--card);border:2.5px solid var(--dot-open)}.pp i.sf{background:var(--ink)}.pp i svg{width:10px;height:10px}
+.xrow .rt{display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-top:2px}.xrow .rt small{font-size:11.5px;color:var(--mut);white-space:nowrap}.xrow>svg.chev{margin-top:4px}
+.xadd{display:flex;gap:8px;margin:10px 4px 0}
+.tix .seg{margin:6px 0 10px}.tix .seg button{display:flex;align-items:center;justify-content:center;gap:5px}.tix .seg svg{width:16px;height:16px}.tix .grp{margin-top:6px}.tix .lbl{margin:14px 4px 4px}
+.orow{display:flex;align-items:center;gap:12px;padding:11px 14px}.orow+.orow{border-top:1px solid var(--line)}.orow .fig{width:32px;height:32px}.orow .nm{flex:1;font-weight:600;min-width:0}.orow .nm small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.pmenu{position:fixed;z-index:60;width:min(320px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px);border-radius:22px;box-shadow:0 20px 50px -12px rgba(23,32,27,.45),inset 0 0 0 1px var(--line)}
+.pmenu button{display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);text-align:left;cursor:pointer}.pmenu button+button{border-top:1px solid var(--line)}.pmenu button:active{background:var(--paper2)}.pmenu .ck{width:18px;flex:0 0 18px;color:var(--acc)}.pmenu .ck svg{width:18px;height:18px}.pmenu span{flex:1;min-width:0}.pmenu b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pmenu small{display:block;color:var(--mut);font-size:13px}.pmenu .past{opacity:.55}.pmenu .sep{border-top:6px solid var(--paper2)!important}.pmenu button>svg{width:20px;height:20px;margin-left:auto;flex:0 0 20px}
 .mhd{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:16px 16px 8px}
 /* Konto */
 .row.center{justify-content:center;color:var(--danger)}.row .lnk{margin-left:auto;color:var(--acc-tx);font-weight:700;font-size:15px}
@@ -276,7 +285,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <body>
 <svg id="topo" aria-hidden="true"></svg>
 <header class="top">
- <div class="tt"><button type="button" class="tsel" id="tName" data-act="pg-trips" aria-label="Reisen anzeigen">Keine Reise</button><small id="tDates"></small></div>
+ <div class="tt"><button type="button" class="tsel" id="tName" data-act="tmenu" aria-haspopup="menu" aria-expanded="false" aria-label="Reise wechseln">Keine Reise</button><small id="tDates"></small></div>
 </header>
 <main id="app"></main>
 
@@ -331,7 +340,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Gruppetto · Version 7.5 „Mischung“ · 05.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Gruppetto · Version 7.6 „Mischung 2“ · 06.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -382,9 +391,12 @@ const sAlt=a=>Array.isArray(a)&&a.length>1&&a.length<=5000&&a.every(fin)?a:null;
 const sLL=a=>Array.isArray(a)&&a.length>1&&a.length<=5000&&a.every(q=>Array.isArray(q)&&q.length===2&&q.every(fin))?a:null;
 function fixPlace(o,base,stats){o=Object.assign(base,o&&typeof o==='object'?o:{});for(const k of ['name','addr','link','by'])o[k]=sStr(o[k]);o.pp=sNum(o.pp);o.bf=sOne(o.bf,['','ja','nein'],'');o.kind=sOne(o.kind,['','camp'],'');o.status=sOne(o.status,stats,stats[0]);
  delete o.storno;delete o.note;if(o.bdate!==undefined){const b=sDate(o.bdate);if(b)o.bdate=b;else delete o.bdate}return o}
+/* An- und Rückreise je Person (Schlüssel: E-Mail, ohne Anmeldung „ich“): m = Verkehrsmittel, s = Ticket offen/gebucht, n = eigene Notiz */
+const TXM=['zug','auto','rad','andere'],TXL={zug:'Zug',auto:'Auto',rad:'Rad',andere:'Andere'};
+function fixTix(o){const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const [k,v] of Object.entries(o)){if(!k||k.length>200||!v||typeof v!=='object'||Array.isArray(v))continue;const n=sStr(v.n,300),e={m:sOne(v.m,TXM,'zug'),s:sOne(v.s,['offen','gebucht'],'offen')};if(n)e.n=n;r[k.toLowerCase()]=e}return r}
 function fixDay(d){d=d&&typeof d==='object'?d:{};d=Object.assign(newDay(sOne(d.type,['ride','rest','travel'],'ride')),d);d.type=sOne(d.type,['ride','rest','travel'],'ride');d.id=sId(d.id);delete d.sub;delete d.rooms;
  for(const k of ['from','to','diff','country','tour','note','gpx'])d[k]=sStr(d[k]);for(const k of ['km','min','up','dn','sLat','sLng','eLat','eLng'])d[k]=sNum(d[k]);d.go=sTime(d.go);d.alt=sAlt(d.alt);d.ll=sLL(d.ll);
- d.acc=fixPlace(d.acc,newAcc(),ASTAT);d.cands=(Array.isArray(d.cands)?d.cands:[]).map(c=>{c=fixPlace(c,newCand(),CSTAT);delete c.bdate;return c});return d}
+ if(d.tix!==undefined){d.tix=fixTix(d.tix);if(!Object.keys(d.tix).length)delete d.tix}d.acc=fixPlace(d.acc,newAcc(),ASTAT);d.cands=(Array.isArray(d.cands)?d.cands:[]).map(c=>{c=fixPlace(c,newCand(),CSTAT);delete c.bdate;return c});return d}
 function fixTrip(t){t=Object.assign(newTrip(),t&&typeof t==='object'?t:{});t.id=sId(t.id);for(const k of ['name','komoot','notes','file','savedHash'])t[k]=sStr(t[k]);t.start=sDate(t.start);t.go=sTime(t.go)||'09:00';
  t.persons=sNum(t.persons)??2;t.rooms=sNum(t.rooms)??1;t.tents=sNum(t.tents)??1;t.tent=!!t.tent;t.savedAt=sNum(t.savedAt);
  t.days=(Array.isArray(t.days)?t.days:[]).map(fixDay);t.todos=(Array.isArray(t.todos)?t.todos:[]).filter(x=>x&&typeof x==='object').map(x=>({id:sId(x.id),text:sStr(x.text,500),done:!!x.done}));return t}
@@ -604,7 +616,7 @@ function ridgeSVG(t,sel){const R=rideList(t);if(!R.length)return '';const RW=100
  if(hp)body+=`<circle cx="${hp.x}" cy="${hp.y}" r="${sm?3.5*F:5}" fill="var(--acc)" pointer-events="none"/><text x="${hp.x+(hp.x>RW-120?-9:9)}" y="${hp.y-6}" text-anchor="${hp.x>RW-120?'end':'start'}" font-size="${sm?11*F:13}" font-weight="800" fill="var(--acc-tx)" pointer-events="none">${nf(hp.a)} m</text>`;
  return h+'</defs>'+body}
 function readout(t,sel){const T=totals(t),R=rideList(t);
- if(sel==null||!R[sel])return {lbl:'Gesamte Tour',big:nf(T.km,1)+'<sup>km</sup>',side:`<b>${IC.up} ${nf(T.up)} hm</b> · ${T.rides} Etappe${T.rides===1?'':'n'} · ${T.nights} ${T.nights===1?'Nacht':'Nächte'}`};
+ if(sel==null||!R[sel])return {lbl:'Gesamte Tour',big:nf(T.km,1)+'<sup>km</sup>',side:`<b>${IC.up} ${nf(T.up)} hm</b> · ${IC.dn} ${nf(T.dn)} hm<br>${T.rides} Etappe${T.rides===1?'':'n'} · ${T.nights} ${T.nights===1?'Nacht':'Nächte'}`};
  const r=R[sel].d;return {lbl:`Etappe ${sel+1} · ${dayLabel(t,R[sel].i)}`,big:nf(r.km,1)+'<sup>km</sup>',side:`<b>${IC.up} ${nf(r.up)} hm</b> · ${IC.dn} ${nf(r.dn)} hm<br>${IC.time} ${hm(r.min)} h${r.diff?' · '+esc(r.diff):''}${r.alt&&r.alt.length?'':' · Profil geschätzt'}`}}
 function setSel(k){const t=cur();if(!t)return;SEL=k;const o=readout(t,k);$('#rLbl').textContent=o.lbl;$('#rKm').innerHTML=o.big;$('#rSide').innerHTML=o.side;const s=$('#ridge');if(s){s.innerHTML=ridgeSVG(t,k);ridgeShow(k,true)}MAPSEL=k;mapHi(k)}
 function ridgeEdge(){const w=$('#rwrap');if(!w)return;const m=w.scrollWidth-w.clientWidth;w.classList.toggle('rs',m>1);w.classList.toggle('fl',w.scrollLeft>1);w.classList.toggle('fr',w.scrollLeft<m-1)}
@@ -805,11 +817,11 @@ function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();I
  ${R.length?`<div class="rwrap" id="rwrap"><svg id="ridge" viewBox="0 0 ${Math.round(1000*ridgeZ(R.length))} 250" style="--rz:${ridgeZ(R.length)}" role="img" aria-label="Höhenprofil der Tour, Etappe antippen"></svg></div><div class="legend">${countries.map(c=>`<span><i style="background:${cColor(c)}"></i>${esc(c)}</span>`).join('')}${R.some(r=>!(r.d.alt&&r.d.alt.length))?'<span>- - - geschätzt</span>':''}</div>`
   :`<div class="hint">Noch keine Etappen. ${parseKomoot(t.komoot)?'<button type="button" class="btn sm primary" data-act="sync">⟳ Aus Komoot übernehmen</button>':'<button type="button" class="btn sm primary" data-act="edit">Komoot-Link eintragen</button>'}</div>`}
  ${t.notes?`<p class="hint">${esc(t.notes)}</p>`:''}</div>
- <div class="rail" id="rail">${t.days.map((d,i)=>dayCard(t,d,i)).join('')}<div class="addcard"><button type="button" class="btn sm" data-act="add-day" data-type="ride">+ Etappe</button><button type="button" class="btn sm" data-act="add-day" data-type="rest">+ Ruhetag</button><button type="button" class="btn sm" data-act="add-day" data-type="travel">+ Reisetag</button></div></div>
+ <div class="rail" id="rail">${t.days.map((d,i)=>d.type==='travel'?'':dayCard(t,d,i)).join('')}<div class="addcard"><button type="button" class="btn sm" data-act="add-day" data-type="ride">+ Etappe</button><button type="button" class="btn sm" data-act="add-day" data-type="rest">+ Ruhetag</button></div></div>
  ${R.length?`<section class="blk" id="route"><p class="lbl">Route</p><div class="sh"><h2>${R[0].d.from&&R[R.length-1].d.to?esc(R[0].d.from)+' → '+esc(R[R.length-1].d.to):'Die Route'}</h2>${safeUrl(t.komoot)?`<a class="pill" href="${esc(safeUrl(t.komoot))}" target="_blank" rel="noopener">Komoot ↗</a>`:''}</div><div class="panel mpanel">${mapHTML(t)||'<p class="muted" style="padding:10px">Karte erscheint nach dem Komoot-Import.</p>'}</div><p class="fine">Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</p></section>`:''}
  <section class="blk" id="naechte"><p class="lbl">Nächte</p>
- ${N.length?nightsHTML(t,N,T)+`
- <details class="det panel"><summary>Kostenaufstellung</summary><div class="tscroll">${costTable(t,T)}</div></details>`:'<p class="muted">Noch keine Nächte geplant.</p>'}</section>
+ ${N.length||t.days.some(d=>d.type==='travel')?nightsHTML(t,N,T)+(N.length?`
+ <details class="det panel"><summary>Kostenaufstellung</summary><div class="tscroll">${costTable(t,T)}</div></details>`:''):'<p class="muted">Noch keine Nächte geplant.</p>'}${xaddHTML(t)}</section>
  <section class="blk" id="todo"><p class="lbl">Planungsstand</p>
  <ul class="todo">${op.map(x=>`<li class="${x.soft?'soft':x.req?'req':''}" ${x.i!=null?`data-act="day" data-i="${x.i}" tabindex="0" role="button"`:x.edit?'data-act="edit" tabindex="0" role="button"':''}><i class="ring"></i><div><b>${esc(x.b)}</b>${x.s?`<span>${esc(x.s)}</span>`:''}</div></li>`).join('')}
  ${t.todos.map(x=>`<li class="${x.done?'done':''}"><label class="ck"><input type="checkbox" data-todo="${esc(x.id)}"${x.done?' checked':''} aria-label="erledigt"><i class="ring"></i></label><div><b>${esc(x.text)}</b></div><button type="button" class="x" data-act="todo-del" data-id="${esc(x.id)}" aria-label="Aufgabe löschen">✕</button></li>`).join('')}</ul>
@@ -829,13 +841,35 @@ function markOn(){const r=$('#rail');if(!r)return;const k=SEL==null?null:SEL;let
 const WDS=['So','Mo','Di','Mi','Do','Fr','Sa'];
 function nightsHTML(t,N,T){const c={gebucht:0,angefragt:0,offen:0};N.forEach(({d})=>{const st=d.acc.status;if(st in c)c[st]++});
  const cls={gebucht:'ok',angefragt:'req',offen:'open',spontan:'idea'};let mon='',h='';
- N.forEach(({d,i})=>{const iso=dayDate(t,i),a=d.acc,m=iso?MON[+iso.slice(5,7)-1]+' '+iso.slice(0,4):'';
+ t.days.forEach((d,i)=>{const tr=d.type==='travel';if(!tr&&!hasNight(t,i))return;const iso=dayDate(t,i),a=d.acc,m=iso?MON[+iso.slice(5,7)-1]+' '+iso.slice(0,4):'';
   if(m!==mon){if(h)h+='</div>';h+=(m?`<p class="mhd">${m}</p>`:'')+'<div class="grp">';mon=m||' '}
   const dt=iso?new Date(iso+'T12:00:00'):null,place=d.to||d.from||'';
+  if(tr)h+=trvRow(t,d,i,dt);if(!hasNight(t,i))return;
   h+=`<div class="nrow" data-act="day" data-i="${i}" role="button" tabindex="0" aria-label="${esc((a.name||'Unterkunft')+' '+place)} bearbeiten"><div class="dd">${dt?`<small>${WDS[dt.getDay()]}</small><b>${dt.getDate()}</b>`:`<small>Nacht</small><b>${i+1}</b>`}</div>
    <div class="tx"><b>${a.name?esc(a.name):a.status==='spontan'?'Vor Ort suchen':'Unterkunft suchen'}</b><small>${esc([place,a.pp!=null?nf(num(a.pp),0)+' € p. P.':''].filter(Boolean).join(' · '))}</small></div><span class="st ${cls[a.status]||'open'}">${esc(a.status)}</span>${IK.chev}</div>`});
  if(h)h+='</div>';
  return `<div class="grp nstat"><div><b style="color:var(--dot-ok)">${c.gebucht}</b><small>gebucht</small></div><div><b style="color:var(--dot-req)">${c.angefragt}</b><small>angefragt</small></div><div><b style="color:var(--dot-open)">${c.offen}</b><small>offen</small></div><div><b>${nf(T.total,0)} €</b><small>${nf(T.pp,0)} € p. P.</small></div></div>${h}${T.missingPrice?`<p class="gnote">${T.missingPrice} ${T.missingPrice===1?'Nacht':'Nächte'} noch ohne Preis.</p>`:''}`}
+/* Reisetage in der Nächte-Liste: Datum wie die Nächte, eigenes Verkehrsmittel und Ticket, darunter alle Mitfahrenden */
+const meKey=()=>USER?String(USER.email||'').toLowerCase():'ich';
+function crew(t,d){const me=meKey(),o=ownerOf(t),oe=USER&&o===USER.id?me:o&&PROF[o]?PROF[o].e:'';
+ const L=[...new Set([oe,...(MEMS[t.id]||[]),...Object.keys(d&&d.tix||{}).filter(k=>k!=='ich')].filter(Boolean).map(e=>String(e).toLowerCase()))];if(!L.includes(me))L.unshift(me);return L}
+const whoName=e=>e==='ich'?'Du':nameOfMail(e);
+function tixBadge(x){return !x?'<i class="op"></i>':x.m==='auto'||x.m==='rad'?`<i class="sf">${IK[x.m]}</i>`:x.s==='gebucht'?'<i class="ok">✓</i>':'<i class="op"></i>'}
+function tixTxt(x){return !x?'noch nichts eingetragen':TXL[x.m]+(x.m==='auto'?' · fährt selbst':x.m==='rad'?' · fährt mit dem Rad':x.s==='gebucht'?' · Ticket gebucht':' · Ticket offen')}
+function trvRow(t,d,i,dt){const me=meKey(),X=d.tix||{},mine=X[me]||(USER?X.ich:null),sf=mine&&(mine.m==='auto'||mine.m==='rad');const C=crew(t,d);
+ const sub=[d.from&&d.to&&d.from!==d.to?d.from+' → '+d.to:d.to||d.from||'',d.note].filter(Boolean).join(' · ');
+ return `<div class="nrow xrow" data-act="day" data-i="${i}" role="button" tabindex="0" aria-label="${esc(dayName(t,i))} bearbeiten"><div class="dd">${dt?`<small>${WDS[dt.getDay()]}</small><b>${dt.getDate()}</b>`:`<small>Tag</small><b>${i+1}</b>`}</div>
+  <div class="tx"><b>${esc(dayName(t,i))}${mine?`<span class="mode">${IK[mine.m]||''}${TXL[mine.m]}</span>`:''}</b>${sub?`<small>${esc(sub)}</small>`:''}
+  ${C.length>1?`<div class="pp">${C.map(e=>`<span title="${esc(whoName(e)+': '+tixTxt(X[e]))}">${figHTML(figOfMail(e))}${tixBadge(X[e])}</span>`).join('')}</div>`:''}</div>
+  <div class="rt">${sf?`<span class="st idea">kein Ticket</span>`:`<span class="st ${mine&&mine.s==='gebucht'?'ok':'open'}">${mine&&mine.s==='gebucht'?'gebucht':'offen'}</span>`}<small>${mine?sf?'du fährst selbst':'dein Ticket':({Anreise:'deine Anreise',Rückreise:'deine Rückreise'})[dayName(t,i)]||'deine Fahrt'}</small></div>${IK.chev}</div>`}
+function xaddHTML(t){const r=t.days.map((d,j)=>d.type==='ride'?j:-1).filter(j=>j>=0);if(!t.days.length)return '';
+ const a=!t.days.slice(0,r.length?r[0]:t.days.length).some(d=>d.type==='travel'),b=r.length&&!t.days.slice(r[r.length-1]+1).some(d=>d.type==='travel');
+ return a||b?`<div class="xadd">${a?'<button type="button" class="btn sm" data-act="add-trv" data-v="a">+ Anreise</button>':''}${b?'<button type="button" class="btn sm" data-act="add-trv" data-v="r">+ Rückreise</button>':''}</div>`:''}
+function tixHTML(t,d){const me=meKey(),X=d.tix||{},x=X[me],sf=x&&(x.m==='auto'||x.m==='rad'),O=crew(t,d).filter(e=>e!==me);
+ return `<div class="s4 tix"><p class="lbl">Deine ${esc(dayName(t,D.i))}</p><div class="seg" role="group" aria-label="Verkehrsmittel">${TXM.map(k=>`<button type="button" data-act="tx" data-k="m" data-v="${k}" aria-pressed="${!!x&&x.m===k}">${IK[k]||''}${TXL[k]}</button>`).join('')}</div>
+ ${x&&!sf?`<div class="seg" role="group" aria-label="Ticket"><button type="button" data-act="tx" data-k="s" data-v="offen" aria-pressed="${x.s==='offen'}">Ticket offen</button><button type="button" data-act="tx" data-k="s" data-v="gebucht" aria-pressed="${x.s==='gebucht'}">gebucht</button></div>`:''}
+ ${x?`<label class="f"><input id="dTixN" value="${esc(x.n||'')}" placeholder="Deine Notiz, z. B. Zug 8:12 ab München Hbf" aria-label="Deine Notiz"></label>`:''}
+ ${O.length?`<p class="lbl">Die anderen</p><div class="grp">${O.map(e=>{const y=X[e],ys=y&&(y.m==='auto'||y.m==='rad');return `<div class="orow">${figHTML(figOfMail(e))}<div class="nm">${esc(whoName(e))}<small>${esc(y?TXL[y.m]+(y.m==='auto'?' · fährt selbst':y.m==='rad'?' · mit dem Rad':'')+(y.n?' · '+y.n:''):'noch nichts eingetragen')}</small></div>${y&&!ys?`<span class="st ${y.s==='gebucht'?'ok':'open'}">${y.s==='gebucht'?'gebucht':'offen'}</span>`:''}</div>`}).join('')}</div><p class="gnote">Jede Person trägt ihre eigene ${esc(dayName(t,D.i))} ein. Die anderen siehst du hier nur.</p>`:''}</div>`}
 function costTable(t,T){const rows=t.days.map((d,i)=>({d,i})).filter(x=>hasNight(t,x.i));
  return `<table><thead><tr><th>Nacht</th><th>Ort</th><th>Unterkunft</th>${t.tent?'<th>Art</th>':''}<th><span class="sr">Status</span></th><th class="r">p. P.</th><th class="r">gesamt</th></tr></thead><tbody>${rows.map(({d,i})=>{const a=d.acc;return `<tr data-act="day" data-i="${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(dayLabel(t,i)+' '+(d.to||d.from||''))} bearbeiten"><td>${dayLabel(t,i)}</td><td>${esc(d.to||d.from)}</td><td>${esc(a.name)||'<span class="muted">'+(a.status==='spontan'?'vor Ort':'offen')+'</span>'}</td>${t.tent?`<td>${a.kind==='camp'?'Camping':'Haus'}</td>`:''}<td>${dotHTML(a.status==='entfällt'?'offen':a.status)}</td><td class="r">${a.pp!=null?eur(num(a.pp)):'–'}</td><td class="r">${a.pp!=null?eur(num(a.pp)*(num(t.persons)||0)):'–'}</td></tr>`}).join('')}</tbody>
  <tfoot><tr><td colspan="${t.tent?5:4}">Summe</td><td class="r">${eur(T.pp)}</td><td class="r">${eur(T.total)}</td></tr></tfoot></table><p class="muted">Nicht enthalten: An- und Rückreise, Verpflegung.</p>`}
@@ -923,9 +957,9 @@ function wizSave(){wizRead();const t=W.t;if(W.step===1&&!t.name){toast('Bitte ei
 
 /* ---------- Tag bearbeiten ---------- */
 let D=null;
-function dayOpen(i){const t=cur();D={i,d:clone(t.days[i])};$('#dTitle').textContent=`${t.days[i].type==='ride'?'Etappe '+rideNo(t,i):dayName(t,i)} · ${dayLabel(t,i)}`;dayRender();openM('mDay')}
+function dayOpen(i){const t=cur();D={i,d:clone(t.days[i])};{const x=D.d.tix,k=meKey();if(USER&&x&&x.ich){if(!x[k])x[k]=x.ich;delete x.ich}}$('#dTitle').textContent=`${t.days[i].type==='ride'?'Etappe '+rideNo(t,i):dayName(t,i)} · ${dayLabel(t,i)}`;dayRender();openM('mDay')}
 function dayRender(){const t=cur(),d=D.d,a=d.acc,i=D.i,night=i<t.days.length-1;
- $('#dBody').innerHTML=`<div class="fgrid"><div class="s4 place"><label class="f">Start<input id="dFrom" value="${esc(d.from)}"></label>
+ $('#dBody').innerHTML=`<div class="fgrid">${d.type==='travel'?tixHTML(t,d)+'<div class="fsec">Reisetag</div>':''}<div class="s4 place"><label class="f">Start<input id="dFrom" value="${esc(d.from)}"></label>
  <label class="f">Art<select id="dType">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}"${d.type===k?' selected':''}>${v}</option>`).join('')}</select></label>
  <label class="f">Ziel<input id="dTo" value="${esc(d.to)}"></label><label class="f">Land<input id="dCountry" value="${esc(d.country)}"></label>
  ${t.start?`<label class="f">Datum<input type="date" id="dDate" value="${esc(dayDate(t,i))}" min="${esc(t.start)}" max="${esc(dayDate(t,t.days.length-1))}"></label><span></span>`:''}</div>
@@ -969,6 +1003,7 @@ function dayRead(){const d=D.d,v=id=>{const e=document.getElementById(id);return
  Object.assign(d,{type:v('dType'),from:v('dFrom'),to:v('dTo'),country:v('dCountry'),diff:v('dDiff'),km:num(v('dKm')),min:parseHM(v('dMin')),up:num(v('dUp')),dn:num(v('dDn')),note:v('dNote')});
  {const g=v('dGo');if(g!=null){const t=cur();d.go=g&&g!==(t.go||GO)?g:''}}
  const ref=parseKomoot(v('dTour'));d.tour=ref&&ref.kind==='tour'?ref.id:v('dTour');
+ {const n=document.getElementById('dTixN'),x=d.tix&&d.tix[meKey()];if(n&&x){const v=n.value.trim().slice(0,300);if(v)x.n=v;else delete x.n}}
  if(document.getElementById('aName')){const rd=(card,base)=>{card.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;if(k==='tot')return;const x=e.value.trim();base[k]=k==='pp'?num(x):x});if(base.kind==='camp')base.bf='';return base};
   rd(document.querySelector('#dBody [data-acc]'),d.acc);
   d.cands=[...document.querySelectorAll('#cList [data-c]')].map(c=>rd(c,Object.assign(newCand(),d.cands[+c.dataset.c]||{})))}}
@@ -1238,7 +1273,20 @@ const IK={plus:L_('<path d="M12 5v14M5 12h14"/>'),chev:L_('<path d="m9 5 7 7-7 7
  sync:L_('<path d="M20 11a8 8 0 00-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0014.6 4.5L20 16M20 20v-4h-4"/>'),cloud:L_('<path d="M7 18a4 4 0 01-.6-8A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/><path d="M12 15v-5M9.5 12.5L12 10l2.5 2.5"/>'),
  dup:L_('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>'),del:L_('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
  leave:L_('<path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 16l4-4-4-4M14 12H3"/>'),key:L_('<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M16 6l3 3M14 8l2 2"/>'),
- out:L_('<path d="M9 4H6a2 2 0 00-2 2v12a2 2 0 002 2h3M16 16l4-4-4-4M20 12H9"/>'),down:L_('<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>'),up:L_('<path d="M12 15V3M7 8l5-5 5 5M4 20h16"/>')};
+ out:L_('<path d="M9 4H6a2 2 0 00-2 2v12a2 2 0 002 2h3M16 16l4-4-4-4M20 12H9"/>'),down:L_('<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>'),up:L_('<path d="M12 15V3M7 8l5-5 5 5M4 20h16"/>'),
+ zug:L_('<rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8 16l-2 4M16 16l2 4"/>'),auto:L_('<path d="M3 16v-4l2-5h14l2 5v4z"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>'),rad:L_('<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M9 8h3"/>'),
+ list:L_('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>')};
+/* Reise wechseln: Auswahlmenü unter dem Namen */
+function pmClose(){const m=$('#pMenu');if(m)m.remove();const b=$('#tName');if(b)b.setAttribute('aria-expanded','false')}
+function pmToggle(){if($('#pMenu')){pmClose();return}const b=$('#tName');if(!S.trips.length){pgOpen('trips');return}
+ const today=new Date().toLocaleDateString('sv-SE'),L=S.trips.map(t=>{const [a,e]=tripSpan(t);return {t,a,e,past:!!e&&e<today}});
+ L.sort((x,y)=>x.past!==y.past?(x.past?1:-1):x.past?y.a.localeCompare(x.a):(x.a||'9').localeCompare(y.a||'9'));
+ const m=document.createElement('div');m.id='pMenu';m.className='pmenu';m.setAttribute('role','menu');
+ m.innerHTML=L.map(({t,a,e,past})=>`<button type="button" role="menuitem" data-act="pm-open" data-id="${esc(t.id)}"${past?' class="past"':''}><i class="ck">${t.id===S.active?IK.check:''}</i><span><b>${esc(t.name||'Ohne Namen')}</b><small>${a?esc(rangeTxt(a,e)):'ohne Datum'}${NEU[t.id]?' · neu':''}</small></span></button>`).join('')
+  +`<button type="button" role="menuitem" class="sep" data-act="pm-new"><i class="ck"></i><span><b>Neue Reise</b></span>${IK.plus}</button><button type="button" role="menuitem" data-act="pg-trips"><i class="ck"></i><span><b>Alle Reisen</b></span>${IK.list}</button>`;
+ document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.left=Math.max(14,r.left-4)+'px';m.style.top=(r.bottom+8)+'px';b.setAttribute('aria-expanded','true');const f=m.querySelector('button');if(f)f.focus({preventScroll:true})}
+document.addEventListener('pointerdown',e=>{if($('#pMenu')&&!e.target.closest('#pMenu,#tName'))pmClose()},true);
+
 let PG=null,TABCUR='tour';
 const PGID={trips:'pgTrips',acct:'pgAcct'};
 function tabMark(){document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',PG?a.dataset.pg===PG:a.dataset.go===TABCUR))}
@@ -1311,7 +1359,7 @@ function figSave(){if(!USER||!FE)return;const i=$('#fNick');PROF[USER.id]={e:USE
 
 /* ---------- Ereignisse ---------- */
 /* Ungespeicherte Eingaben in Assistent und Tag-Fenster: beim Schließen nachfragen */
-const DIRTY_W=/^w-(add|del|up|down|import|gpx)$/,DIRTY_D=/^(c-(add|del|take)|d-rebook|addr-take|d-load)$/;
+const DIRTY_W=/^w-(add|del|up|down|import|gpx)$/,DIRTY_D=/^(c-(add|del|take)|d-rebook|addr-take|d-load|tx)$/;
 function markDirty(el){if(!el||!el.closest)return;if(W&&el.closest('#mWiz'))W.dirty=1;if(D&&el.closest('#mDay'))D.dirty=1}
 document.addEventListener('input',e=>markDirty(e.target),true);document.addEventListener('change',e=>markDirty(e.target),true);
 function wizCancel(){if(W&&W.dirty&&!confirm('Ungespeicherte Änderungen verwerfen?'))return;closeM('mWiz');W=null}
@@ -1337,7 +1385,9 @@ function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.t
  case 'add-day':{const d=newDay(el.dataset.type);t.days.push(d);frameDays(t);save();render();dayOpen(t.days.length-1);break}
  case 'sync':syncTrip();break;
  case 'import':$('#fileImp').click();break;case 'backup':backupAll();break;
- case 'pg-trips':pgOpen('trips');break;
+ case 'pg-trips':pmClose();pgOpen('trips');break;case 'tmenu':pmToggle();break;case 'pm-open':{pmClose();const id=el.dataset.id;seenMark(id);if(id!==S.active){S.active=id;SEL=null;save();render();scrollTo(0,0)}break}case 'pm-new':pmClose();wizOpen('new');break;
+ case 'tx':{dayRead();const k=meKey(),d=D.d;d.tix=d.tix||{};const x=d.tix[k]||(d.tix[k]={m:'zug',s:'offen'});x[el.dataset.k]=el.dataset.v;dayRender();break}
+ case 'add-trv':{if(!t)break;const d=newDay('travel');let i;if(el.dataset.v==='a'){i=0;t.days.unshift(d);if(t.start)t.start=addDays(t.start,-1)}else{t.days.push(d);i=t.days.length-1}frameDays(t);save();render();dayOpen(i);break}
  case 't-open':if(el.classList.contains('swo')||Date.now()-(+el.dataset.sw||0)<350){swClose();break}seenMark(el.dataset.id);S.active=el.dataset.id;SEL=null;save();pgOpen(null);render();scrollTo(0,0);break;
  case 't-more':swClose();tsOpen(el.dataset.id);break;case 't-del':swClose();delTrip(S.trips.find(x=>x.id===el.dataset.id));break;case 't-seg':TSEG=el.dataset.v;tripsRender();break;case 'ts-cancel':closeM('mTrip');break;
  case 'ts-open':tsPick();pgOpen(null);scrollTo(0,0);break;
@@ -1392,6 +1442,7 @@ async function addrRun(card){if(!D||!document.body.contains(card))return;const q
 document.addEventListener('focusin',e=>{const el=e.target;if(!el.getBoundingClientRect||el.closest('.tabs,.top,.modal'))return;requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),tb=document.querySelector('.tabs'),hd=document.querySelector('.top');
  const lo=tb?tb.getBoundingClientRect().top-8:innerHeight,hi=hd?hd.getBoundingClientRect().bottom+8:0;if(r.bottom>lo)scrollBy({top:r.bottom-lo,behavior:'instant'});else if(r.top<hi)scrollBy({top:r.top-hi,behavior:'instant'})})});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-act][role=button]:not(button)')){e.preventDefault();try{act(e.target.dataset.act,e.target)}catch(err){console.error(err);toast('Fehler: '+err.message,6000)}return}
+ if(e.key==='Escape'&&$('#pMenu')){pmClose();$('#tName').focus();return}
  if(e.key==='Escape'&&!$('#mTrip').hidden){closeM('mTrip');return}
  if(e.key==='Escape'&&!$('#mFig').hidden){closeM('mFig');FE=null;return}
  if(e.key==='Escape'&&!$('#mAuth').hidden){closeM('mAuth');return}
