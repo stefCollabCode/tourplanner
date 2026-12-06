@@ -8,10 +8,10 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Nicht angemeldet: kein Erklärtext',!(await vis('nur in diesem Browser')));
  chk('Anmelden-Knopf da',!!(await pg.$('#pgAcct [data-act=a-login]')));
  const sum=await pg.textContent('#pgAcct details.about summary');const V=await pg.evaluate(()=>VERSION);
- chk('Über die App: zu, Version sichtbar',!(await pg.$eval('details.about',d=>d.open))&&V.includes(sum.trim())&&/Version \d/.test(sum),sum);
+ chk('Über die App: zu, nur der Titel',!(await pg.$eval('details.about',d=>d.open))&&sum.trim()==='Über die App'&&!(await vis('Version')),sum);
  chk('Dienste eingeklappt',!(await vis('Externe Dienste')));
  await pg.click('#pgAcct details.about summary');await pg.waitForFunction(()=>document.querySelector('details.about').open);
- chk('Aufgeklappt: Dienste und Kartenquellen',(await vis('Externe Dienste'))&&(await vis('Geological Survey')));
+ chk('Aufgeklappt: Version, Dienste, Kartenquellen',(await vis(V))&&(await vis('Externe Dienste'))&&(await vis('Geological Survey')));
  await pg.click('#pgAcct [data-act=a-login]');await pg.waitForSelector('#mAuth:not([hidden]) #aEmail');
  chk('Anmelden-Blatt erklärt Browser/Cloud',/nur in diesem Browser.*Cloud/.test(await pg.textContent('#aBody')));
  chk('Keine Skriptfehler',!errs.length,errs);console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`);await b.close();srv.close()});

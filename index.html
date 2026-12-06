@@ -217,7 +217,7 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 .who{display:flex;gap:14px;align-items:center;padding:14px 12px}.who.row{border-top:0;font-weight:inherit}.who>div{flex:1;min-width:0}.who .fig{width:58px;height:58px;box-shadow:0 0 0 3px var(--card),0 8px 18px -8px rgba(0,0,0,.35)}.who b{font-size:17px;display:block}.who span{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
 .stline{font-weight:500}.stline i{width:12px;height:12px;border-radius:50%;margin:0 7px;flex:0 0 12px}
 .rsum{margin:-2px 0 14px;font-weight:700;font-size:clamp(12.5px,3.5vw,15.5px);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rsum .ic{vertical-align:-.12em}
-.about summary{list-style:none;font-size:15px;font-weight:500;color:var(--mut)}.about summary::-webkit-details-marker{display:none}.about summary .chev{margin-left:auto;transition:transform .2s}.about[open] summary .chev{transform:rotate(90deg)}.about .fine{padding-top:0}
+.about summary{list-style:none}.about summary::-webkit-details-marker{display:none}.about summary .chev{margin-left:auto;transition:transform .2s}.about[open] summary .chev{transform:rotate(90deg)}.about .fine{padding-top:0}
 .fine{font-size:12px;color:var(--mut);line-height:1.55;padding:10px 10px}.fine a{color:inherit;text-decoration:underline}
 .acctin{padding:16px 14px;display:grid;gap:10px}.acctin p{margin:0}
 .mlist li .fig{flex:0 0 28px;width:28px;height:28px}.acctin .btn{justify-content:center;text-align:center}.fig[data-act]{cursor:pointer}.figbtn{border:0;background:none;padding:0;border-radius:50%;cursor:pointer;line-height:0}
@@ -372,7 +372,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.10 „Konto aufgeräumt“ · 06.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.11 „Über die App eingeklappt“ · 06.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1457,7 +1457,7 @@ function acctRender(){let h='<div><div class="phead"><h1>Konto</h1></div>';
   <p class="lbl">Profil &amp; Sicherheit</p><div class="box"><button type="button" class="row" data-act="fig">${IK.edit}Figur &amp; Spitzname${IK.chev}</button><button type="button" class="row" data-act="a-pw">${IK.key}Passwort ändern${IK.chev}</button></div>`}
  else h+=`<p class="sub">Anmeldung und Sicherung</p><div class="box"><div class="acctin"><p><b>Nicht angemeldet</b></p>${sb?'<button type="button" class="btn primary" data-act="a-login">Anmelden</button><button type="button" class="btn" data-act="a-signup">Konto anlegen (mit Einladung)</button>':'<p class="muted">Cloud nicht verfügbar – Seite einmal mit Internet neu laden.</p>'}</div></div>`;
  h+=`<p class="lbl">Sicherung</p><div class="box"><button type="button" class="row" data-act="backup">${IK.down}Alle Reisen als Datei sichern</button><button type="button" class="row" data-act="import">${IK.up}Sicherung einspielen</button></div>${USER?`<div class="box" style="margin-top:18px"><button type="button" class="row center" data-act="a-out">Abmelden</button></div>`:''}
- <p class="lbl">Über die App</p><div class="box"><details class="about"><summary class="row">${esc(VERSION.replace(/^Radpack · | · [^·]*$/g,''))}${IK.chev}</summary><div class="fine">Stand ${esc(VERSION.split(' · ').pop())}<br>Externe Dienste: Komoot (Routen), OpenStreetMap/Nominatim (Orts- und Adresssuche: Ortsnamen und Unterkunftsnamen werden übermittelt), AWS (Höhendaten), Supabase (nur angemeldet: Reisen, E-Mail-Adresse und Figur, Server in der EU).<br>Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</div></details></div></div>`;
+ <div class="box" style="margin-top:18px"><details class="about"><summary class="row">Über die App${IK.chev}</summary><div class="fine">${esc(VERSION)}<br>Externe Dienste: Komoot (Routen), OpenStreetMap/Nominatim (Orts- und Adresssuche: Ortsnamen und Unterkunftsnamen werden übermittelt), AWS (Höhendaten), Supabase (nur angemeldet: Reisen, E-Mail-Adresse und Figur, Server in der EU).<br>Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</div></details></div></div>`;
  $('#pgAcct').innerHTML=h}
 /* Figuren-Editor */
 let FE=null,FN='';
