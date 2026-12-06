@@ -307,7 +307,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 </form></div>
 
 <div class="modal" id="mDay" hidden><form onsubmit="return false">
- <div class="dlg-head"><h3 id="dTitle">Tag bearbeiten</h3><button type="button" class="btn ghost" data-act="d-cancel" aria-label="Schließen">✕</button></div>
+ <div class="dlg-head"><h3 id="dTitle" tabindex="-1" style="outline:none">Tag bearbeiten</h3><button type="button" class="btn ghost" data-act="d-cancel" aria-label="Schließen">✕</button></div>
  <div class="dlg-body" id="dBody"></div>
  <div class="dlg-foot"><button type="button" class="btn danger" data-act="d-del">Tag löschen</button><button type="button" class="btn sm" data-act="d-up" title="Tag nach vorne">↑</button><button type="button" class="btn sm" data-act="d-down" title="Tag nach hinten">↓</button><div class="spacer"></div><button type="button" class="btn ghost" data-act="d-cancel">Abbrechen</button><button type="button" class="btn primary" data-act="d-save">Speichern</button></div>
 </form></div>
@@ -341,7 +341,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Gruppetto · Version 7.7 „Aufgeräumt“ · 06.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Gruppetto · Version 7.8 „Aufgeräumt“ · 06.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -873,7 +873,8 @@ function costTable(t,T){const rows=t.days.map((d,i)=>({d,i})).filter(x=>hasNight
  <tfoot><tr><td colspan="${t.tent?5:4}">Summe</td><td class="r">${eur(T.pp)}</td><td class="r">${eur(T.total)}</td></tr></tfoot></table><p class="muted">Nicht enthalten: An- und Rückreise, Verpflegung.</p>`}
 
 /* ---------- Ebenen (ohne <dialog>) ---------- */
-const openM=id=>{const m=document.getElementById(id);m.hidden=false;setTimeout(()=>{const f=m.querySelector('input,select,textarea');if(f)f.focus()},30)};
+/* Tag bearbeiten: Fokus auf die Überschrift statt ins erste Feld – sonst geht am Handy sofort die Tastatur auf */
+const openM=id=>{const m=document.getElementById(id);m.hidden=false;setTimeout(()=>{const f=id==='mDay'?m.querySelector('h3'):m.querySelector('input,select,textarea');if(f)f.focus({preventScroll:true})},30)};
 const closeM=id=>{document.getElementById(id).hidden=true;if(!editOpen())cloudSoon()};
 /* Bearbeitung offen? Dann keinen Abgleich einspielen, der die Daten darunter austauscht */
 const editOpen=()=>['mWiz','mDay'].some(id=>!document.getElementById(id).hidden);
