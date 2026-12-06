@@ -21,6 +21,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Gesamtwerte: 200 km, 3.550 hm rauf, 3.200 hm runter, 14 h',/200\s*km/.test(c.txt)&&/3\.550/.test(c.txt)&&/3\.200/.test(c.txt)&&/14/.test(c.txt),c.txt);
  chk('Etappen, Nächte, Buchungsstand, Länder',/3\s*Etappen/.test(c.txt)&&/1 gebucht, 2 offen/.test(c.txt)&&/Österreich/.test(c.txt)&&/Italien/.test(c.txt),c.txt);
  chk('Briefing steht drin, HTML maskiert',/Startbriefing/i.test(c.txt)&&/Treffpunkt 7:45/.test(c.txt)&&c.html.includes('&lt;b&gt;'),c.html);
+ chk('Startkarte ohne farbigen Rand',await pg.$eval('#rail .day.start',c=>getComputedStyle(c,'::before').display==='none'));
  chk('Countdown: noch 10 Tage',/noch 10 Tage/i.test(c.txt),c.txt);
  chk('Kein Beschreibungs-Hinweis mehr unter dem Grat',!(await pg.$('.ridgebox > p.hint')));
  chk('Oben: Gesamte Tour 200 km',await pg.evaluate(()=>/Gesamte Tour/.test($('#rLbl').textContent)&&/^200,0/.test($('#rKm').textContent)));
