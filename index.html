@@ -373,7 +373,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.12 „Erst anmelden“ · 06.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.13 „Spitznamen auf den Karten“ · 06.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1261,7 +1261,7 @@ function cloudInit(){if(!sb){setSt('off');return}
  const signupLink=/type=signup/.test(location.hash),clean=()=>{if(/access_token|error|type=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)};setTimeout(clean,1500);
  sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?.user||null,was=USER?.id,first=!AUTHOK;USER=u;AUTHOK=true;
   if(ev==='PASSWORD_RECOVERY'){setTimeout(()=>{authRender('newpw');openM('mAuth')},0)}else if(ev==='SIGNED_IN'&&signupLink)setTimeout(()=>toast('E-Mail bestätigt – du bist angemeldet. In anderen Browsern bzw. der iPhone-App einfach mit E-Mail und Passwort anmelden.',8000),300);
-  if(u&&u.id!==was){setSt('busy');setTimeout(()=>cq(cloudLogin),0)}else if(!u&&was){setSt('off');render()}else if(!u){setSt('off');if(first)render()}});
+  if(u&&u.id!==was){setSt('busy');render();setTimeout(()=>cq(cloudLogin),0)}else if(!u&&was){setSt('off');render()}else if(!u){setSt('off');if(first)render()}});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudNow();else if(PUSHT){clearTimeout(PUSHT);PUSHT=null;cq(cloudPush)}});
  addEventListener('online',()=>cloudNow());setInterval(()=>{if(document.visibilityState==='visible')cloudNow()},120000)}
 
@@ -1376,13 +1376,14 @@ const nameOf=id=>{const p=PROF[id];return (p&&p.n)||(p&&p.e?p.e.split('@')[0]:''
 const nameOfMail=m=>{const k=idOfMail(m);return k?nameOf(k):String(m||'').split('@')[0]};
 /* Wer hat die Reise erstellt? Geteilte Reise: Besitzer:in laut Cloud; sonst die angemeldete Person */
 const ownerOf=t=>{const m=t&&S.sync[t.id];return m&&m.remote&&m.owner?m.owner:USER?USER.id:null};
-async function profPull(){if(!USER||!sb)return;try{
+async function profPull(){if(!USER||!sb)return;try{const before=JSON.stringify(PROF);
  let [p,mm]=await Promise.all([sb.from('profiles').select('id,email,fig,nick'),sb.from('trip_members').select('trip_id,email,created_at,invited_by')]);
  if(p.error&&/nick/.test(p.error.message||''))p=await sb.from('profiles').select('id,email,fig');
  if(!mm.error){MEMS={};mm.data.forEach(r=>(MEMS[r.trip_id]=MEMS[r.trip_id]||[]).push(r.email))}
  if(!p.error){p.data.forEach(r=>{if(r.id===USER.id&&PROF[r.id]&&PROF[r.id].d)return;PROF[r.id]={e:r.email,f:r.fig,n:fixNick(r.nick)}});savePROF();if(PROF[USER.id]&&PROF[USER.id].d)await figPush()}
  if(!mm.error)newCheck(mm.data);
- pagesRender()}catch(e){console.error(e)}}
+ /* Spitznamen und Figuren stehen auch auf den Karten (Zielkarte, Reisetage): bei Änderung alles neu zeichnen */
+ if(JSON.stringify(PROF)!==before)render();pagesRender()}catch(e){console.error(e)}}
 /* Neue Einladungen: pro Gerät gemerkt. Beim ersten Mal gelten nur Einladungen der letzten 14 Tage als neu. */
 function newCheck(rows){const me=String(USER.email||'').toLowerCase();let o=seenGet();const first=!o||o.u!==USER.id;if(first)o={u:USER.id,s:{},t:{}};
  const lim=Date.now()-14*864e5,tell=[];NEU={};
