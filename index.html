@@ -163,7 +163,7 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 .mode{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 6px;margin-left:6px;vertical-align:2px}.mode svg{width:15px;height:15px}
 .pp{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}.pp span{position:relative;display:inline-flex}.pp .fig{width:26px;height:26px}.pp i{position:absolute;right:-4px;bottom:-3px;width:15px;height:15px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:900;font-style:normal;color:#fff;box-shadow:0 0 0 2px var(--card)}.pp i.ok{background:var(--dot-ok)}.pp i.op{background:var(--dot-open)}.pp i.sf{background:var(--ink)}.pp i svg{width:10px;height:10px}
 .xrow .rt{display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-top:2px}.xrow .rt small{font-size:11.5px;color:var(--mut);white-space:nowrap}.xrow>svg.chev{margin-top:4px}
-.xadd{display:flex;gap:8px;margin:10px 4px 0}
+.xadd{display:flex;flex-wrap:wrap;gap:8px;margin:12px 4px 18px}
 .tix .seg{margin:6px 0 10px}.tix .seg button{display:flex;align-items:center;justify-content:center;gap:5px}.tix .seg svg{width:16px;height:16px}.tix .grp{margin-top:6px}.tix .lbl{margin:14px 4px 4px}
 .orow{display:flex;align-items:center;gap:12px;padding:11px 14px}.orow+.orow{border-top:1px solid var(--line)}.orow .fig{width:32px;height:32px}.orow .nm{flex:1;font-weight:600;min-width:0}.orow .nm small{display:block;font-weight:500;color:var(--mut);font-size:13px}
 .pmenu{position:fixed;z-index:60;width:min(320px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px);border-radius:22px;box-shadow:0 20px 50px -12px rgba(23,32,27,.45),inset 0 0 0 1px var(--line)}
@@ -341,7 +341,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Gruppetto · Version 7.6 „Mischung 2“ · 06.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Gruppetto · Version 7.7 „Aufgeräumt“ · 06.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -616,9 +616,9 @@ function ridgeSVG(t,sel){const R=rideList(t);if(!R.length)return '';const RW=100
   x0+=w});
  if(hp)body+=`<circle cx="${hp.x}" cy="${hp.y}" r="${sm?3.5*F:5}" fill="var(--acc)" pointer-events="none"/><text x="${hp.x+(hp.x>RW-120?-9:9)}" y="${hp.y-6}" text-anchor="${hp.x>RW-120?'end':'start'}" font-size="${sm?11*F:13}" font-weight="800" fill="var(--acc-tx)" pointer-events="none">${nf(hp.a)} m</text>`;
  return h+'</defs>'+body}
-function readout(t,sel){const T=totals(t),R=rideList(t);
- if(sel==null||!R[sel])return {lbl:'Gesamte Tour',big:nf(T.km,1)+'<sup>km</sup>',side:`<b>${IC.up} ${nf(T.up)} hm</b> · ${IC.dn} ${nf(T.dn)} hm<br>${T.rides} Etappe${T.rides===1?'':'n'} · ${T.nights} ${T.nights===1?'Nacht':'Nächte'}`};
- const r=R[sel].d;return {lbl:`Etappe ${sel+1} · ${dayLabel(t,R[sel].i)}`,big:nf(r.km,1)+'<sup>km</sup>',side:`<b>${IC.up} ${nf(r.up)} hm</b> · ${IC.dn} ${nf(r.dn)} hm<br>${IC.time} ${hm(r.min)} h${r.diff?' · '+esc(r.diff):''}${r.alt&&r.alt.length?'':' · Profil geschätzt'}`}}
+function readout(t){const T=totals(t);
+ /* Oben steht immer die ganze Tour; die Etappenwerte stehen auf den Karten */
+ return {lbl:'Gesamte Tour',big:nf(T.km,1)+'<sup>km</sup>',side:`<b>${IC.up} ${nf(T.up)} hm</b> · ${IC.dn} ${nf(T.dn)} hm<br>${T.rides} Etappe${T.rides===1?'':'n'} · ${T.nights} ${T.nights===1?'Nacht':'Nächte'}`};}
 function setSel(k){const t=cur();if(!t)return;SEL=k;const o=readout(t,k);$('#rLbl').textContent=o.lbl;$('#rKm').innerHTML=o.big;$('#rSide').innerHTML=o.side;const s=$('#ridge');if(s){s.innerHTML=ridgeSVG(t,k);ridgeShow(k,true)}MAPSEL=k;mapHi(k)}
 function ridgeEdge(){const w=$('#rwrap');if(!w)return;const m=w.scrollWidth-w.clientWidth;w.classList.toggle('rs',m>1);w.classList.toggle('fl',w.scrollLeft>1);w.classList.toggle('fr',w.scrollLeft<m-1)}
 function ridgeShow(k,smooth){const w=$('#rwrap'),s=$('#ridge');if(!w||!s||k==null||w.scrollWidth-w.clientWidth<=1){ridgeEdge();return}const r=s.querySelector(`[data-rk="${k}"] rect`);if(!r)return;
@@ -810,7 +810,7 @@ function mapHi(k){document.querySelectorAll('#route [data-rk]').forEach(e=>{cons
 const EMPTYSVG=`<svg viewBox="0 0 240 110" aria-hidden="true"><path d="M0 100 L40 70 L60 82 L100 30 L130 62 L150 50 L190 88 L240 60 L240 110 L0 110Z" fill="#3a6b52" opacity=".15"/><path d="M0 100 L40 70 L60 82 L100 30 L130 62 L150 50 L190 88 L240 60" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="30" r="5" fill="var(--acc)"/></svg>`;
 function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();IO=null}
  if(!t){$('#tDates').textContent='';A.innerHTML=`<div class="empty-wrap"><div class="empty">${EMPTYSVG}<h2>Noch keine Reise</h2><p>Lege eine Reise an und übernimm die Etappen aus deiner Komoot-Sammlung – der Grat entsteht dann von selbst.</p><button type="button" class="btn primary" data-act="new">+ Neue Reise</button> <button type="button" class="btn" data-act="import">Sicherung einspielen</button></div></div>`;pagesRender();return}
- const T=totals(t),R=rideList(t),op=openPoints(t),first=t.days.length?dayDate(t,0):'',last=t.days.length?dayDate(t,t.days.length-1):'';
+ const T=totals(t),R=rideList(t),first=t.days.length?dayDate(t,0):'',last=t.days.length?dayDate(t,t.days.length-1):'';
  $('#tDates').textContent=rangeTxt(first,last)+' · '+nf(num(t.persons))+' Personen'+((num(t.rooms)||1)>1?' · '+nf(num(t.rooms))+' Zimmer':'');
  if(SEL!=null&&SEL>=R.length)SEL=null;const o=readout(t,SEL);const countries=[...new Set(R.map(r=>r.d.country).filter(Boolean))];
  const N=t.days.map((d,i)=>({d,i})).filter(x=>hasNight(t,x.i));
@@ -818,18 +818,15 @@ function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();I
  ${R.length?`<div class="rwrap" id="rwrap"><svg id="ridge" viewBox="0 0 ${Math.round(1000*ridgeZ(R.length))} 250" style="--rz:${ridgeZ(R.length)}" role="img" aria-label="Höhenprofil der Tour, Etappe antippen"></svg></div><div class="legend">${countries.map(c=>`<span><i style="background:${cColor(c)}"></i>${esc(c)}</span>`).join('')}${R.some(r=>!(r.d.alt&&r.d.alt.length))?'<span>- - - geschätzt</span>':''}</div>`
   :`<div class="hint">Noch keine Etappen. ${parseKomoot(t.komoot)?'<button type="button" class="btn sm primary" data-act="sync">⟳ Aus Komoot übernehmen</button>':'<button type="button" class="btn sm primary" data-act="edit">Komoot-Link eintragen</button>'}</div>`}
  ${t.notes?`<p class="hint">${esc(t.notes)}</p>`:''}</div>
- <div class="rail" id="rail">${t.days.map((d,i)=>d.type==='travel'?'':dayCard(t,d,i)).join('')}<div class="addcard"><button type="button" class="btn sm" data-act="add-day" data-type="ride">+ Etappe</button><button type="button" class="btn sm" data-act="add-day" data-type="rest">+ Ruhetag</button></div></div>
+ ${R.length?`<div class="rail" id="rail">${t.days.map((d,i)=>d.type==='ride'?dayCard(t,d,i):'').join('')}</div>`:''}
  ${R.length?`<section class="blk" id="route"><p class="lbl">Route</p><div class="sh"><h2>${R[0].d.from&&R[R.length-1].d.to?esc(R[0].d.from)+' → '+esc(R[R.length-1].d.to):'Die Route'}</h2>${safeUrl(t.komoot)?`<a class="pill" href="${esc(safeUrl(t.komoot))}" target="_blank" rel="noopener">Komoot ↗</a>`:''}</div><div class="panel mpanel">${mapHTML(t)||'<p class="muted" style="padding:10px">Karte erscheint nach dem Komoot-Import.</p>'}</div><p class="fine">Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</p></section>`:''}
  <section class="blk" id="naechte"><p class="lbl">Nächte</p>
- ${N.length||t.days.some(d=>d.type==='travel')?nightsHTML(t,N,T)+(N.length?`
- <details class="det panel"><summary>Kostenaufstellung</summary><div class="tscroll">${costTable(t,T)}</div></details>`:''):'<p class="muted">Noch keine Nächte geplant.</p>'}${xaddHTML(t)}</section>
- <section class="blk" id="todo"><p class="lbl">Planungsstand</p>
- <ul class="todo">${op.map(x=>`<li class="${x.soft?'soft':x.req?'req':''}" ${x.i!=null?`data-act="day" data-i="${x.i}" tabindex="0" role="button"`:x.edit?'data-act="edit" tabindex="0" role="button"':''}><i class="ring"></i><div><b>${esc(x.b)}</b>${x.s?`<span>${esc(x.s)}</span>`:''}</div></li>`).join('')}
- ${t.todos.map(x=>`<li class="${x.done?'done':''}"><label class="ck"><input type="checkbox" data-todo="${esc(x.id)}"${x.done?' checked':''} aria-label="erledigt"><i class="ring"></i></label><div><b>${esc(x.text)}</b></div><button type="button" class="x" data-act="todo-del" data-id="${esc(x.id)}" aria-label="Aufgabe löschen">✕</button></li>`).join('')}</ul>
- <div class="addtodo"><input id="todoIn" placeholder="Eigene Aufgabe, z. B. Zugtickets" aria-label="Neue Aufgabe" enterkeyhint="done"><button type="button" class="btn primary" data-act="todo-add">+</button></div></section>
+ ${N.length||t.days.some(d=>d.type==='travel')?nightsHTML(t,N,T)+xaddHTML(t)+(N.length?`
+ <details class="det panel"><summary>Kostenaufstellung</summary><div class="tscroll">${costTable(t,T)}</div></details>`:''):'<p class="muted">Noch keine Nächte geplant.</p>'+xaddHTML(t)}</section>
 `;
  MAPSEL=SEL;if(R.length){$('#ridge').innerHTML=ridgeSVG(t,SEL);ridgeShow(SEL,false);$('#rwrap').addEventListener('scroll',ridgeEdge,{passive:true})}
  mapFit();layoutBadges();drawRelief();pagesRender();
+if(!$('#rail')){markOn();return}
  const rail=$('#rail');const pick=()=>{if(Date.now()<LOCK)return;const best=railPick(rail);
   if(!best)return;rail.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===best));const k=+best.dataset.k,nk=k>=0?k:null;if(nk!==SEL)setSel(nk)};
  rail.addEventListener('scroll',()=>{clearTimeout(pick.h);pick.h=setTimeout(pick,90)},{passive:true});
@@ -847,7 +844,7 @@ function nightsHTML(t,N,T){const c={gebucht:0,angefragt:0,offen:0};N.forEach(({d
   const dt=iso?new Date(iso+'T12:00:00'):null,place=d.to||d.from||'';
   if(tr)h+=trvRow(t,d,i,dt);if(!hasNight(t,i))return;
   h+=`<div class="nrow" data-act="day" data-i="${i}" role="button" tabindex="0" aria-label="${esc((a.name||'Unterkunft')+' '+place)} bearbeiten"><div class="dd">${dt?`<small>${WDS[dt.getDay()]}</small><b>${dt.getDate()}</b>`:`<small>Nacht</small><b>${i+1}</b>`}</div>
-   <div class="tx"><b>${a.name?esc(a.name):a.status==='spontan'?'Vor Ort suchen':'Unterkunft suchen'}</b><small>${esc([place,a.pp!=null?nf(num(a.pp),0)+' € p. P.':''].filter(Boolean).join(' · '))}</small></div><span class="tl ${cls[a.status]||'open'}" role="img" aria-label="${esc(a.status)}" title="${esc(a.status)}"></span>${IK.chev}</div>`});
+   <div class="tx"><b>${a.name?esc(a.name):a.status==='spontan'?'Vor Ort suchen':'Unterkunft suchen'}</b><small>${esc([d.type==='rest'?'Ruhetag':'',place,a.pp!=null?nf(num(a.pp),0)+' € p. P.':''].filter(Boolean).join(' · '))}</small></div><span class="tl ${cls[a.status]||'open'}" role="img" aria-label="${esc(a.status)}" title="${esc(a.status)}"></span>${IK.chev}</div>`});
  if(h)h+='</div>';
  return `<div class="grp nstat"><div><b style="color:var(--dot-ok)">${c.gebucht}</b><small>gebucht</small></div><div><b style="color:var(--dot-req)">${c.angefragt}</b><small>angefragt</small></div><div><b style="color:var(--dot-open)">${c.offen}</b><small>offen</small></div><div><b>${nf(T.total,0)} €</b><small>${nf(T.pp,0)} € p. P.</small></div></div>${h}${T.missingPrice?`<p class="gnote">${T.missingPrice} ${T.missingPrice===1?'Nacht':'Nächte'} noch ohne Preis.</p>`:''}`}
 /* Reisetage in der Nächte-Liste: Datum wie die Nächte, eigenes Verkehrsmittel und Ticket, darunter alle Mitfahrenden */
@@ -863,9 +860,9 @@ function trvRow(t,d,i,dt){const me=meKey(),X=d.tix||{},mine=X[me]||(USER?X.ich:n
   <div class="tx"><b>${esc(dayName(t,i))}${mine?`<span class="mode">${IK[mine.m]||''}${TXL[mine.m]}</span>`:''}</b>${sub?`<small>${esc(sub)}</small>`:''}
   ${C.length>1?`<div class="pp">${C.map(e=>`<span title="${esc(whoName(e)+': '+tixTxt(X[e]))}">${figHTML(figOfMail(e))}${tixBadge(X[e])}</span>`).join('')}</div>`:''}</div>
   ${sf?'':`<span class="tl ${mine&&mine.s==='gebucht'?'ok':'open'}" role="img" aria-label="Dein Ticket: ${mine&&mine.s==='gebucht'?'gebucht':'offen'}" title="Dein Ticket: ${mine&&mine.s==='gebucht'?'gebucht':'offen'}"></span>`}${IK.chev}</div>`}
-function xaddHTML(t){const r=t.days.map((d,j)=>d.type==='ride'?j:-1).filter(j=>j>=0);if(!t.days.length)return '';
- const a=!t.days.slice(0,r.length?r[0]:t.days.length).some(d=>d.type==='travel'),b=r.length&&!t.days.slice(r[r.length-1]+1).some(d=>d.type==='travel');
- return a||b?`<div class="xadd">${a?'<button type="button" class="btn sm" data-act="add-trv" data-v="a">+ Anreise</button>':''}${b?'<button type="button" class="btn sm" data-act="add-trv" data-v="r">+ Rückreise</button>':''}</div>`:''}
+function xaddHTML(t){const r=t.days.map((d,j)=>d.type==='ride'?j:-1).filter(j=>j>=0);
+ const a=t.days.length&&!t.days.slice(0,r.length?r[0]:t.days.length).some(d=>d.type==='travel'),b=r.length&&!t.days.slice(r[r.length-1]+1).some(d=>d.type==='travel');
+ return `<div class="xadd">${a?'<button type="button" class="btn sm" data-act="add-trv" data-v="a">+ Anreise</button>':''}<button type="button" class="btn sm" data-act="add-day" data-type="ride">+ Etappe</button><button type="button" class="btn sm" data-act="add-day" data-type="rest">+ Ruhetag</button>${b?'<button type="button" class="btn sm" data-act="add-trv" data-v="r">+ Rückreise</button>':''}</div>`}
 function tixHTML(t,d){const me=meKey(),X=d.tix||{},x=X[me],sf=x&&(x.m==='auto'||x.m==='rad'),O=crew(t,d).filter(e=>e!==me);
  return `<div class="s4 tix"><p class="lbl">Deine ${esc(dayName(t,D.i))}</p><div class="seg" role="group" aria-label="Verkehrsmittel">${TXM.map(k=>`<button type="button" data-act="tx" data-k="m" data-v="${k}" aria-pressed="${!!x&&x.m===k}">${IK[k]||''}${TXL[k]}</button>`).join('')}</div>
  ${x&&!sf?`<div class="seg" role="group" aria-label="Ticket"><button type="button" data-act="tx" data-k="s" data-v="offen" aria-pressed="${x.s==='offen'}">Ticket offen</button><button type="button" data-act="tx" data-k="s" data-v="gebucht" aria-pressed="${x.s==='gebucht'}">gebucht</button></div>`:''}
@@ -1383,7 +1380,7 @@ function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.t
   D.d.acc=Object.assign(newAcc(),pick(c),{status:{reserviert:'gebucht',angefragt:'angefragt'}[c.status]||'offen'});delete D.d.acc.bdate;
   D.d.cands.splice(k,1);if(old)D.d.cands.push(old);dayRender();const nm=c.name||'Option';
   toast(old?(old.status==='reserviert'?`Gewählt: ${nm}. „${old.name||'Bisherige'}“ war gebucht und steht jetzt als Option „reserviert“ – ggf. stornieren.`:`Gewählt: ${nm}. Die bisherige Unterkunft bleibt als Option.`):`Gewählt: ${nm} – Status prüfen und speichern.`,6500);break}
- case 'add-day':{const d=newDay(el.dataset.type);t.days.push(d);frameDays(t);save();render();dayOpen(t.days.length-1);break}
+ case 'add-day':{const d=newDay(el.dataset.type);let r=-1;t.days.forEach((x,j)=>{if(x.type==='ride')r=j});const i=r<0?t.days.length:r+1;t.days.splice(i,0,d);frameDays(t);save();render();dayOpen(i);break}
  case 'sync':syncTrip();break;
  case 'import':$('#fileImp').click();break;case 'backup':backupAll();break;
  case 'pg-trips':pmClose();pgOpen('trips');break;case 'tmenu':pmToggle();break;case 'pm-open':{pmClose();const id=el.dataset.id;seenMark(id);if(id!==S.active){S.active=id;SEL=null;save();render();scrollTo(0,0)}break}case 'pm-new':pmClose();wizOpen('new');break;
@@ -1451,7 +1448,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
  if(e.key==='Enter'&&e.target.closest&&e.target.closest('#aBody,#mBody')&&e.target.tagName==='INPUT'){e.preventDefault();const b=e.target.closest('.dlg-body').querySelector('.btn.primary');if(b&&!b.disabled)b.click();return}
  if(e.key==='Escape'){if(!$('#mDay').hidden)dayCancel();else if(!$('#mWiz').hidden)wizCancel();else if(PG&&$('#mAuth').hidden&&$('#mMem').hidden)pgOpen(null)}
  else if(e.key==='Enter'&&e.target.id==='todoIn'){e.preventDefault();act('todo-add')}});
-function tabSpy(){if(PG)return;const ids=['tour','route','naechte','todo'];let c='tour';ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*.45)c=id});if(c==='todo')c='naechte';TABCUR=c;tabMark()}
+function tabSpy(){if(PG)return;const ids=['tour','route','naechte'];let c='tour';ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*.45)c=id});if(c==='todo')c='naechte';TABCUR=c;tabMark()}
 addEventListener('scroll',()=>{clearTimeout(tabSpy.h);tabSpy.h=setTimeout(tabSpy,80)},{passive:true});
 let rzW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rzW)<40)return;rzW=innerWidth;clearTimeout(topo.h);topo.h=setTimeout(()=>{topo();if(cur()){mapFit();setSel(SEL)}layoutBadges();drawRelief()},200)});
 S.trips.forEach(syncBD);topo();render();
