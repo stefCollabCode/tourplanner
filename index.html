@@ -307,7 +307,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 </form></div>
 
 <div class="modal" id="mDay" hidden><form onsubmit="return false">
- <div class="dlg-head"><h3 id="dTitle">Tag bearbeiten</h3><button type="button" class="btn ghost" data-act="d-cancel" aria-label="Schließen">✕</button></div>
+ <div class="dlg-head"><h3 id="dTitle" tabindex="-1" style="outline:none">Tag bearbeiten</h3><button type="button" class="btn ghost" data-act="d-cancel" aria-label="Schließen">✕</button></div>
  <div class="dlg-body" id="dBody"></div>
  <div class="dlg-foot"><button type="button" class="btn danger" data-act="d-del">Tag löschen</button><button type="button" class="btn sm" data-act="d-up" title="Tag nach vorne">↑</button><button type="button" class="btn sm" data-act="d-down" title="Tag nach hinten">↓</button><div class="spacer"></div><button type="button" class="btn ghost" data-act="d-cancel">Abbrechen</button><button type="button" class="btn primary" data-act="d-save">Speichern</button></div>
 </form></div>
@@ -341,7 +341,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Gruppetto · Version 7.7 „Aufgeräumt“ · 06.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Gruppetto · Version 7.8 „Aufgeräumt“ · 06.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -400,7 +400,7 @@ function fixDay(d){d=d&&typeof d==='object'?d:{};d=Object.assign(newDay(sOne(d.t
  if(d.tix!==undefined){d.tix=fixTix(d.tix);if(!Object.keys(d.tix).length)delete d.tix}d.acc=fixPlace(d.acc,newAcc(),ASTAT);d.cands=(Array.isArray(d.cands)?d.cands:[]).map(c=>{c=fixPlace(c,newCand(),CSTAT);delete c.bdate;return c});return d}
 function fixTrip(t){t=Object.assign(newTrip(),t&&typeof t==='object'?t:{});t.id=sId(t.id);for(const k of ['name','komoot','notes','file','savedHash'])t[k]=sStr(t[k]);t.start=sDate(t.start);t.go=sTime(t.go)||'09:00';
  t.persons=sNum(t.persons)??2;t.rooms=sNum(t.rooms)??1;t.tents=sNum(t.tents)??1;t.tent=!!t.tent;t.savedAt=sNum(t.savedAt);
- t.days=(Array.isArray(t.days)?t.days:[]).map(fixDay);t.todos=(Array.isArray(t.todos)?t.todos:[]).filter(x=>x&&typeof x==='object').map(x=>({id:sId(x.id),text:sStr(x.text,500),done:!!x.done}));return t}
+ t.days=(Array.isArray(t.days)?t.days:[]).map(fixDay);/* Eigene Aufgaben gibt es nicht mehr: alte Einträge werden beim Laden verworfen (leere Liste bleibt für ältere App-Versionen) */t.todos=[];return t}
 let S=load();
 function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.trips)){s.trips=s.trips.map(fixTrip);s.sync=fixSync(s.sync);if(s.prefs&&typeof s.prefs==='object'){const p=s.prefs;s.prefs={persons:sNum(p.persons),rooms:sNum(p.rooms),tent:!!p.tent,tents:sNum(p.tents),go:sTime(p.go)}}else delete s.prefs;if(EXAMPLE)s.trips.forEach(t=>t.days.forEach(d=>{const e=d.tour&&!d.alt&&EXAMPLE.days.find(x=>x.tour===d.tour);if(e){d.alt=e.alt;d.ll=e.ll}}));if(!s.trips.find(t=>t.id===s.active))s.active=s.trips[0]?.id||null;return s}}catch(e){}
  const t=EXAMPLE?[fixTrip(clone(EXAMPLE))]:[];return {v:2,active:t[0]?.id||null,trips:t,sync:{}}}
@@ -435,21 +435,6 @@ function totals(t){const r=t.days.filter(d=>d.type==='ride');const s=k=>r.reduce
  let pp=0,booked=0,spont=0,nights=0,missingPrice=0;t.days.forEach((d,i)=>{if(!hasNight(t,i))return;nights++;if(d.acc.pp==null)missingPrice++;pp+=num(d.acc.pp)||0;if(d.acc.status==='gebucht')booked++;if(d.acc.status==='spontan')spont++});
  const kms=r.map(d=>d.km).filter(x=>x!=null);
  return {rides:r.length,km:s('km'),up:s('up'),dn:s('dn'),min:s('min'),pp,total:pp*(num(t.persons)||0),nights,booked,spont,missingPrice,kmMin:kms.length?Math.min(...kms):null,kmMax:kms.length?Math.max(...kms):null,maxUp:Math.max(0,...r.map(d=>num(d.up)||0)),countries:[...new Set(t.days.map(d=>d.country).filter(Boolean))]}}
-function openPoints(t){const o=[];
- if(!t.start)o.push({b:'Startdatum fehlt',s:'Ohne Datum gibt es keine Suchlinks mit Reisedaten.',edit:1});
- if(!t.days.length)o.push({b:'Noch keine Tage angelegt',s:'Etappen aus Komoot übernehmen oder Tage hinzufügen.',edit:1});
- t.days.forEach((d,i)=>{const L=dayLabel(t,i);
-  if(d.type==='ride'&&(!d.from||!d.to))o.push({b:L+': Start oder Ziel fehlt',i});
-  if(d.type==='ride'&&d.km==null)o.push({b:L+': Streckendaten fehlen',s:'Komoot-Tour verknüpfen und „Werte laden“.',i});
-  if(hasNight(t,i)){const a=d.acc,sh=shiftOf(t,i);if(sh)o.push({b:L+': umbuchen',s:shiftTxt(t,i,sh),i});
-   if(!a.name&&a.status!=='spontan')o.push({b:L+': Unterkunft in '+(d.to||d.from||'?')+' fehlt',s:d.cands.length?d.cands.length+' Option(en) gesammelt':'Suchlinks im Tag nutzen',i});
-   else if(a.status==='angefragt')o.push({b:L+': Antwort ausstehend – '+a.name,s:d.note||'',i,req:1});
-   else if(a.status==='offen')o.push({b:L+': noch nicht gebucht',s:a.name,i});
-   if(a.name&&a.pp==null)o.push({b:L+': Preis fehlt',s:a.name,i});
-   d.cands.forEach(c=>{if(c.status==='reserviert')o.push({b:L+': '+(c.name||'Option')+' reserviert – wählen oder stornieren',i})});}
-  if(d.note&&!(hasNight(t,i)&&d.acc.status==='angefragt'))o.push({b:L+': '+d.note,i,soft:1});});
- return o}
-
 /* ---------- Komoot & Ortsnamen ---------- */
 async function getJSON(u){let r;try{r=await fetch(u,{headers:{Accept:'application/hal+json, application/json'}})}catch(e){throw new Error('Keine Verbindung zu '+new URL(u).host+' ('+e.message+')')}
  if(!r.ok)throw new Error((r.status===403||r.status===404?'Nicht öffentlich oder nicht gefunden':'Fehler')+' (HTTP '+r.status+')');return r.json()}
@@ -873,7 +858,8 @@ function costTable(t,T){const rows=t.days.map((d,i)=>({d,i})).filter(x=>hasNight
  <tfoot><tr><td colspan="${t.tent?5:4}">Summe</td><td class="r">${eur(T.pp)}</td><td class="r">${eur(T.total)}</td></tr></tfoot></table><p class="muted">Nicht enthalten: An- und Rückreise, Verpflegung.</p>`}
 
 /* ---------- Ebenen (ohne <dialog>) ---------- */
-const openM=id=>{const m=document.getElementById(id);m.hidden=false;setTimeout(()=>{const f=m.querySelector('input,select,textarea');if(f)f.focus()},30)};
+/* Tag bearbeiten: Fokus auf die Überschrift statt ins erste Feld – sonst geht am Handy sofort die Tastatur auf */
+const openM=id=>{const m=document.getElementById(id);m.hidden=false;setTimeout(()=>{const f=id==='mDay'?m.querySelector('h3'):m.querySelector('input,select,textarea');if(f)f.focus({preventScroll:true})},30)};
 const closeM=id=>{document.getElementById(id).hidden=true;if(!editOpen())cloudSoon()};
 /* Bearbeitung offen? Dann keinen Abgleich einspielen, der die Daten darunter austauscht */
 const editOpen=()=>['mWiz','mDay'].some(id=>!document.getElementById(id).hidden);
@@ -1099,11 +1085,13 @@ async function cloudPull(fromPush){if(!USER||editOpen())return;setSt('busy');
   const mine=cloudHash(t),dirty=m.remote?mine!==m.h:mine!==cloudHash(n);
   let x=n;if(dirty&&cloudHash(t)!==cloudHash(n)){CLASH=0;NOBASE=!BASE[r.id];x=fixTrip(merge3(BASE[r.id],canon(t),canon(n)));x.id=r.id;syncBD(x);if(CLASH)msg.push(`„${n.name||t.name}“ wurde gleichzeitig woanders geändert. Beides ist zusammengeführt; wo ihr dasselbe Feld geändert habt, gilt deine Eingabe.`)}
   LOCALK.forEach(k=>{if(t[k]!=null)x[k]=t[k]});S.trips[i]=x;Object.assign(m,{remote:true,want:false,local:false,v:r.version,owner:r.owner,h:cloudHash(n)});setBase(r.id,n);changed++}
+ /* Alte eigene Aufgaben auch aus der Cloud entfernen: Reise gilt als geändert und wird ohne sie hochgeladen */
+ let oldTodo=0;rows.forEach(r=>{const m=S.sync[r.id];if(m&&m.remote&&r.data&&Array.isArray(r.data.todos)&&r.data.todos.length){m.h='todos';oldTodo++}});
  let gone=0;for(const t of [...S.trips]){const m=S.sync[t.id];if(!m||!m.remote||seen.has(t.id))continue;
   if(cloudHash(t)!==m.h){Object.assign(m,{remote:false,want:true,v:null,owner:''});msg.push(`„${t.name}“ ist nicht mehr geteilt; deine Änderungen werden als eigene Reise gespeichert.`)}
   else{S.trips=S.trips.filter(x=>x!==t);delete S.sync[t.id];gone++}}
  if(gone)msg.push(gone+(gone===1?' Reise wurde':' Reisen wurden')+' gelöscht oder nicht mehr mit dir geteilt.');
- if(!cur())S.active=S.trips[0]?.id||null;saveLocal();if(changed||gone||msg.length)render();if(msg.length)toast(msg.join(' '),8000);
+ if(!cur())S.active=S.trips[0]?.id||null;saveLocal();if(changed||gone||msg.length)render();if(msg.length)toast(msg.join(' '),8000);if(oldTodo&&!fromPush)cloudSoon();
  await profPull();
  if(fromPush){setSt('ok');if(S.trips.some(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h))cloudSoon()}else await cloudPush()}
 function cloudNow(show){if(!USER)return;cq(async()=>{await cloudPull();if(show&&CST==='ok')toast('Alles abgeglichen.')})}
@@ -1399,8 +1387,6 @@ function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.t
  case 'f-set':if(FE){const k=el.dataset.k;FE[k]=k==='s'||k==='gl'?+el.dataset.v:el.dataset.v;figRender()}break;
  case 'a-login':case 'a-signup':if(sb){authRender(a==='a-login'?'login':'signup');openM('mAuth')}break;
  case 'a-pw':authRender('newpw');openM('mAuth');break;
- case 'todo-add':{const v=$('#todoIn').value.trim();if(!v)break;t.todos.push({id:uid(),text:v,done:false});save();render();$('#todoIn').focus();break}
- case 'todo-del':t.todos=t.todos.filter(x=>x.id!==el.dataset.id);save();render();break;
  case 'acct':authOpen();break;case 'a-cancel':closeM('mAuth');break;case 'a-mode':authRender(el.dataset.mode);break;case 'a-go':authGo(el.dataset.mode);break;case 'a-resend':authResend();break;
  case 'a-sync':cloudNow(true);break;case 'a-out':cloudLogout();break;
  case 'm-cancel':closeM('mMem');break;case 'm-add':memAdd();break;case 'm-del':memDel(el.dataset.email);break;case 'm-leave':closeM('mMem');delTrip(t);break;case 'm-share':memShare(el.dataset.email);break;}}
@@ -1409,8 +1395,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('#ridge [data-rk]
  const tb=e.target.closest('.tabs a[data-go]');if(tb){e.preventDefault();if(PG)pgOpen(null);TABCUR=tb.dataset.go;tabMark();const sec=document.getElementById(tb.dataset.go);if(sec)scrollTo({top:tb.dataset.go==='tour'?0:sec.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});return}
  const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='A')return;if(e.target.closest('a')&&el.classList.contains('day'))return;
  if(e.target.closest('a,input[type=checkbox]')&&el.dataset.act==='day')return;e.preventDefault();try{act(el.dataset.act,el)}catch(err){console.error(err);toast('Fehler: '+err.message,6000)}});
-document.addEventListener('change',e=>{if(e.target.dataset.todo){const x=cur().todos.find(y=>y.id===e.target.dataset.todo);if(x){x.done=e.target.checked;save();render()}}
- else if(e.target.id==='fileImp'&&e.target.files[0]){importJSON(e.target.files[0]);e.target.value=''}
+document.addEventListener('change',e=>{if(e.target.id==='fileImp'&&e.target.files[0]){importJSON(e.target.files[0]);e.target.value=''}
  else if(e.target.id==='fileGpx'&&e.target.files.length){const f=[...e.target.files];e.target.value='';wizGpx(f)}
  else if(e.target.id==='wName'){e.target.classList.remove('bad');if(W)W.autoName=false}
  else if(e.target.id==='aStatus'&&e.target.value==='Idee'&&D){dayRead();const a=D.d.acc,F=['name','addr','link','pp','bf','by','kind'];
@@ -1447,7 +1432,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
  if(e.key==='Escape'&&!$('#mMem').hidden){closeM('mMem');return}
  if(e.key==='Enter'&&e.target.closest&&e.target.closest('#aBody,#mBody')&&e.target.tagName==='INPUT'){e.preventDefault();const b=e.target.closest('.dlg-body').querySelector('.btn.primary');if(b&&!b.disabled)b.click();return}
  if(e.key==='Escape'){if(!$('#mDay').hidden)dayCancel();else if(!$('#mWiz').hidden)wizCancel();else if(PG&&$('#mAuth').hidden&&$('#mMem').hidden)pgOpen(null)}
- else if(e.key==='Enter'&&e.target.id==='todoIn'){e.preventDefault();act('todo-add')}});
+ });
 function tabSpy(){if(PG)return;const ids=['tour','route','naechte'];let c='tour';ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*.45)c=id});if(c==='todo')c='naechte';TABCUR=c;tabMark()}
 addEventListener('scroll',()=>{clearTimeout(tabSpy.h);tabSpy.h=setTimeout(tabSpy,80)},{passive:true});
 let rzW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rzW)<40)return;rzW=innerWidth;clearTimeout(topo.h);topo.h=setTimeout(()=>{topo();if(cur()){mapFit();setSel(SEL)}layoutBadges();drawRelief()},200)});
