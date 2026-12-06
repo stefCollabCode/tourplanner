@@ -6,7 +6,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const trip={id:'f1',name:'F',start:'2027-07-09',days:[{type:'travel',from:'M',to:'G'},{type:'ride',from:'G',to:'I',km:50},{type:'ride',from:'I',to:'N',km:40}],todos:[]};
  fs.writeFileSync(path.join(os.tmpdir(),'f.json'),JSON.stringify(trip));await pg.setInputFiles('#fileImp',path.join(os.tmpdir(),'f.json'));await pg.waitForTimeout(300);
  const foc=()=>pg.evaluate(()=>document.activeElement.tagName+'#'+document.activeElement.id);
- await pg.click('#rail .day');await pg.waitForTimeout(150);{const f=await foc();chk('Etappe: Fokus auf Überschrift',f==='H3#dTitle',f)};await pg.locator('[data-act=d-cancel]').first().dispatchEvent('click');
+ await pg.click('#rail .day.ride');await pg.waitForTimeout(150);{const f=await foc();chk('Etappe: Fokus auf Überschrift',f==='H3#dTitle',f)};await pg.locator('[data-act=d-cancel]').first().dispatchEvent('click');
  await pg.click('#naechte .xrow');await pg.waitForTimeout(150);{const f=await foc();chk('Anreise: Fokus auf Überschrift',f==='H3#dTitle',f)};await pg.locator('[data-act=d-cancel]').first().dispatchEvent('click');
  await pg.click('#naechte .nrow:not(.xrow) >> nth=1');await pg.waitForTimeout(150);{const f=await foc();chk('Nacht: Fokus auf Überschrift',f==='H3#dTitle',f)};await pg.keyboard.press('Escape');
  chk('Escape schließt',await pg.evaluate(()=>document.getElementById('mDay').hidden));

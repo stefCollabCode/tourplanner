@@ -33,12 +33,12 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await pg.click('.trow.on .more');await pg.waitForTimeout(300);await pg.tap('#mTrip .grab');await pg.waitForTimeout(400);chk('Griff antippen: zu',!(await open('mTrip')));
  await pg.click('.trow.on .more');await pg.waitForTimeout(300);await pg.mouse.click(200,40);await pg.waitForTimeout(300);chk('daneben tippen: zu',!(await open('mTrip')));
  // Tag mit ungespeicherter Änderung
- await pg.click('.tabs a[data-go=tour]');await pg.waitForTimeout(300);await pg.click('#rail .day');await pg.waitForTimeout(300);await pg.fill('#dTo','Irgendwo');
+ await pg.click('.tabs a[data-go=tour]');await pg.waitForTimeout(300);await pg.click('#rail .day.ride');await pg.waitForTimeout(300);await pg.fill('#dTo','Irgendwo');
  await drag('#mDay .grab',300);chk('Rückfrage mit Speichern',!!await pg.$('#mAsk [data-v=save]')&&!!await pg.$('#mAsk [data-v=drop]'));
  await pg.screenshot({path:path.join(os.tmpdir(),'7-rueckfrage.png')});
  await pg.click('#mAsk [data-v=back]');await pg.waitForTimeout(200);chk('Weiter bearbeiten: bleibt offen, Eingabe da',await open('mDay')&&(await pg.inputValue('#dTo'))==='Irgendwo'&&await pg.evaluate(()=>document.querySelector('#mDay>form').style.transform===''));
  await drag('#mDay .grab',300);await pg.click('#mAsk [data-v=save]');await pg.waitForTimeout(300);chk('Speichern: zu und gespeichert',!(await open('mDay'))&&await pg.evaluate(()=>cur().days[0].to)==='Irgendwo');
- await pg.click('#rail .day');await pg.waitForTimeout(300);await pg.fill('#dTo','Nirgends');await pg.keyboard.press('Escape');await pg.waitForTimeout(200);chk('Escape fragt auch',!!await pg.$('#mAsk'));
+ await pg.click('#rail .day.ride');await pg.waitForTimeout(300);await pg.fill('#dTo','Nirgends');await pg.keyboard.press('Escape');await pg.waitForTimeout(200);chk('Escape fragt auch',!!await pg.$('#mAsk'));
  await pg.keyboard.press('Escape');chk('Escape schließt nur Rückfrage',!(await pg.$('#mAsk'))&&await open('mDay'));
  await pg.keyboard.press('Escape');await pg.click('#mAsk [data-v=drop]');await pg.waitForTimeout(300);chk('Verwerfen: zu, nicht gespeichert',!(await open('mDay'))&&await pg.evaluate(()=>cur().days[0].to)==='Irgendwo');
  chk('Titel Radpack',(await pg.title())==='Radpack');
