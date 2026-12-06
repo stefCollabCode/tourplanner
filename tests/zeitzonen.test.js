@@ -8,7 +8,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const run=async tzid=>{const ctx=await b.newContext({timezoneId:tzid});const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
   await pg.route(/nominatim|komoot|amazonaws|supabase\.co/,rt=>rt.abort());await pg.goto('http://localhost:8770/');await pg.waitForFunction(()=>typeof S!=='undefined'&&typeof render==='function');await pg.setInputFiles('#fileImp',path.join(os.tmpdir(),'tz.json'));
   await pg.waitForFunction(()=>S.trips.some(t=>t.id==='tz1')&&document.querySelectorAll('#rail .day .sunk .r').length>=5);
-  const r=await pg.evaluate(()=>[...document.querySelectorAll('#rail .day')].slice(0,5).map(c=>({to:c.querySelector('.dest').textContent,l:c.querySelector('.sunk .l')?.textContent,r:c.querySelector('.sunk .r')?.textContent,z:c.querySelector('.sunz')?.textContent||'',t:c.querySelector('.sunl')?.title||''})));
+  const r=await pg.evaluate(()=>[...document.querySelectorAll('#rail .day.ride')].slice(0,5).map(c=>({to:c.querySelector('.dest').textContent,l:c.querySelector('.sunk .l')?.textContent,r:c.querySelector('.sunk .r')?.textContent,z:c.querySelector('.sunz')?.textContent||'',t:c.querySelector('.sunl')?.title||''})));
   return {pg,r,errs}};
  const g=await run('Europe/Berlin');console.log('Gerät in Deutschland:');g.r.forEach(x=>console.log('  ',x.to.padEnd(10),x.l,x.r,x.z||x.t));
  const v=x=>x.replace(/[^\d:]/g,'');

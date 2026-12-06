@@ -47,6 +47,15 @@ main{max-width:1280px;margin:0 auto}
 .day:not(.on){transform:scale(.96)}
 #rail .day{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.day.flash{box-shadow:var(--sh),0 0 0 3px var(--acc-tx)}.rail.dragging{scroll-snap-type:none}.day.drag{z-index:5;opacity:.92;box-shadow:0 24px 50px -18px rgba(0,0,0,.45);transition:none}.day.ins-b{box-shadow:var(--sh),-8px 0 0 -2px var(--acc-tx)}.day.ins-a{box-shadow:var(--sh),8px 0 0 -2px var(--acc-tx)}
 .day.rest,.day.travel{background:var(--card2)}
+/* Startkarte: Sonderkarte vor Etappe 1 mit Gesamtwerten und Startbriefing */
+.day.start{--c:var(--acc)}.day.start .cd{color:var(--acc-tx)}
+.svals{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
+.svals div{padding:0 8px;border-left:1px solid var(--line)}.svals div:first-child{border-left:0;padding-left:0}
+.svals b{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em}.svals small{font-size:11px;color:var(--mut)}
+.sline{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut);margin-top:6px}.sline b{color:var(--ink)}
+.sline i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.brief{margin-top:14px}.brief small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--acc-tx);margin-bottom:4px}
+.brief p{margin:0;font-size:15px;line-height:1.42;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .kmt{display:inline-grid;place-items:center;width:30px;height:30px;margin:-7px 0 -7px 8px;vertical-align:middle;border-radius:50%;background:var(--paper);border:1px solid var(--line);color:var(--ink);font-size:16px}.kmt:focus-visible{outline:2px solid var(--acc-tx);outline-offset:2px}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
 .dest{font-size:clamp(34px,10vw,44px);font-weight:800;letter-spacing:-.05em;line-height:.98;margin:10px 0 3px;overflow-wrap:break-word;word-break:normal;hyphens:manual}
@@ -347,7 +356,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.3 „Glas-Icon“ · 06.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.4 „Startkarte“ · 06.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -555,11 +564,11 @@ function dragStart(card,x){const rail=$('#rail');if(!rail)return;DR={card,rail,f
 function dragMove(x){if(!DR)return;DR.x=x;const {card,rail}=DR,r=rail.getBoundingClientRect();
  if(x<r.left+48)rail.scrollLeft-=14;else if(x>r.right-48)rail.scrollLeft+=14;
  card.style.transform=`translateX(${x-DR.x0+rail.scrollLeft-DR.sl0}px) scale(1.03)`;
- const others=[...rail.querySelectorAll('.day')].filter(c=>c!==card);let to=0;others.forEach(c=>{const b=c.getBoundingClientRect();if(x>b.left+b.width/2)to++});DR.to=to;
+ const others=[...rail.querySelectorAll('.day:not(.start)')].filter(c=>c!==card);let to=0;others.forEach(c=>{const b=c.getBoundingClientRect();if(x>b.left+b.width/2)to++});DR.to=to;
  others.forEach((c,k)=>{c.classList.toggle('ins-b',k===to);c.classList.toggle('ins-a',to===others.length&&k===others.length-1)})}
 function dragEnd(){if(!DR)return;const {card,rail,from,to}=DR;DR=null;NOCLICK=Date.now()+450;card.classList.remove('drag');card.style.transform='';rail.classList.remove('dragging');
  rail.querySelectorAll('.ins-b,.ins-a').forEach(c=>c.classList.remove('ins-b','ins-a'));const t=cur();if(t)moveDay(t,from,to)}
-const dragCard=e=>{const c=e.target.closest&&e.target.closest('#rail .day');return c&&!e.target.closest('a,button,input,select')?c:null};
+const dragCard=e=>{const c=e.target.closest&&e.target.closest('#rail .day:not(.start)');return c&&!e.target.closest('a,button,input,select')?c:null};
 document.addEventListener('touchstart',e=>{const c=dragCard(e);if(!c||e.touches.length>1)return;const p=e.touches[0];clearTimeout(LP&&LP.h);LP={c,x:p.clientX,y:p.clientY,h:setTimeout(()=>{if(LP&&LP.c===c)dragStart(c,LP.x)},450)}},{passive:true});
 document.addEventListener('touchmove',e=>{const p=e.touches[0];if(DR){e.preventDefault();dragMove(p.clientX);return}if(LP&&Math.hypot(p.clientX-LP.x,p.clientY-LP.y)>8){clearTimeout(LP.h);LP=null}},{passive:false});
 document.addEventListener('touchend',()=>{if(LP){clearTimeout(LP.h);LP=null}if(DR)dragEnd()});
@@ -607,10 +616,13 @@ function ridgeSVG(t,sel){const R=rideList(t);if(!R.length)return '';const RW=100
   x0+=w});
  if(hp)body+=`<circle cx="${hp.x}" cy="${hp.y}" r="${sm?3.5*F:5}" fill="var(--acc)" pointer-events="none"/><text x="${hp.x+(hp.x>RW-120?-9:9)}" y="${hp.y-6}" text-anchor="${hp.x>RW-120?'end':'start'}" font-size="${sm?11*F:13}" font-weight="800" fill="var(--acc-tx)" pointer-events="none">${nf(hp.a)} m</text>`;
  return h+'</defs>'+body}
-function readout(t){const T=totals(t);
- /* Oben steht immer die ganze Tour; die Etappenwerte stehen auf den Karten */
+function readout(t,k){const T=totals(t);
+ /* Startkarte aktiv (k==null): ganze Tour; Etappe aktiv: deren Werte */
+ const R=rideList(t),r=k!=null&&R[k];
+ if(r){const d=r.d,dt=dayDate(t,r.i);return {lbl:`Etappe ${k+1}`+(d.from||d.to?' · '+esc(d.from||'?')+' → '+esc(d.to||'?'):''),big:(d.km!=null?nf(d.km,1):'–')+'<sup>km</sup>',
+  side:`<b>${IC.up} ${nf(d.up)} hm</b> · ${IC.dn} ${nf(d.dn)} hm<br>${[d.min?hm(d.min)+' h':'',dt?wdOf(dt).slice(0,2)+' '+dShort(dt):''].filter(Boolean).join(' · ')||'&nbsp;'}`}}
  return {lbl:'Gesamte Tour',big:nf(T.km,1)+'<sup>km</sup>',side:`<b>${IC.up} ${nf(T.up)} hm</b> · ${IC.dn} ${nf(T.dn)} hm<br>${T.rides} Etappe${T.rides===1?'':'n'} · ${T.nights} ${T.nights===1?'Nacht':'Nächte'}`};}
-function setSel(k){const t=cur();if(!t)return;SEL=k;const o=readout(t,k);$('#rLbl').textContent=o.lbl;$('#rKm').innerHTML=o.big;$('#rSide').innerHTML=o.side;const s=$('#ridge');if(s){s.innerHTML=ridgeSVG(t,k);ridgeShow(k,true)}MAPSEL=k;mapHi(k)}
+function setSel(k){const t=cur();if(!t)return;SEL=k;const o=readout(t,k);$('#rLbl').innerHTML=o.lbl;$('#rKm').innerHTML=o.big;$('#rSide').innerHTML=o.side;const s=$('#ridge');if(s){s.innerHTML=ridgeSVG(t,k);ridgeShow(k,true)}MAPSEL=k;mapHi(k)}
 function ridgeEdge(){const w=$('#rwrap');if(!w)return;const m=w.scrollWidth-w.clientWidth;w.classList.toggle('rs',m>1);w.classList.toggle('fl',w.scrollLeft>1);w.classList.toggle('fr',w.scrollLeft<m-1)}
 function ridgeShow(k,smooth){const w=$('#rwrap'),s=$('#ridge');if(!w||!s||k==null||w.scrollWidth-w.clientWidth<=1){ridgeEdge();return}const r=s.querySelector(`[data-rk="${k}"] rect`);if(!r)return;
  const u=s.clientWidth/s.viewBox.baseVal.width,x=(+r.getAttribute('x')+ +r.getAttribute('width')/2)*u,left=Math.max(0,Math.min(w.scrollWidth-w.clientWidth,x-w.clientWidth/2));
@@ -672,6 +684,20 @@ function miniSVG(d){const p=profOf(d),a=p.alt,mn=Math.min(...a),mx=Math.max(...a
  const pts=a.map((v,j)=>[(j/(a.length-1)*W).toFixed(1),(H-3-(v-mn)/((mx-mn)||1)*(H-10)).toFixed(1)]).map(q=>q.join(',')).join(' ');
  return `<svg class="mini" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}" fill="${c}" opacity=".18"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" vector-effect="non-scaling-stroke" ${p.real?'':'stroke-dasharray="5 4"'}/></svg>
  <div class="minil"><span>${p.real?nf(mn)+' m':'Profil geschätzt'}</span><span>${p.real?'max. '+nf(mx)+' m':'Komoot laden für echte Höhen'}</span></div>`}
+/* Startkarte: Start → Ziel, Gesamtwerte, Buchungsstand, Länder, Startbriefing (= Beschreibung der Reise) */
+function countdown(first,last){if(!first)return '';const td=new Date().toLocaleDateString('sv-SE'),n=Math.round((new Date(first+'T12:00:00')-new Date(td+'T12:00:00'))/864e5);
+ if(n>1)return 'noch '+n+' Tage';if(n===1)return 'morgen geht’s los';if(n===0)return 'heute geht’s los';if(last&&td<=last)return 'unterwegs · Tag '+(1-n);return ''}
+function startCard(t){const T=totals(t),R=rideList(t),f=t.days.length?dayDate(t,0):'',l=t.days.length?dayDate(t,t.days.length-1):'',a=R[0].d.from,b=R[R.length-1].d.to;
+ const c={g:0,o:0};t.days.forEach((d,i)=>{if(hasNight(t,i)&&d.acc.status!=='entfällt')['gebucht','spontan'].includes(d.acc.status)?c.g++:c.o++});
+ return `<article class="day start" data-act="start" data-k="-1" tabindex="0" role="button" aria-label="Start und Startbriefing bearbeiten">
+ <div class="meta"><span>Start</span><span class="cd">${countdown(f,l)}</span></div>
+ <div class="dest">${a?esc(a).replace(/\//g,'/<wbr>'):'<span class="ph">Start offen</span>'}</div>
+ <div class="from">${[b?'bis '+esc(b):'',f?rangeTxt(f,l):''].filter(Boolean).join(' · ')}</div>
+ <div class="svals num"><div><b>${nf(T.km,0)}</b><small>km</small></div><div><b>${T.min?Math.round(T.min/60):'–'}</b><small>${IC.time} h</small></div><div><b>${nf(T.up)}</b><small>${IC.up} hm</small></div><div><b>${nf(T.dn)}</b><small>${IC.dn} hm</small></div></div>
+ <div class="sline"><span><b>${T.rides}</b> Etappe${T.rides===1?'':'n'}</span><span><b>${T.nights}</b> ${T.nights===1?'Nacht':'Nächte'}${c.g+c.o?` · ${c.g} gebucht, ${c.o} offen`:''}</span></div>
+ ${T.countries.length?`<div class="sline">${T.countries.map(x=>`<span><i style="background:${cColor(x)}"></i>${esc(x)}</span>`).join('')}</div>`:''}
+ <div class="brief"><small>Startbriefing</small>${t.notes?`<p>${esc(t.notes)}</p>`:'<p class="ph">Noch kein Briefing – antippen zum Schreiben.</p>'}</div>
+</article>`}
 function dayCard(t,d,i){const R=rideList(t),k=R.findIndex(r=>r.i===i),ride=k>=0,a=d.acc,night=hasNight(t,i),date=dayDate(t,i);
  const dest=d.type==='rest'?(d.to||d.from):(d.to||d.from);
  return `<article class="day ${d.type}" data-act="day" data-i="${i}" data-k="${k}" style="--c:${cColor(d.country)}" tabindex="0" role="button" aria-label="${esc((ride?'Etappe '+(k+1):dayName(t,i))+' '+(dest||''))} bearbeiten">
@@ -808,8 +834,8 @@ function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();I
  A.innerHTML=`<div class="ridgebox" id="tour"><p class="lbl" id="rLbl">${o.lbl}</p><div class="readout"><div class="big num" id="rKm">${o.big}</div><div class="side num" id="rSide">${o.side}</div></div>
  ${R.length?`<div class="rwrap" id="rwrap"><svg id="ridge" viewBox="0 0 ${Math.round(1000*ridgeZ(R.length))} 250" style="--rz:${ridgeZ(R.length)}" role="img" aria-label="Höhenprofil der Tour, Etappe antippen"></svg></div><div class="legend">${countries.map(c=>`<span><i style="background:${cColor(c)}"></i>${esc(c)}</span>`).join('')}${R.some(r=>!(r.d.alt&&r.d.alt.length))?'<span>- - - geschätzt</span>':''}</div>`
   :`<div class="hint">Noch keine Etappen. ${parseKomoot(t.komoot)?'<button type="button" class="btn sm primary" data-act="sync">⟳ Aus Komoot übernehmen</button>':'<button type="button" class="btn sm primary" data-act="edit">Komoot-Link eintragen</button>'}</div>`}
- ${t.notes?`<p class="hint">${esc(t.notes)}</p>`:''}</div>
- ${R.length?`<div class="rail" id="rail">${t.days.map((d,i)=>d.type==='ride'?dayCard(t,d,i):'').join('')}</div>`:''}
+ ${!R.length&&t.notes?`<p class="hint">${esc(t.notes)}</p>`:''}</div>
+ ${R.length?`<div class="rail" id="rail">${startCard(t)}${t.days.map((d,i)=>d.type==='ride'?dayCard(t,d,i):'').join('')}</div>`:''}
  ${R.length?`<section class="blk" id="route"><p class="lbl">Route</p><div class="sh"><h2>${R[0].d.from&&R[R.length-1].d.to?esc(R[0].d.from)+' → '+esc(R[R.length-1].d.to):'Die Route'}</h2>${safeUrl(t.komoot)?`<a class="pill" href="${esc(safeUrl(t.komoot))}" target="_blank" rel="noopener">Komoot ↗</a>`:''}</div><p class="rsum num">${T.rides} Etappe${T.rides===1?'':'n'} · ${nf(T.km,1)} km · ${IC.up} ${nf(T.up)} hm · ${IC.dn} ${nf(T.dn)} hm</p><div class="panel mpanel">${mapHTML(t)||'<p class="muted" style="padding:10px">Karte erscheint nach dem Komoot-Import.</p>'}</div><p class="fine">Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</p></section>`:''}
  <section class="blk" id="naechte"><p class="lbl">Nächte</p>
  ${N.length||t.days.some(d=>d.type==='travel')?nightsHTML(t,N,T)+xaddHTML(t)+(N.length?`
@@ -906,7 +932,7 @@ function wizRender(){const t=W.t;
   <label class="f">Start<input type="date" id="wStart" value="${esc(t.first||'')}"></label><label class="f">Ruhetag<input type="date" id="wRest" value="${esc(t.restDate||'')}"></label><label class="f">Abfahrt<input type="time" id="wGo" value="${esc(t.go||GO)}"></label><span></span>`:`<label class="f">Start<input type="date" id="wStart" value="${esc(t.start)}"></label><label class="f">Abfahrt<input type="time" id="wGo" value="${esc(t.go||GO)}"></label>`}
   <label class="f">Personen<input type="number" min="1" max="30" id="wPers" value="${esc(t.persons)}"></label><label class="f">Zimmer<input type="number" min="1" max="20" id="wRooms" value="${esc(t.rooms??1)}"></label>
   <label class="f">Zelt<select id="wTent"><option value="nein">nein</option><option value="ja"${t.tent?' selected':''}>ja</option></select></label><label class="f">Zelte<input type="number" min="1" max="20" id="wTents" value="${esc(t.tents??1)}"${t.tent?'':' disabled'}></label></div>
-  <label class="f s4">Beschreibung<textarea id="wNotes" rows="2" placeholder="Kurzbeschreibung für die Übersicht">${esc(t.notes)}</textarea></label></div>`}
+  <label class="f s4">Startbriefing<textarea id="wNotes" rows="4" placeholder="Treffpunkt, Uhrzeit, was mit muss – steht auf der Startkarte">${esc(t.notes)}</textarea></label></div>`}
  else if(W.step===2){B.innerHTML=`<p class="muted" style="margin-top:0">Daten werden aus dem ersten Tag berechnet. Ortsnamen aus OpenStreetMap bitte prüfen.</p>${t.days.map((d,i)=>`<div class="wrow" data-row="${i}" style="border-left:5px solid ${cColor(d.country)}">
   <div class="wrh"><b>${i+1}</b><span class="muted">${dayDate(t,i)?wdOf(dayDate(t,i)).slice(0,2)+' '+dShort(dayDate(t,i)):'–'}</span><select data-k="type" aria-label="Art">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}"${d.type===k?' selected':''}>${v}</option>`).join('')}</select><div class="spacer"></div>
   <button type="button" class="btn ghost sm" data-act="w-up" data-i="${i}" aria-label="nach oben">↑</button><button type="button" class="btn ghost sm" data-act="w-down" data-i="${i}" aria-label="nach unten">↓</button><button type="button" class="btn ghost sm danger" data-act="w-del" data-i="${i}" aria-label="entfernen">✕</button></div>
@@ -1385,7 +1411,7 @@ async function wizCancel(){if(W&&W.dirty){const v=await askSave('Änderungen an 
 async function dayCancel(){if(D&&D.dirty){const v=await askSave('Änderungen an diesem Tag speichern?');if(v==='save'){daySave();return}if(v!=='drop')return}closeM('mDay');D=null}
 function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.test(a))D.dirty=1;
  switch(a){
- case 'new':wizOpen('new');break;case 'edit':if(t)wizOpen('edit');break;
+ case 'new':wizOpen('new');break;case 'edit':if(t)wizOpen('edit');break;case 'start':if(t){wizOpen('edit');setTimeout(()=>{const n=$('#wNotes');if(n){n.focus({preventScroll:true});n.scrollIntoView({block:'center'})}},60)}break;
  case 'ask':askEnd(el.dataset.v);break;
  case 'w-cancel':wizCancel();break;case 'w-next':wizNext();break;case 'w-back':wizRead();W.step--;wizRender();break;case 'w-save':wizSave();break;case 'w-import':wizImport();break;case 'w-gpx':wizRead();$('#fileGpx').click();break;
  case 'w-add':wizRead();W.t.days.push(newDay(el.dataset.type));frameDays(W.t);wizRender();break;
