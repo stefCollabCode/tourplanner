@@ -10,8 +10,9 @@ Radpack ist die Planungs-App einer kleinen Radreise-Gruppe (4 Personen): Etappen
 - **Supabase**: Tabellen `trips` (id, data jsonb, version, owner), `trip_members` (trip_id, email, invited_by), `profiles` (id, email, fig, nick); Schema und RLS in `supabase/schema.sql`. Registrierung nur mit Einladung.
 
 ## Datenmodell (Kurzfassung)
-- Reise: `name, start, persons, rooms, tent, komoot, notes, days[]` (`todos` gibt es nicht mehr; wird beim Laden geleert).
+- Reise: `name, start, persons, rooms, tent, komoot, notes, fin, days[]` (`fin` = „Angekommen …“-Text je Person, Schlüssel wie bei `tix`) (`todos` gibt es nicht mehr; wird beim Laden geleert).
 - Tag: `type` = `ride` | `rest` | `travel`; `acc` = Unterkunft der Nacht (`status` offen/angefragt/gebucht/spontan/entfällt), `cands` = Optionen.
+- `done` an der Etappe: gefahrene Werte je Person `{km,min,up,dn,src: komoot|gpx|hand, alt?, tour?}`; Schlüssel `*` = von der Erstellerin für alle. Angezeigt werden eigene, sonst `*`, sonst geplante Werte (`doneOf`).
 - Reisetag vor der ersten Etappe = Anreise, nach der letzten = Rückreise (`dayName`).
 - `tix` am Reisetag: je Person (Schlüssel E-Mail, ohne Anmeldung `ich`) `{m: zug|auto|rad|andere, s: offen|gebucht, n, ab, an}` (`ab`/`an` = Abfahrt/Ankunft „HH:MM“, nur bei zug/andere). Jede Person ändert nur ihren Eintrag.
 - Daten aus Cloud/Datei laufen immer durch `fixTrip`/`fixDay` (Bereinigung, Schutz vor kaputten Daten).
@@ -20,8 +21,8 @@ Radpack ist die Planungs-App einer kleinen Radreise-Gruppe (4 Personen): Etappen
 - `cloudPull`/`cloudPush` mit Versionsprüfung; Konflikte per Drei-Wege-Zusammenführung `merge3` (Objekte je Schlüssel, Listen mit `id` je Eintrag; gleiches Feld beidseitig geändert → eigene Eingabe gilt). Keine „(meine Fassung)“-Kopien mehr.
 - Neue Felder so anlegen, dass gleichzeitige Änderungen verschiedener Personen in verschiedenen Schlüsseln landen.
 
-## Oberfläche (Stand 8.6)
-- Tour: große km-Zahl oben zeigt die aktive Karte (Startkarte → Gesamte Tour, Etappe → deren km/hm/Zeit/Datum), Grat, Kartenleiste. Erste Karte = **Startkarte** (Sonderkarte ohne farbigen Rand, ohne Profil und ohne graue Felder): Start → Ziel, Zeitraum, Countdown, Gesamtwerte als Zeile, Etappen/Nächte/Buchungsstand, Länder, Text „Es geht los …“ (= `notes`, ungekürzt; im Assistenten gleich benannt). Antippen öffnet Reise bearbeiten mit Fokus in diesem Text; nicht verschiebbar. Danach nur Etappen-Karten. Nächte-Liste chronologisch mit An-/Rückreise (Zeile: Titel + Verkehrsmittel-Symbol ohne Text, darunter Strecke, darunter fett „Ab 8:12 · An 9:35“; Notizen nur im Tag selbst), Ampel nur als Punkt (grün/gelb/rot, kein Text), darunter „+ Anreise / + Etappe / + Ruhetag / + Rückreise“.
+## Oberfläche (Stand 8.7)
+- Tour: große km-Zahl oben zeigt die aktive Karte (Startkarte → Gesamte Tour, Etappe → deren km/hm/Zeit/Datum), Grat, Kartenleiste. Erste Karte = **Startkarte** (Sonderkarte ohne farbigen Rand, ohne Profil und ohne graue Felder): Start → Ziel, Zeitraum, Countdown, Gesamtwerte als Zeile, Etappen/Nächte/Buchungsstand, Länder, Text „Es geht los …“ (= `notes`, ungekürzt; im Assistenten gleich benannt). Antippen öffnet Reise bearbeiten mit Fokus in diesem Text; nicht verschiebbar. Danach Etappen-Karten (ab dem Etappentag Knopf „Gefahrene Tour hochladen“: Komoot-Link, GPX oder von Hand; danach zeigt die Karte die gefahrenen Werte mit „✓ Gefahren“, oben bleiben die geplanten mit „· geplant“). Letzte Karte = **Zielkarte**, Aufbau wie die Startkarte: Ziel, Stand geplant/unterwegs/geschafft, gefahrene Gesamtwerte (fehlende Etappen mit Planwerten, „N von M gefahren“), Länder, „Angekommen …“ je Person (auf der Karte 3 Zeilen, Antippen öffnet das Blatt mit ganzem Text). Nächte-Liste chronologisch mit An-/Rückreise (Zeile: Titel + Verkehrsmittel-Symbol ohne Text, darunter Strecke, darunter fett „Ab 8:12 · An 9:35“; Notizen nur im Tag selbst), Ampel nur als Punkt (grün/gelb/rot, kein Text), darunter „+ Anreise / + Etappe / + Ruhetag / + Rückreise“.
 - Route: Titel, darunter eine Zeile „N Etappen · km · ↗ hm · ↘ hm“, darunter die Karte und der Pflicht-Quellenhinweis der Kartendaten.
 - Kein Urheberrechtsvermerk/keine Lizenzdatei – so gewollt.
 - Reisename oben öffnet ein Auswahlmenü. Blätter schließen über den Griff (ziehen, antippen, daneben tippen); das ✕ ist nur noch für Tastatur/Vorlesen da. Ungespeicherte Änderungen → Rückfrage Speichern / Verwerfen / Weiter bearbeiten.
@@ -40,6 +41,6 @@ Radpack ist die Planungs-App einer kleinen Radreise-Gruppe (4 Personen): Etappen
 
 ## Tests
 - `tests/run.sh` führt alle Tests aus (Node + Playwright + Chromium; in der Cloud-Umgebung vorhanden). Jeder Test startet einen eigenen Server und eine nachgebaute Supabase (`tests/lib/fake-sb.js`), keine echten Daten.
-- `abgleich` (Cloud-Abgleich, Einladen, Profile), `zusammenfuehren` (gleichzeitige Änderungen), `reisetage` (An-/Rückreise je Person, Menü), `ruhetage`, `startkarte`, `einladungen`, `aufgaben`, `zeitzonen`, `fokus`, `blaetter` (Griff, Rückfrage), `zugzeiten`.
+- `abgleich` (Cloud-Abgleich, Einladen, Profile), `zusammenfuehren` (gleichzeitige Änderungen), `reisetage` (An-/Rückreise je Person, Menü), `ruhetage`, `startkarte`, `zielkarte`, `einladungen`, `aufgaben`, `zeitzonen`, `fokus`, `blaetter` (Griff, Rückfrage), `zugzeiten`.
 - Tests warten auf den tatsächlichen Zustand (`waitForFunction`/`waitForSelector`), nicht auf feste Pausen – sonst schlagen sie unter Last sporadisch fehl.
 - Neue Funktionen bekommen einen eigenen `*.test.js` im selben Stil (Ausgabe endet mit „N bestanden, M fehlgeschlagen“).

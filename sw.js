@@ -1,7 +1,7 @@
-/* Service Worker Radpack – Version 8.6.
+/* Service Worker Radpack – Version 8.7.
    App-Dateien: zuerst Netz (neue Version kommt beim nächsten Öffnen), ohne Netz aus dem Speicher.
    Fremde Dienste (Komoot, OpenStreetMap, Höhendaten, Supabase) werden nicht abgefangen. */
-const CACHE = 'planer-8.6';
+const CACHE = 'planer-8.7';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'supabase.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
