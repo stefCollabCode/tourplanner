@@ -19,7 +19,9 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Zielkarte steht nach der letzten Etappe',z.last&&(await pg.$$eval('#rail .day',c=>c.map(x=>x.className.match(/start|ride|ziel/)[0]).join())==='start,ride,ride,ride,ziel'));
  chk('Vor der Reise: „geplant“, Zielort, Planwerte blass, 0 von 3',/geplant/i.test(z.txt)&&/Zielhausen/.test(z.txt)&&/aus Aheim/.test(z.txt)&&z.plan&&/0 von 3 Etappen gefahren/.test(z.txt)&&/200/.test(z.txt),z.txt);
  chk('Angekommen: eigener Platz zum Schreiben',/Angekommen/i.test(z.txt)&&/Du/.test(z.txt)&&/antippen zum Schreiben/.test(z.txt),z.txt);
- chk('Vor dem Etappentag kein Hochladen-Knopf',!(await pg.$('#rail .upb')));
+ chk('Knopf auch vor dem Etappentag sichtbar',(await pg.$$('#rail .day.ride .upb')).length===3);
+ await pg.click('#rail .day[data-k="0"] .upb');await pg.waitForFunction(()=>/erst ab dem Etappentag/.test($('#toast').textContent));
+ chk('Vor dem Etappentag: Hinweis statt Blatt',await pg.$eval('#mDone',m=>m.hidden));
  await toZiel();chk('Zielkarte aktiv: oben Gesamte Tour · geplant',await pg.evaluate(()=>/Gesamte Tour · geplant/.test($('#rLbl').textContent)&&/^200,0/.test($('#rKm').textContent)));
  chk('Etappe aktiv: oben „geplant“',await pg.evaluate(()=>{setSel(1);return /Etappe 2 · geplant/.test($('#rLbl').textContent)}));
  // Nach der Reise: von Hand eintragen
