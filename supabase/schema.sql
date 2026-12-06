@@ -1,4 +1,4 @@
--- Gruppetto – Datenbank für Supabase
+-- Radpack – Datenbank für Supabase
 -- Ausführen: Supabase-Dashboard › SQL Editor › New query › alles einfügen › Run.
 -- Das Skript kann gefahrlos mehrfach ausgeführt werden.
 --
