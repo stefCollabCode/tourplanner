@@ -6,7 +6,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const trip={id:'tz1',name:'TZ',start:'2027-06-21',persons:3,rooms:2,tent:true,tents:2,go:'08:30',days:places.map(([n,c,la,lo])=>({type:'ride',from:'X',to:n,country:c,km:50,min:240,eLat:la,eLng:lo,sLat:la,sLng:lo})).concat([{type:'ride',from:'a',to:'b',km:1}])};
  fs.writeFileSync(path.join(os.tmpdir(),'tz.json'),JSON.stringify(trip));
  const run=async tzid=>{const ctx=await b.newContext({timezoneId:tzid});const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
-  await pg.route(/nominatim|komoot|amazonaws|supabase\.co/,rt=>rt.abort());await pg.goto('http://localhost:8770/');await pg.setInputFiles('#fileImp',path.join(os.tmpdir(),'tz.json'));await pg.waitForTimeout(400);
+  await pg.route(/nominatim|komoot|amazonaws|supabase\.co/,rt=>rt.abort());await pg.goto('http://localhost:8770/');await pg.waitForFunction(()=>typeof S!=='undefined'&&typeof render==='function');await pg.setInputFiles('#fileImp',path.join(os.tmpdir(),'tz.json'));
+  await pg.waitForFunction(()=>S.trips.some(t=>t.id==='tz1')&&document.querySelectorAll('#rail .day .sunk .r').length>=5);
   const r=await pg.evaluate(()=>[...document.querySelectorAll('#rail .day')].slice(0,5).map(c=>({to:c.querySelector('.dest').textContent,l:c.querySelector('.sunk .l')?.textContent,r:c.querySelector('.sunk .r')?.textContent,z:c.querySelector('.sunz')?.textContent||'',t:c.querySelector('.sunl')?.title||''})));
   return {pg,r,errs}};
  const g=await run('Europe/Berlin');console.log('Gerät in Deutschland:');g.r.forEach(x=>console.log('  ',x.to.padEnd(10),x.l,x.r,x.z||x.t));
@@ -19,11 +20,12 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Berlin auf deutschem Gerät: kein Zeitzonen-Hinweis',!g.r.find(x=>x.to==='Berlin').z);
  const ny=await run('America/New_York');const nb=ny.r.find(x=>x.to==='Berlin');chk('Gerät in New York: Berlin trotzdem in Berliner Zeit',near(nb.l,'4:43')&&near(nb.r,'21:33'),nb);
  // Vorgaben für neue Reise
- const pg=g.pg;await pg.click('.tabs a[data-pg=trips]');await pg.click('#pgTrips [data-act=new]');chk('Neue Reise übernimmt Werte der aktuellen Reise',(await pg.inputValue('#wPers'))==='3'&&(await pg.inputValue('#wRooms'))==='2'&&(await pg.inputValue('#wTent'))==='ja'&&(await pg.inputValue('#wGo'))==='08:30');
- await pg.fill('#wName','Zweite');await pg.fill('#wPers','5');await pg.selectOption('#wTent','nein');await pg.click('#wSave');await pg.waitForTimeout(300);
- await pg.evaluate(()=>{S.active='tz1';render()});await pg.click('.tabs a[data-pg=trips]');await pg.click('#pgTrips [data-act=new]');
+ const pg=g.pg;const wiz=async()=>{await pg.click('.tabs a[data-pg=trips]');await pg.click('#pgTrips [data-act=new]');await pg.waitForSelector('#mWiz:not([hidden]) #wPers')};await wiz();chk('Neue Reise übernimmt Werte der aktuellen Reise',(await pg.inputValue('#wPers'))==='3'&&(await pg.inputValue('#wRooms'))==='2'&&(await pg.inputValue('#wTent'))==='ja'&&(await pg.inputValue('#wGo'))==='08:30');
+ await pg.fill('#wName','Zweite');await pg.fill('#wPers','5');await pg.selectOption('#wTent','nein');await pg.click('#wSave');
+ await pg.waitForFunction(()=>document.getElementById('mWiz').hidden&&S.prefs&&S.prefs.persons===5&&S.trips.length===2);
+ await pg.evaluate(()=>{S.active='tz1';render()});await wiz();
  chk('Danach: Werte der zuletzt gespeicherten Reise',(await pg.inputValue('#wPers'))==='5'&&(await pg.inputValue('#wTent'))==='nein',[await pg.inputValue('#wPers'),await pg.inputValue('#wTent')]);
- await pg.keyboard.press('Escape');await pg.reload();await pg.waitForTimeout(400);await pg.click('.tabs a[data-pg=trips]');await pg.click('#pgTrips [data-act=new]');chk('Vorgaben bleiben nach Neuladen',(await pg.inputValue('#wPers'))==='5');
- const fresh=await (await b.newContext()).newPage();await fresh.route(/nominatim|komoot|amazonaws|supabase\.co/,rt=>rt.abort());await fresh.goto('http://localhost:8770/');await fresh.click('.empty [data-act=new]');
+ await pg.keyboard.press('Escape');await pg.waitForFunction(()=>document.getElementById('mWiz').hidden);await pg.reload();await pg.waitForFunction(()=>typeof S!=='undefined'&&S.trips.length===2);await wiz();chk('Vorgaben bleiben nach Neuladen',(await pg.inputValue('#wPers'))==='5');
+ const fresh=await (await b.newContext()).newPage();await fresh.route(/nominatim|komoot|amazonaws|supabase\.co/,rt=>rt.abort());await fresh.goto('http://localhost:8770/');await fresh.waitForSelector('.empty [data-act=new]');await fresh.click('.empty [data-act=new]');await fresh.waitForSelector('#mWiz:not([hidden]) #wPers');
  chk('Ganz ohne Reisen: 2 Personen, 1 Zimmer',(await fresh.inputValue('#wPers'))==='2'&&(await fresh.inputValue('#wRooms'))==='1');
  chk('Keine Skriptfehler',!g.errs.length&&!ny.errs.length,[g.errs,ny.errs]);console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`);await b.close();srv.close()});
