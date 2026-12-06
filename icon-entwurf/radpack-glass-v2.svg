@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4E8FE3"/>
+      <stop offset="0.38" stop-color="#8DB9EE"/>
+      <stop offset="0.55" stop-color="#D3E3F4"/>
+      <stop offset="1" stop-color="#D3E3F4"/>
+    </linearGradient>
+    <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="0.6" stop-color="#E4EEFB" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#B9D0EE" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6F93C2"/>
+      <stop offset="1" stop-color="#9DB6D4"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9FBC86"/>
+      <stop offset="1" stop-color="#5F8461"/>
+    </linearGradient>
+    <linearGradient id="hill2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C5D58E"/>
+      <stop offset="1" stop-color="#6E9168"/>
+    </linearGradient>
+    <linearGradient id="roadFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#E9F0F7" stop-opacity="0.6"/>
+    </linearGradient>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="glassFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.42"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.8" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.18"/>
+    </linearGradient>
+    <radialGradient id="edge" cx="0.5" cy="0.5" r="0.72">
+      <stop offset="0.78" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.45"/>
+    </radialGradient>
+
+    <filter id="blur" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="mist" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="2.5"/></filter>
+    <filter id="drop" x="-20%" y="-20%" width="140%" height="150%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="12" result="b"/>
+      <feOffset in="b" dy="12" result="o"/>
+      <feFlood flood-color="#1E3D5C" flood-opacity="0.28"/>
+      <feComposite in2="o" operator="in"/>
+    </filter>
+
+    <!-- Tanne -->
+    <path id="tree" d="M0 -120 L22 -70 L12 -70 L34 -25 L20 -25 L44 20 L-44 20 L-20 -25 L-34 -25 L-12 -70 L-22 -70 Z"/>
+
+    <g id="scene">
+      <rect width="1024" height="1024" fill="url(#sky)"/>
+      <!-- Ferne Berge, schneeweiß -->
+      <path d="M60 470 L250 330 L300 360 L420 250 L470 290 L540 200 L640 300 L690 280 L820 400 L1024 440 L1024 560 L0 560 Z" fill="url(#peak)"/>
+      <path d="M540 200 L505 300 L470 290 Z M420 250 L392 330 L360 320 Z M250 330 L232 390 L210 380 Z" fill="#B7CFEE" opacity="0.7"/>
+      <!-- Dunstiger Bergrücken -->
+      <path d="M0 520 C140 470 240 500 340 480 C460 455 560 500 700 470 C820 445 920 470 1024 450 L1024 640 L0 640 Z" fill="url(#ridge)"/>
+      <rect y="430" width="1024" height="210" fill="url(#haze)"/>
+      <!-- Hügel -->
+      <path d="M0 600 C160 560 300 610 470 590 C640 570 800 610 1024 580 L1024 1024 L0 1024 Z" fill="url(#hill)"/>
+      <!-- Tannen links und rechts, leicht verschwommen -->
+      <g fill="#4C6E57" opacity="0.75" filter="url(#mist)">
+        <use href="#tree" transform="translate(110 640) scale(1.1)"/>
+        <use href="#tree" transform="translate(185 660) scale(0.8)"/>
+        <use href="#tree" transform="translate(860 630) scale(1.2)"/>
+        <use href="#tree" transform="translate(940 650) scale(0.9)"/>
+        <use href="#tree" transform="translate(790 650) scale(0.75)"/>
+      </g>
+      <path d="M0 760 C200 700 420 760 600 740 C780 720 900 690 1024 700 L1024 1024 L0 1024 Z" fill="url(#hill2)" opacity="0.85"/>
+    </g>
+
+    <!-- Weg (Glas) -->
+    <path id="road" d="M90 1024 C260 905 520 852 780 832 C900 822 975 805 930 790 C880 776 700 780 520 800 C330 822 140 870 0 920 L0 1024 Z"/>
+
+    <!-- Fahrrad -->
+    <g id="wheels" fill="none" stroke-width="34">
+      <circle cx="330" cy="760" r="148"/>
+      <circle cx="742" cy="760" r="148"/>
+    </g>
+    <g id="frame" fill="none" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M330 760 L522 776 L468 572 Z"/>
+      <path d="M468 572 L708 556 L522 776"/>
+      <path d="M708 556 L742 760"/>
+      <path d="M468 572 L456 530"/>
+      <path d="M708 556 L702 522"/>
+      <path d="M700 520 L760 514 C790 512 798 532 790 552 C784 568 770 572 758 566"/>
+    </g>
+    <path id="frameBag" d="M496 600 L688 588 L628 664 L512 670 Z" stroke-width="16" stroke-linejoin="round"/>
+    <rect id="seatPack" x="318" y="530" width="148" height="56" rx="28" transform="rotate(-10 466 558)"/>
+    <circle id="barBag" cx="808" cy="560" r="36"/>
+
+    <clipPath id="bagClip">
+      <use href="#frameBag"/><use href="#seatPack"/><use href="#barBag"/>
+    </clipPath>
+    <mask id="bikeMask">
+      <rect width="1024" height="1024" fill="black"/>
+      <use href="#wheels" stroke="white"/>
+      <use href="#frame" stroke="white"/>
+    </mask>
+    <clipPath id="roadClip"><use href="#road"/></clipPath>
+  </defs>
+
+  <use href="#scene"/>
+
+  <!-- Weg aus Glas -->
+  <g clip-path="url(#roadClip)">
+    <use href="#scene" filter="url(#blur)"/>
+    <rect width="1024" height="1024" fill="url(#roadFill)"/>
+  </g>
+  <use href="#road" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="5"/>
+
+  <!-- Routenlinie zum Ziel-Pin -->
+  <path d="M880 330 C 870 400, 960 430, 945 520 C 932 600, 900 660, 940 720 C 960 750, 950 780, 925 792" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="9" stroke-dasharray="1 20" stroke-linecap="round"/>
+  <!-- Pin -->
+  <g filter="url(#drop)">
+    <path d="M880 330 C 840 280, 818 250, 818 220 A 62 62 0 0 1 942 220 C 942 250, 920 280, 880 330 Z" fill="#FFFFFF" fill-opacity="0.9"/>
+  </g>
+  <path d="M880 330 C 840 280, 818 250, 818 220 A 62 62 0 0 1 942 220 C 942 250, 920 280, 880 330 Z" fill="url(#glassFill)" stroke="url(#rim)" stroke-width="4"/>
+  <circle cx="880" cy="218" r="24" fill="#3F7FD9"/>
+  <circle cx="872" cy="210" r="7" fill="#FFFFFF" fill-opacity="0.6"/>
+
+  <g transform="translate(77 40) scale(0.85)">
+  <!-- Schatten des Rads -->
+  <g filter="url(#drop)">
+    <use href="#wheels" stroke="#000"/><use href="#frame" stroke="#000"/>
+    <use href="#frameBag" fill="#000"/><use href="#seatPack" fill="#000"/><use href="#barBag" fill="#000"/>
+  </g>
+
+  <!-- Rad: Milchglas -->
+  <g mask="url(#bikeMask)">
+    <use href="#scene" filter="url(#blur)"/>
+    <rect width="1024" height="1024" fill="#FFFFFF" fill-opacity="0.68"/>
+  </g>
+  <g fill="none" stroke="url(#rim)" stroke-width="3">
+    <circle cx="330" cy="760" r="165"/><circle cx="330" cy="760" r="131"/>
+    <circle cx="742" cy="760" r="165"/><circle cx="742" cy="760" r="131"/>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="8" opacity="0.9" filter="url(#soft)">
+    <path d="M200 690 A 150 150 0 0 1 330 612"/>
+    <path d="M612 690 A 150 150 0 0 1 742 612"/>
+  </g>
+  <!-- Sattel, Naben, Kettenblatt -->
+  <path d="M424 528 L492 528" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="522" cy="776" r="34" fill="#FFFFFF" fill-opacity="0.55" stroke="#FFFFFF" stroke-width="8"/>
+  <circle cx="330" cy="760" r="20" fill="#FFFFFF"/>
+  <circle cx="742" cy="760" r="18" fill="#FFFFFF"/>
+
+  <!-- Taschen: etwas dichteres, leicht blaues Glas -->
+  <g clip-path="url(#bagClip)">
+    <use href="#scene" filter="url(#blur)"/>
+    <rect width="1024" height="1024" fill="#EEF4FC" fill-opacity="0.78"/>
+    <rect y="520" width="1024" height="34" fill="#FFFFFF" opacity="0.6"/>
+    <rect y="588" width="1024" height="24" fill="#FFFFFF" opacity="0.5"/>
+  </g>
+  <g fill="none" stroke="url(#rim)" stroke-width="4" stroke-linejoin="round">
+    <use href="#frameBag"/><use href="#seatPack"/><use href="#barBag"/>
+  </g>
+  <g stroke="#A9BFDA" stroke-width="6" opacity="0.8">
+    <path d="M372 548 L382 600"/><path d="M412 540 L422 592"/>
+  </g>
+
+  </g>
+  <!-- Glas-Schimmer über der ganzen Kachel -->
+  <rect width="1024" height="1024" fill="url(#sheen)"/>
+  <rect width="1024" height="1024" fill="url(#edge)"/>
+</svg>
