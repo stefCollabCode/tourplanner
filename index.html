@@ -47,7 +47,7 @@ main{max-width:1280px;margin:0 auto}
 .day:not(.on){transform:scale(.96)}
 #rail .day{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.day.flash{box-shadow:var(--sh),0 0 0 3px var(--acc-tx)}.rail.dragging{scroll-snap-type:none}.day.drag{z-index:5;opacity:.92;box-shadow:0 24px 50px -18px rgba(0,0,0,.45);transition:none}.day.ins-b{box-shadow:var(--sh),-8px 0 0 -2px var(--acc-tx)}.day.ins-a{box-shadow:var(--sh),8px 0 0 -2px var(--acc-tx)}
 .day.rest,.day.travel{background:var(--card2)}
-/* Startkarte: Sonderkarte vor Etappe 1 mit Gesamtwerten und Startbriefing */
+/* Startkarte: Sonderkarte vor Etappe 1 mit Gesamtwerten und Text „Es geht los …“ */
 .day.start{padding-left:18px}.day.start::before{display:none}.day.start .cd{color:var(--acc-tx)}
 .svals{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
 .svals div{padding:0 8px;border-left:1px solid var(--line)}.svals div:first-child{border-left:0;padding-left:0}
@@ -55,7 +55,7 @@ main{max-width:1280px;margin:0 auto}
 .sline{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut);margin-top:6px}.sline b{color:var(--ink)}
 .sline i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .brief{margin-top:14px}.brief small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--acc-tx);margin-bottom:4px}
-.brief p{margin:0;font-size:15px;line-height:1.42;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.brief p{margin:0;font-size:15px;line-height:1.42;white-space:pre-line;overflow-wrap:anywhere}
 .kmt{display:inline-grid;place-items:center;width:30px;height:30px;margin:-7px 0 -7px 8px;vertical-align:middle;border-radius:50%;background:var(--paper);border:1px solid var(--line);color:var(--ink);font-size:16px}.kmt:focus-visible{outline:2px solid var(--acc-tx);outline-offset:2px}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
 .dest{font-size:clamp(34px,10vw,44px);font-weight:800;letter-spacing:-.05em;line-height:.98;margin:10px 0 3px;overflow-wrap:break-word;word-break:normal;hyphens:manual}
@@ -356,7 +356,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.5 „Startkarte ohne Rand“ · 06.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.6 „Es geht los“ · 06.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -684,19 +684,19 @@ function miniSVG(d){const p=profOf(d),a=p.alt,mn=Math.min(...a),mx=Math.max(...a
  const pts=a.map((v,j)=>[(j/(a.length-1)*W).toFixed(1),(H-3-(v-mn)/((mx-mn)||1)*(H-10)).toFixed(1)]).map(q=>q.join(',')).join(' ');
  return `<svg class="mini" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}" fill="${c}" opacity=".18"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" vector-effect="non-scaling-stroke" ${p.real?'':'stroke-dasharray="5 4"'}/></svg>
  <div class="minil"><span>${p.real?nf(mn)+' m':'Profil geschätzt'}</span><span>${p.real?'max. '+nf(mx)+' m':'Komoot laden für echte Höhen'}</span></div>`}
-/* Startkarte: Start → Ziel, Gesamtwerte, Buchungsstand, Länder, Startbriefing (= Beschreibung der Reise) */
+/* Startkarte: Start → Ziel, Gesamtwerte, Buchungsstand, Länder, Text „Es geht los …“ (= Beschreibung der Reise) */
 function countdown(first,last){if(!first)return '';const td=new Date().toLocaleDateString('sv-SE'),n=Math.round((new Date(first+'T12:00:00')-new Date(td+'T12:00:00'))/864e5);
- if(n>1)return 'noch '+n+' Tage';if(n===1)return 'morgen geht’s los';if(n===0)return 'heute geht’s los';if(last&&td<=last)return 'unterwegs · Tag '+(1-n);return ''}
+ if(n>1)return 'noch '+n+' Tage';if(n===1)return 'morgen';if(n===0)return 'heute';if(last&&td<=last)return 'unterwegs · Tag '+(1-n);return ''}
 function startCard(t){const T=totals(t),R=rideList(t),f=t.days.length?dayDate(t,0):'',l=t.days.length?dayDate(t,t.days.length-1):'',a=R[0].d.from,b=R[R.length-1].d.to;
  const c={g:0,o:0};t.days.forEach((d,i)=>{if(hasNight(t,i)&&d.acc.status!=='entfällt')['gebucht','spontan'].includes(d.acc.status)?c.g++:c.o++});
- return `<article class="day start" data-act="start" data-k="-1" tabindex="0" role="button" aria-label="Start und Startbriefing bearbeiten">
+ return `<article class="day start" data-act="start" data-k="-1" tabindex="0" role="button" aria-label="Start und „Es geht los …“ bearbeiten">
  <div class="meta"><span>Start</span><span class="cd">${countdown(f,l)}</span></div>
  <div class="dest">${a?esc(a).replace(/\//g,'/<wbr>'):'<span class="ph">Start offen</span>'}</div>
  <div class="from">${[b?'bis '+esc(b):'',f?rangeTxt(f,l):''].filter(Boolean).join(' · ')}</div>
  <div class="svals num"><div><b>${nf(T.km,0)}</b><small>km</small></div><div><b>${T.min?Math.round(T.min/60):'–'}</b><small>${IC.time} h</small></div><div><b>${nf(T.up)}</b><small>${IC.up} hm</small></div><div><b>${nf(T.dn)}</b><small>${IC.dn} hm</small></div></div>
  <div class="sline"><span><b>${T.rides}</b> Etappe${T.rides===1?'':'n'}</span><span><b>${T.nights}</b> ${T.nights===1?'Nacht':'Nächte'}${c.g+c.o?` · ${c.g} gebucht, ${c.o} offen`:''}</span></div>
  ${T.countries.length?`<div class="sline">${T.countries.map(x=>`<span><i style="background:${cColor(x)}"></i>${esc(x)}</span>`).join('')}</div>`:''}
- <div class="brief"><small>Startbriefing</small>${t.notes?`<p>${esc(t.notes)}</p>`:'<p class="ph">Noch kein Briefing – antippen zum Schreiben.</p>'}</div>
+ <div class="brief"><small>Es geht los …</small>${t.notes?`<p>${esc(t.notes)}</p>`:'<p class="ph">Noch kein Text – antippen zum Schreiben.</p>'}</div>
 </article>`}
 function dayCard(t,d,i){const R=rideList(t),k=R.findIndex(r=>r.i===i),ride=k>=0,a=d.acc,night=hasNight(t,i),date=dayDate(t,i);
  const dest=d.type==='rest'?(d.to||d.from):(d.to||d.from);
@@ -932,7 +932,7 @@ function wizRender(){const t=W.t;
   <label class="f">Start<input type="date" id="wStart" value="${esc(t.first||'')}"></label><label class="f">Ruhetag<input type="date" id="wRest" value="${esc(t.restDate||'')}"></label><label class="f">Abfahrt<input type="time" id="wGo" value="${esc(t.go||GO)}"></label><span></span>`:`<label class="f">Start<input type="date" id="wStart" value="${esc(t.start)}"></label><label class="f">Abfahrt<input type="time" id="wGo" value="${esc(t.go||GO)}"></label>`}
   <label class="f">Personen<input type="number" min="1" max="30" id="wPers" value="${esc(t.persons)}"></label><label class="f">Zimmer<input type="number" min="1" max="20" id="wRooms" value="${esc(t.rooms??1)}"></label>
   <label class="f">Zelt<select id="wTent"><option value="nein">nein</option><option value="ja"${t.tent?' selected':''}>ja</option></select></label><label class="f">Zelte<input type="number" min="1" max="20" id="wTents" value="${esc(t.tents??1)}"${t.tent?'':' disabled'}></label></div>
-  <label class="f s4">Startbriefing<textarea id="wNotes" rows="4" placeholder="Treffpunkt, Uhrzeit, was mit muss – steht auf der Startkarte">${esc(t.notes)}</textarea></label></div>`}
+  <label class="f s4">Es geht los …<textarea id="wNotes" rows="4" placeholder="Treffpunkt, Uhrzeit, was mit muss – steht auf der Startkarte">${esc(t.notes)}</textarea></label></div>`}
  else if(W.step===2){B.innerHTML=`<p class="muted" style="margin-top:0">Daten werden aus dem ersten Tag berechnet. Ortsnamen aus OpenStreetMap bitte prüfen.</p>${t.days.map((d,i)=>`<div class="wrow" data-row="${i}" style="border-left:5px solid ${cColor(d.country)}">
   <div class="wrh"><b>${i+1}</b><span class="muted">${dayDate(t,i)?wdOf(dayDate(t,i)).slice(0,2)+' '+dShort(dayDate(t,i)):'–'}</span><select data-k="type" aria-label="Art">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}"${d.type===k?' selected':''}>${v}</option>`).join('')}</select><div class="spacer"></div>
   <button type="button" class="btn ghost sm" data-act="w-up" data-i="${i}" aria-label="nach oben">↑</button><button type="button" class="btn ghost sm" data-act="w-down" data-i="${i}" aria-label="nach unten">↓</button><button type="button" class="btn ghost sm danger" data-act="w-del" data-i="${i}" aria-label="entfernen">✕</button></div>
