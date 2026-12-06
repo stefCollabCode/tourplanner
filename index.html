@@ -56,7 +56,7 @@ main{max-width:1280px;margin:0 auto}
 .sline i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .day.ziel{padding-left:18px}.day.ziel::before{display:none}.day.ziel .cd{color:var(--acc-tx)}.svals.plan b{color:var(--mut)}
 .arr{display:flex;gap:10px;margin-top:10px}.arr .fig{width:30px;height:30px;flex:0 0 30px}.arr b{display:block;font-size:13px}.arr p{margin:1px 0 0;font-size:14.5px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.arr p.ph{color:var(--ph)}
-.upb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 2px;padding:10px;border-radius:14px;border:1.5px dashed var(--line);background:none;color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.upb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 2px;padding:10px;border-radius:14px;border:1.5px dashed var(--line);background:none;color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .gtag{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:8px;border:0;background:none;padding:0;margin:14px 0 -8px;font:inherit;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--dot-ok);cursor:pointer;text-align:left}.gtag small{color:var(--mut);text-transform:none;letter-spacing:0;font-weight:500;font-size:11.5px;text-align:right}
 .upb:focus-visible,.gtag:focus-visible{outline:2px solid var(--acc-tx);outline-offset:2px}
 .gdf{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:10px}.gdnow{font-size:14px;margin:12px 2px 0}
@@ -371,7 +371,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.8 „Knopf immer da“ · 06.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.8 „Knopf unter der Unterkunft“ · 06.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -781,9 +781,10 @@ function dayCard(t,d,i){const R=rideList(t),k=R.findIndex(r=>r.i===i),ride=k>=0,
  <div class="meta"><span>${ride?'Etappe '+(k+1):dayName(t,i)}${ride&&d.tour?`<a class="kmt" href="${tourUrl(d.tour)}" target="_blank" rel="noopener" aria-label="Etappe ${k+1} in Komoot öffnen" title="Etappe in Komoot">${IC.route}</a>`:''}</span><span>${date?wdOf(date).slice(0,2)+' '+dShort(date):'Tag '+(i+1)}</span></div>
  <div class="dest">${dest?esc(dest).replace(/\//g,'/<wbr>'):'<span class="ph">Ort offen</span>'}</div>
  <div class="from">${ride?(d.from?'aus '+esc(d.from):'<span class="ph">Start offen</span>'):esc(d.from&&d.to&&d.from!==d.to?d.from+' → '+d.to:'')}${d.country?' · '+esc(d.country):''}</div>
- ${ride?sunHTML(t,d,i):''}${ride?(()=>{const g=doneOf(d),v=g||d;return `${g?`<button type="button" class="gtag" data-act="done" data-i="${i}" aria-label="Gefahrene Werte ändern"><span>✓ Gefahren</span><small>${DSRCL[g.src]}${d.km!=null?' · geplant '+nf(d.km,1)+' km':''}</small></button>`:''}<div class="stats num"><div><b>${v.km!=null?nf(v.km,1):'–'}</b><small>km</small></div><div><b>${hm(v.min)}</b><small>${IC.time} h</small></div><div><b>${nf(v.up)}</b><small>${IC.up} hm</small></div><div><b>${nf(v.dn)}</b><small>${IC.dn} hm</small></div></div>${g&&g.alt?miniSVG({...d,alt:g.alt}):d.km!=null?miniSVG(d):''}${!g?`<button type="button" class="upb" data-act="done" data-i="${i}">↥ Gefahrene Tour hochladen</button>`:''}`})():''}
+ ${ride?sunHTML(t,d,i):''}${ride?(()=>{const g=doneOf(d),v=g||d;return `${g?`<button type="button" class="gtag" data-act="done" data-i="${i}" aria-label="Gefahrene Werte ändern"><span>✓ Gefahren</span><small>${DSRCL[g.src]}${d.km!=null?' · geplant '+nf(d.km,1)+' km':''}</small></button>`:''}<div class="stats num"><div><b>${v.km!=null?nf(v.km,1):'–'}</b><small>km</small></div><div><b>${hm(v.min)}</b><small>${IC.time} h</small></div><div><b>${nf(v.up)}</b><small>${IC.up} hm</small></div><div><b>${nf(v.dn)}</b><small>${IC.dn} hm</small></div></div>${g&&g.alt?miniSVG({...d,alt:g.alt}):d.km!=null?miniSVG(d):''}`})():''}
  ${night?stayHTML(t,d,i):''}
  ${(()=>{const sh=night&&shiftOf(t,i);return sh?`<div class="note shift" role="status">${IC.warn} ${esc(shiftTxt(t,i,sh))}</div>`:''})()}
+ ${ride&&!doneOf(d)?`<button type="button" class="upb" data-act="done" data-i="${i}">↥ Gefahrene Tour hochladen</button>`:''}
 </article>`}
 /* Karte: Relief aus Höhendaten (Terrain Tiles, Terrarium-Format) im Browser schattiert – ohne Ortsnamen; Route aus Komoot, Etappen anklickbar */
 const TERR='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';

@@ -20,6 +20,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Vor der Reise: „geplant“, Zielort, Planwerte blass, 0 von 3',/geplant/i.test(z.txt)&&/Zielhausen/.test(z.txt)&&/aus Aheim/.test(z.txt)&&z.plan&&/0 von 3 Etappen gefahren/.test(z.txt)&&/200/.test(z.txt),z.txt);
  chk('Angekommen: eigener Platz zum Schreiben',/Angekommen/i.test(z.txt)&&/Du/.test(z.txt)&&/antippen zum Schreiben/.test(z.txt),z.txt);
  chk('Knopf auch vor dem Etappentag sichtbar',(await pg.$$('#rail .day.ride .upb')).length===3);
+ chk('Knopf steht unter der Unterkunft',await pg.$$eval('#rail .day.ride',C=>C.every(c=>{const u=c.querySelector('.upb'),s=c.querySelector('.stay');return u&&(!s||(s.compareDocumentPosition(u)&Node.DOCUMENT_POSITION_FOLLOWING))&&c.lastElementChild===u})));
  await pg.click('#rail .day[data-k="0"] .upb');await pg.waitForFunction(()=>/erst ab dem Etappentag/.test($('#toast').textContent));
  chk('Vor dem Etappentag: Hinweis statt Blatt',await pg.$eval('#mDone',m=>m.hidden));
  await toZiel();chk('Zielkarte aktiv: oben Gesamte Tour · geplant',await pg.evaluate(()=>/Gesamte Tour · geplant/.test($('#rLbl').textContent)&&/^200,0/.test($('#rKm').textContent)));
