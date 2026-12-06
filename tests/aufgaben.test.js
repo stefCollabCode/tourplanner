@@ -35,9 +35,9 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const konto=async pg=>{await pg.waitForFunction(()=>typeof AUTHOK!=='undefined'&&AUTHOK);if(await pg.evaluate(()=>document.documentElement.classList.contains('locked')))return; /* ohne Anmeldung: Anmeldeseite statt Leiste */await pg.click('.tabs a[data-pg=acct]');await pg.waitForSelector('#pgAcct:not([hidden])')};
  const sheet=async pg=>{await pg.click('.tabs a[data-pg=trips]');await pg.click('.trow.on .more');await pg.waitForSelector('#mTrip:not([hidden])')};
  const home=async pg=>{await pg.click('.tabs a[data-go=tour]')};
- const signup=async(pg,email)=>{await konto(pg);await pg.click('[data-act="a-login"]');await pg.click('[data-mode="signup"]');await pg.fill('#aEmail',email);await pg.fill('#aPw','geheim123');await pg.fill('#aPw2','geheim123');await pg.click('#aBody .btn.primary');
+ const signup=async(pg,email)=>{await konto(pg);if(!(await pg.$('#lpage')))await pg.click('[data-act="a-login"]');await pg.click('[data-mode="signup"]');await pg.fill('#aEmail',email);await pg.fill('#aPw','geheim123');await pg.fill('#aPw2','geheim123');await pg.click('#aBody .btn.primary');
   await pg.waitForSelector('[data-act="a-resend"]');await pg.click('#aBody .btn.primary');await pg.fill('#aEmail',email);await pg.fill('#aPw','geheim123');await pg.click('#aBody .btn.primary');await pg.waitForSelector('.aerr');const e=await pg.textContent('.aerr');
-  confirmMail(email);await pg.click('#aBody .btn.primary');await pg.fill('#aEmail',email);await pg.fill('#aPw','geheim123');await pg.click('#aBody .btn.primary');await pg.waitForFunction(()=>document.getElementById('mAuth').hidden);await home(pg);return e};
+  confirmMail(email);await pg.click('#aBody .btn.primary');await pg.fill('#aEmail',email);await pg.fill('#aPw','geheim123');await pg.click('#aBody .btn.primary');await pg.waitForFunction(()=>document.getElementById('mAuth').hidden&&!document.getElementById('lpage'));await home(pg);return e};
  const addTodo=async(pg,x)=>{await pg.fill('#todoIn',x);await pg.click('[data-act="todo-add"]')};
  const idle=pg=>pg.waitForTimeout(2600);
  const A=await dev('A');
