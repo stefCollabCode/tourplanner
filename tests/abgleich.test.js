@@ -32,7 +32,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
   await pg.route(/nominatim|amazonaws|komoot/,rt=>rt.abort());await pg.goto('http://localhost:8767/');return pg};
  const st=pg=>pg.evaluate(()=>({trips:S.trips.map(t=>({name:t.name,todos:Object.keys(t.days[0]&&t.days[0].tix||{})})),sync:S.sync,cst:CST,user:USER&&USER.email}));
  const todos=pg=>pg.evaluate(()=>cur()?Object.keys(cur().days[0].tix||{}):[]);
- const konto=async pg=>{await pg.click('.tabs a[data-pg=acct]');await pg.waitForSelector('#pgAcct:not([hidden])')};
+ const konto=async pg=>{await pg.waitForFunction(()=>typeof AUTHOK!=='undefined'&&AUTHOK);if(await pg.evaluate(()=>document.documentElement.classList.contains('locked')))return; /* ohne Anmeldung: Anmeldeseite statt Leiste */await pg.click('.tabs a[data-pg=acct]');await pg.waitForSelector('#pgAcct:not([hidden])')};
  const sheet=async pg=>{await pg.click('.tabs a[data-pg=trips]');await pg.click('.trow.on .more');await pg.waitForSelector('#mTrip:not([hidden])')};
  const home=async pg=>{await pg.click('.tabs a[data-go=tour]')};
  const signup=async(pg,email)=>{await konto(pg);await pg.click('[data-act="a-login"]');await pg.click('[data-mode="signup"]');await pg.fill('#aEmail',email);await pg.fill('#aPw','geheim123');await pg.fill('#aPw2','geheim123');await pg.click('#aBody .btn.primary');
