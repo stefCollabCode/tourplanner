@@ -160,6 +160,7 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 .st{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto}.st.ok{color:var(--dot-ok);background:color-mix(in srgb,var(--dot-ok) 14%,transparent)}.st.req{color:var(--dot-req);background:color-mix(in srgb,var(--dot-req) 15%,transparent)}.st.open{color:var(--dot-open);background:color-mix(in srgb,var(--dot-open) 12%,transparent)}.st.idea{color:var(--mut);background:var(--paper2)}
 #naechte details.det{margin-top:14px}
 .xrow{background:color-mix(in srgb,var(--paper2) 55%,var(--card));align-items:flex-start}.xrow .dd{padding-top:2px}.xrow .tx b{white-space:normal}
+.tt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.nrow .tx small{display:block}.nrow .tx small.abn b{display:inline;font-size:inherit;overflow:visible;color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}.mode{padding:3px 7px!important}
 .mode{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 6px;margin-left:6px;vertical-align:2px}.mode svg{width:15px;height:15px}
 .pp{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}.pp span{position:relative;display:inline-flex}.pp .fig{width:26px;height:26px}.pp i{position:absolute;right:-4px;bottom:-3px;width:15px;height:15px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:900;font-style:normal;color:#fff;box-shadow:0 0 0 2px var(--card)}.pp i.ok{background:var(--dot-ok)}.pp i.op{background:var(--dot-open)}.pp i.sf{background:var(--ink)}.pp i svg{width:10px;height:10px}
 .xrow .rt{display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-top:2px}.xrow .rt small{font-size:11.5px;color:var(--mut);white-space:nowrap}.xrow>svg.chev{margin-top:4px}
@@ -345,7 +346,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.0 „Neuer Name“ · 06.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.1 „Zugzeiten“ · 06.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -398,7 +399,7 @@ function fixPlace(o,base,stats){o=Object.assign(base,o&&typeof o==='object'?o:{}
  delete o.storno;delete o.note;if(o.bdate!==undefined){const b=sDate(o.bdate);if(b)o.bdate=b;else delete o.bdate}return o}
 /* An- und Rückreise je Person (Schlüssel: E-Mail, ohne Anmeldung „ich“): m = Verkehrsmittel, s = Ticket offen/gebucht, n = eigene Notiz */
 const TXM=['zug','auto','rad','andere'],TXL={zug:'Zug',auto:'Auto',rad:'Rad',andere:'Andere'};
-function fixTix(o){const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const [k,v] of Object.entries(o)){if(!k||k.length>200||!v||typeof v!=='object'||Array.isArray(v))continue;const n=sStr(v.n,300),e={m:sOne(v.m,TXM,'zug'),s:sOne(v.s,['offen','gebucht'],'offen')};if(n)e.n=n;r[k.toLowerCase()]=e}return r}
+function fixTix(o){const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const [k,v] of Object.entries(o)){if(!k||k.length>200||!v||typeof v!=='object'||Array.isArray(v))continue;const n=sStr(v.n,300),e={m:sOne(v.m,TXM,'zug'),s:sOne(v.s,['offen','gebucht'],'offen')};if(n)e.n=n;const ab=sTime(v.ab),an=sTime(v.an);if(ab)e.ab=ab;if(an)e.an=an;r[k.toLowerCase()]=e}return r}
 function fixDay(d){d=d&&typeof d==='object'?d:{};d=Object.assign(newDay(sOne(d.type,['ride','rest','travel'],'ride')),d);d.type=sOne(d.type,['ride','rest','travel'],'ride');d.id=sId(d.id);delete d.sub;delete d.rooms;
  for(const k of ['from','to','diff','country','tour','note','gpx'])d[k]=sStr(d[k]);for(const k of ['km','min','up','dn','sLat','sLng','eLat','eLng'])d[k]=sNum(d[k]);d.go=sTime(d.go);d.alt=sAlt(d.alt);d.ll=sLL(d.ll);
  if(d.tix!==undefined){d.tix=fixTix(d.tix);if(!Object.keys(d.tix).length)delete d.tix}d.acc=fixPlace(d.acc,newAcc(),ASTAT);d.cands=(Array.isArray(d.cands)?d.cands:[]).map(c=>{c=fixPlace(c,newCand(),CSTAT);delete c.bdate;return c});return d}
@@ -842,11 +843,17 @@ function crew(t,d){const me=meKey(),o=ownerOf(t),oe=USER&&o===USER.id?me:o&&PROF
  const L=[...new Set([oe,...(MEMS[t.id]||[]),...Object.keys(d&&d.tix||{}).filter(k=>k!=='ich')].filter(Boolean).map(e=>String(e).toLowerCase()))];if(!L.includes(me))L.unshift(me);return L}
 const whoName=e=>e==='ich'?'Du':nameOfMail(e);
 function tixBadge(x){return !x?'<i class="op"></i>':x.m==='auto'||x.m==='rad'?`<i class="sf">${IK[x.m]}</i>`:x.s==='gebucht'?'<i class="ok">✓</i>':'<i class="op"></i>'}
-function tixTxt(x){return !x?'noch nichts eingetragen':TXL[x.m]+(x.m==='auto'?' · fährt selbst':x.m==='rad'?' · fährt mit dem Rad':x.s==='gebucht'?' · Ticket gebucht':' · Ticket offen')}
+/* Abfahrt–Ankunft bei Zug (und „Andere“, z. B. Bus), z. B. „8:12–10:05“ */
+const tixTimed=x=>!!x&&(x.m==='zug'||x.m==='andere');
+const hhmm=v=>String(v||'').replace(/^0(\d)/,'$1');
+const tixTime=x=>tixTimed(x)&&(x.ab||x.an)?(x.ab?hhmm(x.ab):'?')+'–'+(x.an?hhmm(x.an):'?'):'';
+function tixTxt(x){return !x?'noch nichts eingetragen':TXL[x.m]+(tixTime(x)?' '+tixTime(x):'')+(x.m==='auto'?' · fährt selbst':x.m==='rad'?' · fährt mit dem Rad':x.s==='gebucht'?' · Ticket gebucht':' · Ticket offen')}
 function trvRow(t,d,i,dt){const me=meKey(),X=d.tix||{},mine=X[me]||(USER?X.ich:null),sf=mine&&(mine.m==='auto'||mine.m==='rad');const C=crew(t,d);
- const sub=[d.from&&d.to&&d.from!==d.to?d.from+' → '+d.to:d.to||d.from||'',d.note].filter(Boolean).join(' · ');
+ const sub=d.from&&d.to&&d.from!==d.to?d.from+' → '+d.to:d.to||d.from||'';
+ /* dritte Zeile: nur die eigene Ab-/An-Zeit (Notizen stehen im Tag selbst) */
+ const tm=tixTimed(mine)?[mine.ab?'Ab '+hhmm(mine.ab):'',mine.an?'An '+hhmm(mine.an):''].filter(Boolean):[],l3=tm.map(x=>`<b>${x}</b>`).join(' · ');
  return `<div class="nrow xrow" data-act="day" data-i="${i}" role="button" tabindex="0" aria-label="${esc(dayName(t,i))} bearbeiten"><div class="dd">${dt?`<small>${WDS[dt.getDay()]}</small><b>${dt.getDate()}</b>`:`<small>Tag</small><b>${i+1}</b>`}</div>
-  <div class="tx"><b>${esc(dayName(t,i))}${mine?`<span class="mode">${IK[mine.m]||''}${TXL[mine.m]}</span>`:''}</b>${sub?`<small>${esc(sub)}</small>`:''}
+  <div class="tx"><b>${esc(dayName(t,i))}${mine&&IK[mine.m]?`<span class="mode" role="img" aria-label="${TXL[mine.m]}" title="${TXL[mine.m]}">${IK[mine.m]}</span>`:''}</b>${sub?`<small>${esc(sub)}</small>`:''}${l3?`<small class="abn">${l3}</small>`:''}
   ${C.length>1?`<div class="pp">${C.map(e=>`<span title="${esc(whoName(e)+': '+tixTxt(X[e]))}">${figHTML(figOfMail(e))}${tixBadge(X[e])}</span>`).join('')}</div>`:''}</div>
   ${sf?'':`<span class="tl ${mine&&mine.s==='gebucht'?'ok':'open'}" role="img" aria-label="Dein Ticket: ${mine&&mine.s==='gebucht'?'gebucht':'offen'}" title="Dein Ticket: ${mine&&mine.s==='gebucht'?'gebucht':'offen'}"></span>`}${IK.chev}</div>`}
 function xaddHTML(t){const r=t.days.map((d,j)=>d.type==='ride'?j:-1).filter(j=>j>=0);
@@ -855,8 +862,9 @@ function xaddHTML(t){const r=t.days.map((d,j)=>d.type==='ride'?j:-1).filter(j=>j
 function tixHTML(t,d){const me=meKey(),X=d.tix||{},x=X[me],sf=x&&(x.m==='auto'||x.m==='rad'),O=crew(t,d).filter(e=>e!==me);
  return `<div class="s4 tix"><p class="lbl">Deine ${esc(dayName(t,D.i))}</p><div class="seg" role="group" aria-label="Verkehrsmittel">${TXM.map(k=>`<button type="button" data-act="tx" data-k="m" data-v="${k}" aria-pressed="${!!x&&x.m===k}">${IK[k]||''}${TXL[k]}</button>`).join('')}</div>
  ${x&&!sf?`<div class="seg" role="group" aria-label="Ticket"><button type="button" data-act="tx" data-k="s" data-v="offen" aria-pressed="${x.s==='offen'}">Ticket offen</button><button type="button" data-act="tx" data-k="s" data-v="gebucht" aria-pressed="${x.s==='gebucht'}">gebucht</button></div>`:''}
- ${x?`<label class="f"><input id="dTixN" value="${esc(x.n||'')}" placeholder="Deine Notiz, z. B. Zug 8:12 ab München Hbf" aria-label="Deine Notiz"></label>`:''}
- ${O.length?`<p class="lbl">Die anderen</p><div class="grp">${O.map(e=>{const y=X[e],ys=y&&(y.m==='auto'||y.m==='rad');return `<div class="orow">${figHTML(figOfMail(e))}<div class="nm">${esc(whoName(e))}<small>${esc(y?TXL[y.m]+(y.m==='auto'?' · fährt selbst':y.m==='rad'?' · mit dem Rad':'')+(y.n?' · '+y.n:''):'noch nichts eingetragen')}</small></div>${y&&!ys?`<span class="tl ${y.s==='gebucht'?'ok':'open'}" role="img" aria-label="Ticket ${y.s==='gebucht'?'gebucht':'offen'}" title="Ticket ${y.s==='gebucht'?'gebucht':'offen'}"></span>`:''}</div>`}).join('')}</div><p class="gnote">Jede Person trägt ihre eigene ${esc(dayName(t,D.i))} ein. Die anderen siehst du hier nur.</p>`:''}</div>`}
+ ${tixTimed(x)?`<div class="tt2"><label class="f">Abfahrt<input type="time" id="dTixAb" value="${esc(x.ab||'')}"></label><label class="f">Ankunft<input type="time" id="dTixAn" value="${esc(x.an||'')}"></label></div>`:''}
+ ${x?`<label class="f"><input id="dTixN" value="${esc(x.n||'')}" placeholder="Deine Notiz, z. B. ICE 512, Wagen 7" aria-label="Deine Notiz"></label>`:''}
+ ${O.length?`<p class="lbl">Die anderen</p><div class="grp">${O.map(e=>{const y=X[e],ys=y&&(y.m==='auto'||y.m==='rad');return `<div class="orow">${figHTML(figOfMail(e))}<div class="nm">${esc(whoName(e))}<small>${esc(y?TXL[y.m]+(tixTime(y)?' · '+tixTime(y):'')+(y.m==='auto'?' · fährt selbst':y.m==='rad'?' · mit dem Rad':'')+(y.n?' · '+y.n:''):'noch nichts eingetragen')}</small></div>${y&&!ys?`<span class="tl ${y.s==='gebucht'?'ok':'open'}" role="img" aria-label="Ticket ${y.s==='gebucht'?'gebucht':'offen'}" title="Ticket ${y.s==='gebucht'?'gebucht':'offen'}"></span>`:''}</div>`}).join('')}</div><p class="gnote">Jede Person trägt ihre eigene ${esc(dayName(t,D.i))} ein. Die anderen siehst du hier nur.</p>`:''}</div>`}
 function costTable(t,T){const rows=t.days.map((d,i)=>({d,i})).filter(x=>hasNight(t,x.i));
  return `<table><thead><tr><th>Nacht</th><th>Ort</th><th>Unterkunft</th>${t.tent?'<th>Art</th>':''}<th><span class="sr">Status</span></th><th class="r">p. P.</th><th class="r">gesamt</th></tr></thead><tbody>${rows.map(({d,i})=>{const a=d.acc;return `<tr data-act="day" data-i="${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(dayLabel(t,i)+' '+(d.to||d.from||''))} bearbeiten"><td>${dayLabel(t,i)}</td><td>${esc(d.to||d.from)}</td><td>${esc(a.name)||'<span class="muted">'+(a.status==='spontan'?'vor Ort':'offen')+'</span>'}</td>${t.tent?`<td>${a.kind==='camp'?'Camping':'Haus'}</td>`:''}<td>${dotHTML(a.status==='entfällt'?'offen':a.status)}</td><td class="r">${a.pp!=null?eur(num(a.pp)):'–'}</td><td class="r">${a.pp!=null?eur(num(a.pp)*(num(t.persons)||0)):'–'}</td></tr>`}).join('')}</tbody>
  <tfoot><tr><td colspan="${t.tent?5:4}">Summe</td><td class="r">${eur(T.pp)}</td><td class="r">${eur(T.total)}</td></tr></tfoot></table><p class="muted">Nicht enthalten: An- und Rückreise, Verpflegung.</p>`}
@@ -1004,7 +1012,8 @@ function dayRead(){const d=D.d,v=id=>{const e=document.getElementById(id);return
  Object.assign(d,{type:v('dType'),from:v('dFrom'),to:v('dTo'),country:v('dCountry'),diff:v('dDiff'),km:num(v('dKm')),min:parseHM(v('dMin')),up:num(v('dUp')),dn:num(v('dDn')),note:v('dNote')});
  {const g=v('dGo');if(g!=null){const t=cur();d.go=g&&g!==(t.go||GO)?g:''}}
  const ref=parseKomoot(v('dTour'));d.tour=ref&&ref.kind==='tour'?ref.id:v('dTour');
- {const n=document.getElementById('dTixN'),x=d.tix&&d.tix[meKey()];if(n&&x){const v=n.value.trim().slice(0,300);if(v)x.n=v;else delete x.n}}
+ {const n=document.getElementById('dTixN'),x=d.tix&&d.tix[meKey()];if(n&&x){const v=n.value.trim().slice(0,300);if(v)x.n=v;else delete x.n}
+  if(x){const a=document.getElementById('dTixAb'),b=document.getElementById('dTixAn');if(a){const v=sTime(a.value);if(v)x.ab=v;else delete x.ab}if(b){const v=sTime(b.value);if(v)x.an=v;else delete x.an}if(!tixTimed(x)){delete x.ab;delete x.an}}}
  if(document.getElementById('aName')){const rd=(card,base)=>{card.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;if(k==='tot')return;const x=e.value.trim();base[k]=k==='pp'?num(x):x});if(base.kind==='camp')base.bf='';return base};
   rd(document.querySelector('#dBody [data-acc]'),d.acc);
   d.cands=[...document.querySelectorAll('#cList [data-c]')].map(c=>rd(c,Object.assign(newCand(),d.cands[+c.dataset.c]||{})))}}
