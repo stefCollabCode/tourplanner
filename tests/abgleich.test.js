@@ -35,7 +35,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const konto=async pg=>{await pg.waitForFunction(()=>typeof AUTHOK!=='undefined'&&AUTHOK);if(await pg.evaluate(()=>document.documentElement.classList.contains('locked')))return; /* ohne Anmeldung: Anmeldeseite statt Leiste */await pg.click('.tabs a[data-pg=acct]');await pg.waitForSelector('#pgAcct:not([hidden])')};
  const sheet=async pg=>{await pg.click('.tabs a[data-pg=trips]');await pg.click('.trow.on .more');await pg.waitForSelector('#mTrip:not([hidden])')};
  const home=async pg=>{await pg.click('.tabs a[data-go=tour]')};
- const signup=async(pg,email)=>{await konto(pg);if(!(await pg.$('#lpage')))await pg.click('[data-act="a-login"]');await pg.click('[data-mode="signup"]');await pg.fill('#aEmail',email);await pg.fill('#aPw','geheim123');await pg.fill('#aPw2','geheim123');await pg.click('#aBody .btn.primary');
+ const signup=async(pg,email)=>{await konto(pg);if(!(await pg.$('#lpage')))await pg.click('[data-act="a-login"]');await pg.click('[data-mode="signup"]');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='aEmail');await pg.fill('#aEmail',email);await pg.fill('#aPw','geheim123');await pg.fill('#aPw2','geheim123');await pg.click('#aBody .btn.primary');
   await pg.waitForSelector('[data-act="a-resend"]');await pg.click('#aBody .btn.primary');await pg.fill('#aEmail',email);await pg.fill('#aPw','geheim123');await pg.click('#aBody .btn.primary');await pg.waitForSelector('.aerr');const e=await pg.textContent('.aerr');
   confirmMail(email);await pg.click('#aBody .btn.primary');await pg.fill('#aEmail',email);await pg.fill('#aPw','geheim123');await pg.click('#aBody .btn.primary');await pg.waitForFunction(()=>document.getElementById('mAuth').hidden&&!document.getElementById('lpage'));await home(pg);return e};
  const addTodo=async(pg,x)=>{await pg.evaluate(x=>{const d=cur().days[0];d.tix=d.tix||{};d.tix[x.toLowerCase()]={m:'zug',s:'offen'};save();render()},x)};
@@ -97,7 +97,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await A.fill('#aPw','geheim123');await A.click('#aBody .btn.primary');await A.waitForTimeout(1200);chk('A: erneut angemeldet, Reise wieder da',(await st(A)).trips.some(t=>t.name==='Alpen'));
  // Passwort vergessen: Link öffnet die App → neues Passwort festlegen
  await A.evaluate(()=>__fakeRecovery('anna@x.de'));await A.waitForSelector('#mAuth:not([hidden]) #aPw2');chk('Passwort-Link öffnet „Neues Passwort“',(await A.textContent('#aTitle'))==='Neues Passwort');
- await A.fill('#aPw','neuesPW99');await A.fill('#aPw2','neuesPW99');await A.click('#aBody .btn.primary');await A.waitForTimeout(500);chk('Neues Passwort gespeichert',users['anna@x.de'].pw==='neuesPW99');
+ await A.waitForFunction(()=>document.activeElement&&document.activeElement.id==='aPw');await A.fill('#aPw','neuesPW99');await A.fill('#aPw2','neuesPW99');await A.click('#aBody .btn.primary');await A.waitForFunction(()=>document.getElementById('mAuth').hidden).catch(()=>{});chk('Neues Passwort gespeichert',users['anna@x.de'].pw==='neuesPW99');
  chk('Kein eingeschleuster Code',!(await A.evaluate(()=>window.PWN)));
  chk('Keine Skriptfehler',!A.errs.length&&!B.errs.length,[A.errs,B.errs]);
  console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`);await b.close();srv.close()});
