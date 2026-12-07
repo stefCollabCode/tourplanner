@@ -373,7 +373,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.14 „Gesamtprüfung“ · 07.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.15 „Optionen einzeln abgleichen“ · 07.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -407,7 +407,7 @@ const safeUrl=s=>isUrl(s)?String(s).trim():'';
 
 /* ---------- Datenmodell ---------- */
 const newAcc=()=>({name:'',addr:'',link:'',pp:null,bf:'',status:'offen',by:'',kind:''});
-const newCand=()=>({name:'',addr:'',link:'',pp:null,bf:'',status:'Idee',by:'',kind:''});
+const newCand=()=>({id:uid(),name:'',addr:'',link:'',pp:null,bf:'',status:'Idee',by:'',kind:''});
 const ASTAT=['offen','angefragt','gebucht','spontan','entfällt'],CSTAT=['Idee','angefragt','reserviert','abgesagt'];
 const newDay=(type='ride')=>({id:uid(),type,from:'',to:'',km:null,min:null,up:null,dn:null,diff:'',country:'',tour:'',note:'',sLat:null,sLng:null,eLat:null,eLng:null,alt:null,ll:null,go:'',gpx:'',acc:newAcc(),cands:[]});
 const newTrip=()=>({id:uid(),name:'',start:'',persons:2,rooms:1,tent:false,tents:1,komoot:'',notes:'',go:'09:00',days:[],todos:[]});
@@ -435,7 +435,10 @@ function fixDone(o){const r={};if(pObj(o))for(const [k,v] of Object.entries(o)){
 function fixFin(o){const r={};if(pObj(o))for(const [k,v] of Object.entries(o)){if(!k||k.length>200)continue;const x=sStr(v,3000).trim();if(x)r[k.toLowerCase()]=x}return r}
 function fixDay(d){d=d&&typeof d==='object'?d:{};d=Object.assign(newDay(sOne(d.type,['ride','rest','travel'],'ride')),d);d.type=sOne(d.type,['ride','rest','travel'],'ride');d.id=sId(d.id);delete d.sub;delete d.rooms;
  for(const k of ['from','to','diff','country','tour','note','gpx'])d[k]=sStr(d[k]);for(const k of ['km','min','up','dn','sLat','sLng','eLat','eLng'])d[k]=sNum(d[k]);d.go=sTime(d.go);d.alt=sAlt(d.alt);d.ll=sLL(d.ll);
- if(d.tix!==undefined){d.tix=fixTix(d.tix);if(!Object.keys(d.tix).length)delete d.tix}if(d.done!==undefined){d.done=fixDone(d.done);if(d.type!=='ride'||!Object.keys(d.done).length)delete d.done}d.acc=fixPlace(d.acc,newAcc(),ASTAT);d.cands=(Array.isArray(d.cands)?d.cands:[]).map(c=>{c=fixPlace(c,newCand(),CSTAT);delete c.bdate;return c});return d}
+ if(d.tix!==undefined){d.tix=fixTix(d.tix);if(!Object.keys(d.tix).length)delete d.tix}if(d.done!==undefined){d.done=fixDone(d.done);if(d.type!=='ride'||!Object.keys(d.done).length)delete d.done}d.acc=fixPlace(d.acc,newAcc(),ASTAT);const cs=new Set();d.cands=(Array.isArray(d.cands)?d.cands:[]).map((c,k)=>{const o=c&&typeof c==='object'?c.id:null;c=fixPlace(c,newCand(),CSTAT);delete c.bdate;c.id=candId(o,d.id,k,cs);return c});return d}
+/* Kennung einer Unterkunft-Option (für das Zusammenführen je Option). Ältere Optionen ohne Kennung bekommen eine feste aus Tag und Position –
+   so vergeben alle Geräte dieselbe und die Listen passen beim Abgleich zusammen. Doppelte Kennungen werden ersetzt. */
+function candId(o,dayId,k,seen){let id=ID_RE.test(String(o??''))?String(o):'';for(let n=0;!id||seen.has(id);n++){let h=2166136261;for(const ch of dayId+'|'+k+(n?'|'+n:''))h=Math.imul(h^ch.charCodeAt(0),16777619);id='c'+(h>>>0).toString(36)+k}seen.add(id);return id}
 function fixTrip(t){t=Object.assign(newTrip(),t&&typeof t==='object'?t:{});t.id=sId(t.id);for(const k of ['name','komoot','notes','file','savedHash'])t[k]=sStr(t[k]);t.start=sDate(t.start);t.go=sTime(t.go)||'09:00';
  t.persons=sNum(t.persons)??2;t.rooms=sNum(t.rooms)??1;t.tents=sNum(t.tents)??1;t.tent=!!t.tent;t.savedAt=sNum(t.savedAt);
  t.days=(Array.isArray(t.days)?t.days:[]).map(fixDay);if(t.fin!==undefined){t.fin=fixFin(t.fin);if(!Object.keys(t.fin).length)delete t.fin}/* Eigene Aufgaben gibt es nicht mehr: alte Einträge werden beim Laden verworfen (leere Liste bleibt für ältere App-Versionen) */t.todos=[];return t}
@@ -1185,7 +1188,7 @@ const BASEK=LS+'-base',HEAVY=new Set(['alt','ll']);let BASE={};try{BASE=JSON.par
 const hStr=v=>{if(v==null)return null;const s=JSON.stringify(v);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return '#'+(h>>>0).toString(36)+'.'+s.length};
 const slim=v=>Array.isArray(v)?v.map(slim):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,HEAVY.has(k)?hStr(x):slim(x)])):v;
 function setBase(id,t){BASE[id]=t?slim(canon(t)):undefined;for(const k of Object.keys(BASE))if(!BASE[k]||!S.sync[k])delete BASE[k];try{localStorage.setItem(BASEK,JSON.stringify(BASE))}catch(e){}}
-/* Drei-Wege-Zusammenführung: was nur eine Seite geändert hat, wird übernommen; Listen mit id (Tage, Aufgaben, Kandidaten) je Eintrag.
+/* Drei-Wege-Zusammenführung: was nur eine Seite geändert hat, wird übernommen; Listen mit id (Tage, Unterkunft-Optionen) je Eintrag.
    Ändern beide dasselbe Feld unterschiedlich, gilt die eigene Eingabe (CLASH zählt mit). Ohne Basis (ältere Installation) gilt dort die Cloud. */
 let CLASH=0,NOBASE=false;
 const jeq=(a,b)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
