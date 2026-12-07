@@ -40,6 +40,7 @@ main{max-width:1280px;margin:0 auto}
 #ridge{display:block;width:calc(var(--rz,1)*100%);height:auto;touch-action:pan-x pan-y}.rwrap{margin-top:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}.rwrap::-webkit-scrollbar{display:none}.rwrap.rs{cursor:grab}.rwrap.rs.grab{cursor:grabbing}.rwrap.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32px);mask-image:linear-gradient(90deg,transparent,#000 32px)}.rwrap.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}.rwrap.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut);margin:6px 0 0}.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .hint{margin:10px 0 0;font-size:13.5px;color:var(--mut);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.railw{position:relative}.rnav{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px -6px rgba(0,0,0,.35);display:grid;place-items:center;font-size:16px;font-weight:800;line-height:1;color:var(--ink);cursor:pointer}.rnav.l{left:6px}.rnav.r{right:6px}.rnav[hidden],.railw.dragging .rnav{display:none}
 .rail{position:relative;display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 18px 12px;scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
 .rail::-webkit-scrollbar{display:none}
 .day{flex:0 0 86%;max-width:400px;scroll-snap-align:center;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px 18px 16px 22px;position:relative;overflow:hidden;transition:transform .35s,opacity .35s}
@@ -298,14 +299,14 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  body{padding-bottom:110px}
  .tabs{left:50%;right:auto;transform:translateX(-50%);width:460px}
  #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;padding:0 28px}
- .ridgebox,.rail,.empty-wrap,#route{grid-column:1/-1}
+ .ridgebox,.railw,.empty-wrap,#route{grid-column:1/-1}
  .ridgebox{padding:4px 0 0}.rail{margin:0 -28px;padding-left:28px;padding-right:28px;scroll-padding:0 28px}
  section.blk{padding-left:0;padding-right:0}
  .top{padding-left:28px;padding-right:28px}
  .day{flex-basis:360px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media print{.rwrap{overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}#ridge{width:100%!important}.tabs,.top .round,.addtodo,.actgrid,#topo,.acts{display:none}body{padding:0}.rail{flex-wrap:wrap;overflow:visible}.day{flex:1 1 300px;transform:none!important;opacity:1!important;break-inside:avoid}}
+@media print{.rnav{display:none!important}.rwrap{overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}#ridge{width:100%!important}.tabs,.top .round,.addtodo,.actgrid,#topo,.acts{display:none}body{padding:0}.rail{flex-wrap:wrap;overflow:visible}.day{flex:1 1 300px;transform:none!important;opacity:1!important;break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -375,7 +376,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.16 „Griff unter der Statusleiste“ · 07.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.17 „Sprung an Start und Ziel“ · 07.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -588,14 +589,17 @@ function jumpTo(i){const rail=$('#rail'),c=rail&&rail.querySelector(`.day[data-i
  rail.scrollLeft=c.offsetLeft-(rail.clientWidth-c.clientWidth)/2;const b=rail.getBoundingClientRect(),top=document.querySelector('.top'),hb=top?top.getBoundingClientRect().bottom:0;
  if(b.top<hb||b.bottom>innerHeight)scrollBy({top:b.top-hb-8,behavior:'instant'});
  rail.querySelectorAll('.day').forEach(x=>x.classList.toggle('on',x===c));c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1300)}
-function dragStart(card,x){const rail=$('#rail');if(!rail)return;DR={card,rail,from:+card.dataset.i,to:+card.dataset.i,x0:x,sl0:rail.scrollLeft,x};card.classList.add('drag');rail.classList.add('dragging');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+function dragStart(card,x){const rail=$('#rail');if(!rail)return;DR={card,rail,from:+card.dataset.i,to:+card.dataset.k,x0:x,sl0:rail.scrollLeft,x};card.classList.add('drag');rail.classList.add('dragging');rail.parentElement.classList.add('dragging');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
 function dragMove(x){if(!DR)return;DR.x=x;const {card,rail}=DR,r=rail.getBoundingClientRect();
  if(x<r.left+48)rail.scrollLeft-=14;else if(x>r.right-48)rail.scrollLeft+=14;
  card.style.transform=`translateX(${x-DR.x0+rail.scrollLeft-DR.sl0}px) scale(1.03)`;
  const others=[...rail.querySelectorAll('.day:not(.start):not(.ziel)')].filter(c=>c!==card);let to=0;others.forEach(c=>{const b=c.getBoundingClientRect();if(x>b.left+b.width/2)to++});DR.to=to;
  others.forEach((c,k)=>{c.classList.toggle('ins-b',k===to);c.classList.toggle('ins-a',to===others.length&&k===others.length-1)})}
-function dragEnd(){if(!DR)return;const {card,rail,from,to}=DR;DR=null;NOCLICK=Date.now()+450;card.classList.remove('drag');card.style.transform='';rail.classList.remove('dragging');
- rail.querySelectorAll('.ins-b,.ins-a').forEach(c=>c.classList.remove('ins-b','ins-a'));const t=cur();if(t)moveDay(t,from,to)}
+function dragEnd(){if(!DR)return;const {card,rail,from,to}=DR;DR=null;NOCLICK=Date.now()+450;card.classList.remove('drag');card.style.transform='';rail.classList.remove('dragging');rail.parentElement.classList.remove('dragging');
+ rail.querySelectorAll('.ins-b,.ins-a').forEach(c=>c.classList.remove('ins-b','ins-a'));const t=cur();if(!t)return;
+ /* to = Platz unter den Etappen-Karten → Index unter allen Tagen (An-/Rückreise und Ruhetage bleiben, wo sie sind); gleicher Platz = nichts tun */
+ const rides=rideList(t).map(r=>r.i);if(to===rides.indexOf(from))return;const rest=rides.filter(i=>i!==from).map(i=>i>from?i-1:i);
+ moveDay(t,from,to<rest.length?rest[to]:rest[rest.length-1]+1)}
 const dragCard=e=>{const c=e.target.closest&&e.target.closest('#rail .day:not(.start):not(.ziel)');return c&&!e.target.closest('a,button,input,select')?c:null};
 document.addEventListener('touchstart',e=>{const c=dragCard(e);if(!c||e.touches.length>1)return;const p=e.touches[0];clearTimeout(LP&&LP.h);LP={c,x:p.clientX,y:p.clientY,h:setTimeout(()=>{if(LP&&LP.c===c)dragStart(c,LP.x)},450)}},{passive:true});
 document.addEventListener('touchmove',e=>{const p=e.touches[0];if(DR){e.preventDefault();dragMove(p.clientX);return}if(LP&&Math.hypot(p.clientX-LP.x,p.clientY-LP.y)>8){clearTimeout(LP.h);LP=null}},{passive:false});
@@ -922,13 +926,14 @@ function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();I
  if(!t){$('#tDates').textContent='';A.innerHTML=`<div class="empty-wrap"><div class="empty">${EMPTYSVG}<h2>Noch keine Reise</h2><p>Lege eine Reise an und übernimm die Etappen aus deiner Komoot-Sammlung – der Grat entsteht dann von selbst.</p><button type="button" class="btn primary" data-act="new">+ Neue Reise</button> <button type="button" class="btn" data-act="import">Sicherung einspielen</button></div></div>`;pagesRender();return}
  const T=totals(t),R=rideList(t),first=t.days.length?dayDate(t,0):'',last=t.days.length?dayDate(t,t.days.length-1):'';
  $('#tDates').textContent=rangeTxt(first,last)+' · '+nf(num(t.persons))+' Personen'+((num(t.rooms)||1)>1?' · '+nf(num(t.rooms))+' Zimmer':'');
+ if(TODAYK!==t.id+'|'+todayIso()){TODAYK=t.id+'|'+todayIso();const k=todayK(t);if(k!=null){SEL=k;ZON=false}}
  if(SEL!=null&&SEL>=R.length)SEL=null;const o=readout(t,SEL);const countries=[...new Set(R.map(r=>r.d.country).filter(Boolean))];
  const N=t.days.map((d,i)=>({d,i})).filter(x=>hasNight(t,x.i));
  A.innerHTML=`<div class="ridgebox" id="tour"><p class="lbl" id="rLbl">${o.lbl}</p><div class="readout"><div class="big num" id="rKm">${o.big}</div><div class="side num" id="rSide">${o.side}</div></div>
  ${R.length?`<div class="rwrap" id="rwrap"><svg id="ridge" viewBox="0 0 ${Math.round(1000*ridgeZ(R.length))} 250" style="--rz:${ridgeZ(R.length)}" role="img" aria-label="Höhenprofil der Tour, Etappe antippen"></svg></div><div class="legend">${countries.map(c=>`<span><i style="background:${cColor(c)}"></i>${esc(c)}</span>`).join('')}${R.some(r=>!(r.d.alt&&r.d.alt.length))?'<span>- - - geschätzt</span>':''}</div>`
   :`<div class="hint">Noch keine Etappen. ${parseKomoot(t.komoot)?'<button type="button" class="btn sm primary" data-act="sync">⟳ Aus Komoot übernehmen</button>':'<button type="button" class="btn sm primary" data-act="edit">Komoot-Link eintragen</button>'}</div>`}
  ${!R.length&&t.notes?`<p class="hint">${esc(t.notes)}</p>`:''}</div>
- ${R.length?`<div class="rail" id="rail">${startCard(t)}${t.days.map((d,i)=>d.type==='ride'?dayCard(t,d,i):'').join('')}${zielCard(t)}</div>`:''}
+ ${R.length?`<div class="railw"><div class="rail" id="rail">${startCard(t)}${t.days.map((d,i)=>d.type==='ride'?dayCard(t,d,i):'').join('')}${zielCard(t)}</div><button type="button" class="rnav l" data-act="rail-s" aria-label="Zur Startkarte" title="Zur Startkarte" hidden>«</button><button type="button" class="rnav r" data-act="rail-z" aria-label="Zur Zielkarte" title="Zur Zielkarte" hidden>»</button></div>`:''}
  ${R.length?`<section class="blk" id="route"><p class="lbl">Route</p><div class="sh"><h2>${R[0].d.from&&R[R.length-1].d.to?esc(R[0].d.from)+' → '+esc(R[R.length-1].d.to):'Die Route'}</h2>${safeUrl(t.komoot)?`<a class="pill" href="${esc(safeUrl(t.komoot))}" target="_blank" rel="noopener">Komoot ↗</a>`:''}</div><p class="rsum num">${T.rides} Etappe${T.rides===1?'':'n'} · ${nf(T.km,1)} km · ${IC.up} ${nf(T.up)} hm · ${IC.dn} ${nf(T.dn)} hm</p><div class="panel mpanel">${mapHTML(t)||'<p class="muted" style="padding:10px">Karte erscheint nach dem Komoot-Import.</p>'}</div><p class="fine">Karte: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/AWS) · SRTM data courtesy of the U.S. Geological Survey · EU-DEM (Copernicus) · DGM Österreich</p></section>`:''}
  <section class="blk" id="naechte"><p class="lbl">Nächte</p>
  ${N.length||t.days.some(d=>d.type==='travel')?nightsHTML(t,N,T)+xaddHTML(t)+(N.length?`
@@ -939,8 +944,14 @@ function render(){renderSel();const t=cur(),A=$('#app');if(IO){IO.disconnect();I
 if(!$('#rail')){markOn();return}
  const rail=$('#rail');const pick=()=>{if(Date.now()<LOCK)return;const best=railPick(rail);
   if(!best)return;rail.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===best));const k=+best.dataset.k,nk=k>=0?k:null,z=k===-2;if(nk!==SEL||z!==ZON){ZON=z;setSel(nk)}};
- rail.addEventListener('scroll',()=>{clearTimeout(pick.h);pick.h=setTimeout(pick,90)},{passive:true});
- const sc=SEL!=null?rail.querySelector(`.day[data-k="${SEL}"]`):ZON?rail.querySelector('.day.ziel'):null;if(sc)rail.scrollLeft=sc.offsetLeft-(rail.clientWidth-sc.clientWidth)/2;markOn()}
+ rail.addEventListener('scroll',()=>{railNav();clearTimeout(pick.h);pick.h=setTimeout(pick,90)},{passive:true});
+ const sc=SEL!=null?rail.querySelector(`.day[data-k="${SEL}"]`):ZON?rail.querySelector('.day.ziel'):null;if(sc)rail.scrollLeft=sc.offsetLeft-(rail.clientWidth-sc.clientWidth)/2;markOn();railNav()}
+/* Knöpfe « » am Rand der Kartenleiste: nur sichtbar, wenn es in diese Richtung noch Karten gibt */
+function railNav(){const r=$('#rail');if(!r)return;const w=r.parentElement,m=r.scrollWidth-r.clientWidth;w.querySelector('.rnav.l').hidden=r.scrollLeft<=2;w.querySelector('.rnav.r').hidden=m<=2||r.scrollLeft>=m-2}
+function railEnd(z){const r=$('#rail');if(!r)return;const c=z?r.querySelector('.day.ziel'):r.querySelector('.day.start');LOCK=Date.now()+1500;ZON=z;setSel(null);r.querySelectorAll('.day').forEach(x=>x.classList.toggle('on',x===c));r.scrollTo({left:z?r.scrollWidth:0,behavior:'smooth'});const w=$('#rwrap');if(w)w.scrollTo({left:z?w.scrollWidth:0,behavior:'smooth'})}
+/* Unterwegs: beim Öffnen einer Reise (einmal je Reise und Tag) die heutige Etappe zeigen, an Ruhe-/Reisetagen die nächste */
+let TODAYK='';
+function todayK(t){const td=todayIso(),n=t.days.length;if(!t.start||!n||td<dayDate(t,0)||td>dayDate(t,n-1))return null;const k=rideList(t).findIndex(r=>dayDate(t,r.i)>=td);return k>=0?k:null}
 /* Aktive Karte: am Anfang der Leiste die erste (z. B. Anreise), sonst die nächst der Mitte */
 function railPick(r){const C=[...r.querySelectorAll('.day')];if(!C.length)return null;if(r.scrollLeft<=2)return C[0];if(r.scrollLeft>=r.scrollWidth-r.clientWidth-2)return C[C.length-1];const mid=r.scrollLeft+r.clientWidth/2;let best=null,bd=1e9;C.forEach(c=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=c}});return best}
 function markOn(){const r=$('#rail');if(!r)return;const k=SEL==null?null:SEL;let tgt=k!=null?r.querySelector(`.day[data-k="${k}"]`):ZON?r.querySelector('.day.ziel'):null;
@@ -1528,7 +1539,7 @@ function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.t
   D.d.cands.splice(k,1);if(old)D.d.cands.push(old);dayRender();const nm=c.name||'Option';
   toast(old?(old.status==='reserviert'?`Gewählt: ${nm}. „${old.name||'Bisherige'}“ war gebucht und steht jetzt als Option „reserviert“ – ggf. stornieren.`:`Gewählt: ${nm}. Die bisherige Unterkunft bleibt als Option.`):`Gewählt: ${nm} – Status prüfen und speichern.`,6500);break}
  case 'add-day':{const d=newDay(el.dataset.type);let r=-1;t.days.forEach((x,j)=>{if(x.type==='ride')r=j});const i=r<0?t.days.length:r+1;t.days.splice(i,0,d);frameDays(t);save();render();dayOpen(i);break}
- case 'sync':syncTrip();break;
+ case 'sync':syncTrip();break;case 'rail-s':railEnd(false);break;case 'rail-z':railEnd(true);break;
  case 'import':$('#fileImp').click();break;case 'backup':backupAll();break;
  case 'pg-trips':pmClose();pgOpen('trips');break;case 'tmenu':pmToggle();break;case 'pm-open':{pmClose();const id=el.dataset.id;seenMark(id);if(id!==S.active){S.active=id;SEL=null;save();render();scrollTo(0,0)}break}case 'pm-new':pmClose();wizOpen('new');break;
  case 'tx':{dayRead();const k=meKey(),d=D.d;d.tix=d.tix||{};const x=d.tix[k]||(d.tix[k]={m:'zug',s:'offen'});x[el.dataset.k]=el.dataset.v;dayRender();break}
@@ -1600,6 +1611,8 @@ function tabSpy(){if(PG)return;const ids=['tour','route','naechte'];let c='tour'
 addEventListener('scroll',()=>{clearTimeout(tabSpy.h);tabSpy.h=setTimeout(tabSpy,80)},{passive:true});
 let rzW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rzW)<40)return;rzW=innerWidth;clearTimeout(topo.h);topo.h=setTimeout(()=>{topo();if(cur()){mapFit();setSel(SEL)}layoutBadges();drawRelief()},200)});
 S.trips.forEach(syncBD);topo();render();
+/* App am nächsten Tag wieder geöffnet: zur heutigen Etappe (nicht mitten in einer Bearbeitung) */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cur()&&!TODAYK.endsWith('|'+todayIso())&&!PG&&$('#mDay').hidden&&$('#mWiz').hidden)render()});
 DARK.addEventListener('change',()=>{if(cur())setSel(SEL);drawRelief()});
 cloudInit();
 /* App-Fassung (mit Manifest): Service Worker für Start ohne Netz, dauerhaften Speicher anfragen */
