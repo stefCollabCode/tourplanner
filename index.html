@@ -238,7 +238,7 @@ footer{padding:26px 18px 10px;color:var(--mut);font-size:12px;text-align:center}
 .mlist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}.mlist li{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--paper);font-size:14px;overflow-wrap:anywhere}.mlist li span{flex:1}.mlist li small{color:var(--mut)}
 /* Buttons & Fenster */
 .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
-.btn:disabled{opacity:.6;cursor:progress}
+.btn:disabled{opacity:.6;cursor:progress}#mDay .dlg-foot .btn:disabled{opacity:.3;cursor:default}
 .btn.primary{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--mut)}
 .btn.danger{color:var(--danger)}.btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
@@ -373,7 +373,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.13 „Spitznamen auf den Karten“ · 06.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.14 „Gesamtprüfung“ · 07.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1029,7 +1029,7 @@ function wizRender(){const t=W.t;
   <label class="w2">Land<input data-k="country" value="${esc(d.country)}"></label><label class="w2">Komoot-Nr.<input data-k="tour" value="${esc(d.tour)}" inputmode="numeric"></label></div></div>`).join('')||'<p class="muted">Noch keine Tage.</p>'}
   <div class="acts"><button type="button" class="btn sm" data-act="w-add" data-type="ride">+ Etappe</button><button type="button" class="btn sm" data-act="w-add" data-type="rest">+ Ruhetag</button><button type="button" class="btn sm" data-act="w-add" data-type="travel">+ Reisetag</button></div>`}
  else{const nights=t.days.map((d,i)=>i).filter(i=>i<t.days.length-1);
-  B.innerHTML=nights.length?`<p class="muted" style="margin-top:0">Leere Felder bleiben offen und erscheinen später unter „Offene Punkte“. Status „entfällt“ für Nächte ohne Unterkunft (z. B. zu Hause, Nachtzug).</p>`+nights.map(i=>{const d=t.days[i],a=d.acc;return `<div class="wcard" data-night="${i}"><div class="wch"><b>Nacht ${dayLabel(t,i)}</b><span>in ${esc(d.to||d.from||'?')}</span></div><div class="acts" style="margin:0 0 10px">${searchLinks(t,i)}</div>
+  B.innerHTML=nights.length?`<p class="muted" style="margin-top:0">Leere Felder bleiben offen. Status „entfällt“ für Nächte ohne Unterkunft (z. B. zu Hause, Nachtzug).</p>`+nights.map(i=>{const d=t.days[i],a=d.acc;return `<div class="wcard" data-night="${i}"><div class="wch"><b>Nacht ${dayLabel(t,i)}</b><span>in ${esc(d.to||d.from||'?')}</span></div><div class="acts" style="margin:0 0 10px">${searchLinks(t,i)}</div>
   <div class="fgrid"><label class="f s2">Unterkunft<input data-k="name" value="${esc(a.name)}"></label><label class="f s2">Link<input data-k="link" value="${esc(a.link)}" placeholder="https://…"></label>
   <label class="f">Preis p. P. (€)<input data-k="pp" value="${esc(a.pp??'')}" inputmode="decimal"></label><label class="f">Frühstück<select data-k="bf"><option value=""></option><option value="ja"${a.bf==='ja'?' selected':''}>ja</option><option value="nein"${a.bf==='nein'?' selected':''}>nein</option></select></label>
   <label class="f">Status<select data-k="status">${astat(t,a).map(s=>`<option${a.status===s?' selected':''}>${s}</option>`).join('')}</select></label><label class="f">Gebucht von<input data-k="by" value="${esc(a.by)}"></label></div></div>`}).join(''):'<p class="muted">Keine Nächte – erst Tage anlegen.</p>'}}
@@ -1053,10 +1053,13 @@ function wizCheck(){const t=W.t;if(W.mode!=='new')return true;const f=firstRide(
  return true}
 /* Anreise-, Ruhe- und Rückreisetage aus den Daten; bei geänderten Daten neu gebildet */
 function wizFrame(){const t=W.t;if(W.mode!=='new')return;const f=firstRide(t),rides=t.days.filter(d=>d.type==='ride'&&!d._auto).length,key=[t.arrDate,f,t.endDate,t.restDate,rides].join('|');
- if(W.fkey===key)return;W.fkey=key;t.days=t.days.filter(d=>!d._auto);const mk=ty=>Object.assign(newDay(ty),{_auto:1}),pre=[],post=[];
- const ri=restIn(t);if(ri){const R=t.days.filter(d=>d.type==='ride'),at=t.days.indexOf(R[ri]);t.days.splice(at,0,mk('rest'))}
- if(t.arrDate&&f){const g=dDiff(t.arrDate,f);for(let k=0;k<g;k++)pre.push(mk(k===0?'travel':'rest'))}
- if(t.endDate&&f&&rides){const g=dDiff(addDays(f,rides-1+(ri?1:0)),t.endDate);for(let k=0;k<g;k++)post.push(mk(k===g-1?'travel':'rest'))}
+ if(W.fkey===key)return;W.fkey=key;
+ /* Vorhandene automatische Tage (Anreise, Ruhetag, Rückreise) wiederverwenden, damit Eingaben aus Schritt 2 bleiben */
+ const fr=t.days.findIndex(d=>!d._auto),lr=t.days.length-1-[...t.days].reverse().findIndex(d=>!d._auto),old={pre:fr<0?t.days.filter(d=>d._auto):t.days.slice(0,fr).filter(d=>d._auto),mid:fr<0?[]:t.days.slice(fr,lr+1).filter(d=>d._auto),post:fr<0?[]:t.days.slice(lr+1).filter(d=>d._auto)};
+ t.days=t.days.filter(d=>!d._auto);const mk=(ty,o)=>{const x=o.shift();return x&&x.type===ty?x:Object.assign(newDay(ty),{_auto:1})},pre=[],post=[];
+ const ri=restIn(t);if(ri){const R=t.days.filter(d=>d.type==='ride'),at=t.days.indexOf(R[ri]);t.days.splice(at,0,mk('rest',old.mid))}
+ if(t.arrDate&&f){const g=dDiff(t.arrDate,f);for(let k=0;k<g;k++)pre.push(mk(k===0?'travel':'rest',old.pre))}
+ if(t.endDate&&f&&rides){const g=dDiff(addDays(f,rides-1+(ri?1:0)),t.endDate);const pq=old.post.slice(-g);for(let k=0;k<g;k++)post.push(mk(k===g-1?'travel':'rest',pq))}
  t.days=[...pre,...t.days,...post];t.start=pre.length?t.arrDate:f;t.days.forEach((d,i)=>{if(d._auto&&d.type==='rest'&&i>0&&t.days[i-1].type==='ride'){d.from=d.from||t.days[i-1].to;d.to=d.to||t.days[i-1].to;d.country=d.country||t.days[i-1].country}});frameDays(t)}
 async function wizGpx(files){if(!W||!files.length)return;const msg=$('#wKmsg'),box=$('#wKbox'),btn=$('#wGpx');if(!msg)return;box.classList.remove('err');btn.disabled=true;
  try{const list=[];for(const f of files)list.push(...gpxStages(await f.text(),f.name));if(!list.length)throw new Error('Keine Strecke in den Dateien gefunden');gpxSort(list);
@@ -1072,16 +1075,16 @@ async function wizImport(){wizRead();const ref=parseKomoot(W.t.komoot);const msg
   const T=totals(W.t);wizRender();$('#wKmsg').textContent=`✔ ${list.length} Touren gelesen (${r.added} neu, ${r.upd} aktualisiert): ${nf(T.km,1)} km, ↗ ${nf(T.up)} hm, ↘ ${nf(T.dn)} hm.${r.geoFail?' '+r.geoFail+' Ortsnamen nicht gefunden.':''} Weiter mit „Weiter →“.`}
  catch(e){box.classList.add('err');msg.textContent='Import fehlgeschlagen: '+e.message+'. Ist die Sammlung öffentlich und besteht eine Internetverbindung?'}finally{const b=$('#wImp');if(b)b.disabled=false}}
 function wizNext(){wizRead();if(W.step===1){if(!W.t.name){const i=$('#wName');i.classList.add('bad');i.focus();toast('Bitte einen Namen eingeben.');return}if(!wizCheck())return;wizFrame()}
- if(W.step===2)frameDays(W.t);W.step++;wizRender();$('#wBody').scrollTop=0}
+ if(W.step===2){if(!wizCheck())return;wizFrame();frameDays(W.t)}W.step++;wizRender();$('#wBody').scrollTop=0}
 /* Neue Reise übernimmt Personen, Zimmer, Zelt und Abfahrt der zuletzt gespeicherten Reise (sonst der aktuellen) */
 function lastPrefs(){const p=S.prefs||cur();if(!p)return {};const o={persons:sNum(p.persons),rooms:sNum(p.rooms),tent:!!p.tent,tents:sNum(p.tents),go:sTime(p.go)};
  return Object.fromEntries(Object.entries(o).filter(([k,v])=>v!=null&&v!==''))}
-function wizSave(){wizRead();const t=W.t;if(W.step===1&&!t.name){toast('Bitte einen Namen eingeben.');return}if(W.step===1){if(!wizCheck())return;wizFrame()}delete t.arrival;delete t.extra;delete t.arrDate;delete t.first;delete t.endDate;delete t.restDate;t.days.forEach(d=>delete d._auto);
+function wizSave(){wizRead();const t=W.t;if(W.step===1&&!t.name){toast('Bitte einen Namen eingeben.');return}if(W.mode==='new'){if(!wizCheck())return;wizFrame()}delete t.arrival;delete t.extra;delete t.arrDate;delete t.first;delete t.endDate;delete t.restDate;t.days.forEach(d=>delete d._auto);
  if(W.mode==='new'){S.trips.push(t);S.active=t.id;SEL=null;cloudWant(t)}else{const k=S.trips.findIndex(x=>x.id===t.id),bf=dateMap(S.trips[k]);S.trips[k]=t;W.moved=movedBooked(t,bf)}S.prefs={persons:t.persons,rooms:t.rooms,tent:!!t.tent,tents:t.tents,go:t.go};save();closeM('mWiz');render();toast(W.mode==='new'?'Reise angelegt.':W.moved?'Gespeichert. '+movedTxt(W.moved):'Gespeichert.',W.moved?7000:2500);W=null}
 
 /* ---------- Tag bearbeiten ---------- */
 let D=null;
-function dayOpen(i){const t=cur();D={i,d:clone(t.days[i])};{const x=D.d.tix,k=meKey();if(USER&&x&&x.ich){if(!x[k])x[k]=x.ich;delete x.ich}}$('#dTitle').textContent=`${t.days[i].type==='ride'?'Etappe '+rideNo(t,i):dayName(t,i)} · ${dayLabel(t,i)}`;dayRender();openM('mDay')}
+function dayOpen(i){const t=cur();D={i,d:clone(t.days[i])};{const x=D.d.tix,k=meKey();if(USER&&x&&x.ich){if(!x[k])x[k]=x.ich;delete x.ich}}$('#dTitle').textContent=`${t.days[i].type==='ride'?'Etappe '+rideNo(t,i):dayName(t,i)} · ${dayLabel(t,i)}`;dayRender();{const n=t.days.length;$('#mDay [data-act=d-up]').disabled=i<=0;$('#mDay [data-act=d-down]').disabled=i>=n-1}openM('mDay')}
 function dayRender(){const t=cur(),d=D.d,a=d.acc,i=D.i,night=i<t.days.length-1;
  $('#dBody').innerHTML=`<div class="fgrid">${d.type==='travel'?tixHTML(t,d)+'<div class="fsec">Reisetag</div>':''}<div class="s4 place"><label class="f">Start<input id="dFrom" value="${esc(d.from)}"></label>
  <label class="f">Art<select id="dType">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}"${d.type===k?' selected':''}>${v}</option>`).join('')}</select></label>
@@ -1160,7 +1163,7 @@ function backupAll(){if(!S.trips.length){toast('Keine Reisen zum Sichern.');retu
  if(window.showSaveFilePicker&&isSecureContext){showSaveFilePicker({suggestedName:name,types:[{description:'Sicherung',accept:{'application/json':['.json']}}]}).then(async h=>{const w=await h.createWritable();await w.write(text);await w.close();done(h.name)}).catch(e=>{if(e&&e.name!=='AbortError'){download(name,text,'application/json');done()}});return}
  download(name,text,'application/json');done()}
 function importJSON(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const list=Array.isArray(j.trips)?j.trips:j.days?[j]:null;if(!list)throw new Error('Keine Reisen in der Datei');
- let n=0;list.forEach(x=>{const t=fixTrip(x);LOCALK.forEach(k=>delete t[k]);if(!S.sync[t.id]?.remote)cloudWant(t);const k=S.trips.findIndex(y=>y.id===t.id);if(k>=0){if(!confirm(`„${t.name}“ gibt es schon. Überschreiben? (Abbrechen = als Kopie anlegen)`)){t.id=uid();t.name+=' (Import)';delete t.file;S.trips.push(t)}else S.trips[k]=t}else S.trips.push(t);S.active=t.id;n++});
+ let n=0;list.forEach(x=>{const t=fixTrip(x);LOCALK.forEach(k=>delete t[k]);const k=S.trips.findIndex(y=>y.id===t.id);if(k>=0){if(!confirm(`„${t.name}“ gibt es schon. Überschreiben? (Abbrechen = als Kopie anlegen)`)){t.id=uid();t.name+=' (Import)';delete t.file;S.trips.push(t)}else S.trips[k]=t}else S.trips.push(t);if(!S.sync[t.id]?.remote)cloudWant(t);S.active=t.id;n++});
  save();render();toast(n+' Reise(n) geladen.')}catch(e){toast('Datei nicht lesbar: '+e.message,6000)}};r.readAsText(file)}
 
 /* ---------- Cloud (Supabase): Konto, Abgleich, Mitfahrende ----------
@@ -1268,8 +1271,8 @@ function cloudInit(){if(!sb){setSt('off');return}
 /* Anmelden, Registrieren, Code bestätigen, Passwort zurücksetzen */
 let AM='login',AEMAIL='';
 const AERR={invalid_credentials:'E-Mail oder Passwort falsch.',email_not_confirmed:'E-Mail-Adresse noch nicht bestätigt.',over_email_send_rate_limit:'Gerade wurden zu viele Mails verschickt. Bitte in etwa einer Stunde erneut versuchen.',
- weak_password:'Das Passwort ist zu schwach.',otp_expired:'Der Link ist abgelaufen oder wurde schon benutzt.',same_password:'Das neue Passwort muss sich vom alten unterscheiden.',user_already_exists:'Für diese Adresse gibt es schon ein Konto.',over_request_rate_limit:'Zu viele Versuche. Bitte kurz warten.',email_address_not_authorized:'An diese Adresse kann Supabase derzeit keine Mails schicken (eigener Mailversand nicht eingerichtet). Bitte der Person Bescheid geben, die dich eingeladen hat.',signup_disabled:'Registrierung ist derzeit abgeschaltet.'};
-const aErr=e=>AERR[e&&e.code]||(/fetch|network/i.test(e&&e.message||'')?'Keine Internetverbindung.':(e&&e.message)||'Unbekannter Fehler');
+ weak_password:'Das Passwort ist zu schwach.',otp_expired:'Der Link ist abgelaufen oder wurde schon benutzt.',same_password:'Das neue Passwort muss sich vom alten unterscheiden.',user_already_exists:'Für diese Adresse gibt es schon ein Konto.',over_request_rate_limit:'Zu viele Versuche. Bitte kurz warten.',email_address_not_authorized:'An diese Adresse konnte keine Mail verschickt werden. Bitte der Person Bescheid geben, die dich eingeladen hat.',signup_disabled:'Registrierung ist derzeit abgeschaltet.'};
+const aErr=e=>AERR[e&&e.code]||(/fetch|network/i.test(e&&e.message||'')?'Keine Internetverbindung.':/sending|smtp|mail/i.test(e&&e.message||'')?'Die Mail konnte gerade nicht verschickt werden. Bitte später erneut versuchen oder der Person Bescheid geben, die dich eingeladen hat.':(e&&e.message)||'Unbekannter Fehler');
 function authOpen(){if(!sb){toast('Cloud nicht verfügbar (Seite einmal mit Internet neu laden).',5000);return}authRender(USER?'account':'login');openM('mAuth')}
 function authRender(mode,note,err){AM=mode;const B=$('#aBody'),em=`<label class="f">E-Mail<input type="email" id="aEmail" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(AEMAIL)}"></label>`;
  const pw=(id,lbl,ac)=>`<label class="f">${lbl}<input type="password" id="${id}" autocomplete="${ac}" minlength="8"></label>`;
@@ -1314,7 +1317,7 @@ async function memAdd(){const t=cur(),i=$('#mEmail'),e=(i&&i.value.trim().toLowe
  const b=$('#mBody .btn.primary');if(b)b.disabled=true;
  try{const r=await sb.from('trip_members').insert({trip_id:t.id,email:e});if(r.error&&r.error.code!=='23505')throw r.error;await memLoad(`${e} eingeladen. Schick der Person jetzt den Link zur App (↗ neben der Adresse).`);memShare(e,true)}catch(x){memLoad('',aErr(x))}}
 async function memDel(e){if(!confirm(`${e} entfernen? Die Person sieht die Reise danach nicht mehr.`))return;try{const r=await sb.from('trip_members').delete().eq('trip_id',cur().id).eq('email',e);if(r.error)throw r.error;memLoad(e+' entfernt.')}catch(x){memLoad('',aErr(x))}}
-function memShare(e,auto){const t=cur(),txt=`Hallo! Ich habe dich zur Reise „${t.name}“ in Radpack eingeladen (unsere Planungs-App). Öffne ${APP_URL} , tippe unten auf „Konto“ › „Konto anlegen“ und nimm genau diese E-Mail-Adresse: ${e}`;
+function memShare(e,auto){const t=cur(),txt=`Hallo! Ich habe dich zur Reise „${t.name}“ in Radpack eingeladen (unsere Planungs-App). Öffne ${APP_URL} , tippe auf „Neu hier? Konto anlegen“ und nimm genau diese E-Mail-Adresse: ${e}`;
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({text:txt}).catch(()=>{});return}
  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Einladungstext kopiert – z. B. per Messenger schicken.',5000)).catch(()=>{if(!auto)prompt('Einladungstext:',txt)});else if(!auto)prompt('Einladungstext:',txt)}
 
@@ -1510,7 +1513,7 @@ function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.t
  case 'w-up':case 'w-down':{wizRead();const i=+el.dataset.i,j=a==='w-up'?i-1:i+1;if(j<0||j>=W.t.days.length)break;[W.t.days[i],W.t.days[j]]=[W.t.days[j],W.t.days[i]];wizRender();break}
  case 'day':dayOpen(+el.dataset.i);break;case 'd-cancel':dayCancel();break;case 'd-save':daySave();break;case 'd-load':dayLoad();break;case 'd-rebook':{dayRead();D.d.acc.bdate=dayDate(t,D.i);dayRender();toast('Neues Datum übernommen – mit „Speichern“ bestätigen.');break}
  case 'd-del':{const bk=t.days.filter((d,i)=>i>D.i&&BST.includes(d.acc.status)&&hasNight(t,i)).length;if(confirm('Diesen Tag löschen? Die folgenden Tage rücken ein Datum nach vorne.'+(bk&&t.start?`\n\nAchtung: Danach liegen ${bk} gebuchte bzw. angefragte ${bk===1?'Nacht':'Nächte'} – deren Datum ändert sich.`:''))){const bf=dateMap(t);t.days.splice(D.i,1);const n=movedBooked(t,bf);save();closeM('mDay');D=null;render();toast(n?'Tag gelöscht. '+movedTxt(n):'Tag gelöscht.',n?7000:2500)}break}
- case 'd-up':case 'd-down':{dayRead();t.days[D.i]=D.d;const bf=dateMap(t);const j=a==='d-up'?D.i-1:D.i+1;if(j<0||j>=t.days.length)break;[t.days[D.i],t.days[j]]=[t.days[j],t.days[D.i]];save();render();dayOpen(j);{const n=movedBooked(t,bf);if(n)toast(movedTxt(n),7000)}break}
+ case 'd-up':case 'd-down':{const j=a==='d-up'?D.i-1:D.i+1;if(j<0||j>=t.days.length)break;dayRead();t.days[D.i]=D.d;const bf=dateMap(t);[t.days[D.i],t.days[j]]=[t.days[j],t.days[D.i]];save();render();dayOpen(j);{const n=movedBooked(t,bf);if(n)toast(movedTxt(n),7000)}break}
  case 'addr-take':{const c=el.closest('.acard');if(!c)break;const i=c.querySelector('[data-k=addr]');i.value=el.dataset.v;delete i.dataset.auto;el.parentElement.innerHTML='© OpenStreetMap';break}
  case 'c-add':dayRead();D.d.cands.push(newCand());dayRender();setTimeout(()=>{const x=document.querySelector('#cList [data-c]:last-child [data-k=link]');if(x){x.focus();x.scrollIntoView({block:'center'})}},30);break;
  case 'c-del':dayRead();D.d.cands.splice(+el.dataset.k,1);dayRender();break;
