@@ -46,5 +46,12 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await pg.click('.tabs a[data-pg=acct]');await pg.waitForTimeout(300);await pg.click('.row[data-act="fig"]');await pg.waitForTimeout(300);await drag('#mFig .grab',300);chk('Profil-Blatt: zu',!(await open('mFig')));
  // Tastatur
  await pg.click('.row[data-act="fig"]');await pg.waitForTimeout(300);await pg.keyboard.press('Escape');chk('Escape schließt',!(await open('mFig')));
+ // Griff nie unter der Statusleiste: langes Blatt bleibt unter der (nachgestellten) iPhone-Statusleiste von 59 px
+ await pg.click('.tabs a[data-go=tour]');await pg.waitForTimeout(200);
+ for(const st of [0,59]){await pg.evaluate(st=>document.documentElement.style.setProperty('--safet',st+'px'),st);await pg.evaluate(()=>dayOpen(0));await pg.waitForSelector('#mDay:not([hidden]) #dTo');
+  const r=await pg.evaluate(()=>{const f=document.querySelector('#mDay>form').getBoundingClientRect(),g=document.querySelector('#mDay .grab').getBoundingClientRect();return {f:f.top,g:g.top,gh:g.height,full:document.querySelector('#mDay .dlg-body').scrollHeight>document.querySelector('#mDay .dlg-body').clientHeight}});
+  chk(`Statusleiste ${st} px: Blatt und Griff darunter (+14 px), Griff 30 px hoch`,r.full&&r.f>=st+13.5&&r.g>=st+13.5&&r.gh>=30,r);
+  await pg.evaluate(()=>{closeM('mDay');D=null})}
+ await pg.evaluate(()=>document.documentElement.style.removeProperty('--safet'));
  chk('Keine Skriptfehler',!errs.length,errs);
  console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`);await b.close();srv.close()});
