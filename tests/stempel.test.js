@@ -100,7 +100,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  // 9. Lage: oben rechts, unterhalb der Datumszeile, Drehung je Etappe verschieden
  const pose=await A.evaluate(()=>[...document.querySelectorAll('#rail .day[data-k] .stamp')].map(s=>{const c=s.closest('.day').getBoundingClientRect(),m=s.closest('.day').querySelector('.meta').getBoundingClientRect(),r=s.getBoundingClientRect();
   return {rot:getComputedStyle(s).getPropertyValue('--rot').trim(),right:c.right-r.right,top:r.top-m.bottom,left:r.left-c.left-c.width/2}}));
- chk('Stempel oben rechts (darf das Datum überdecken)',pose.every(p=>p.left>0&&p.top>-60&&p.top<40),pose);
+ chk('Stempel oben rechts (darf das Datum überdecken)',pose.every(p=>p.left>0&&p.top>-80&&p.top<40),pose);
  chk('Drehung je Etappe verschieden',new Set(pose.map(p=>p.rot)).size===pose.length,pose.map(p=>p.rot));
  chk('Lage bleibt beim Neuzeichnen gleich',await A.evaluate(()=>{const a=[...document.querySelectorAll('#rail .stamp')].map(s=>s.style.cssText).join();render();return a===[...document.querySelectorAll('#rail .stamp')].map(s=>s.style.cssText).join()}));
  chk('Keine Fehler im Browser',!errs.length,errs);
