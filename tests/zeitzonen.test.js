@@ -20,7 +20,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Berlin auf deutschem Gerät: kein Zeitzonen-Hinweis',!g.r.find(x=>x.to==='Berlin').z);
  const ny=await run('America/New_York');const nb=ny.r.find(x=>x.to==='Berlin');chk('Gerät in New York: Berlin trotzdem in Berliner Zeit',near(nb.l,'4:43')&&near(nb.r,'21:33'),nb);
  // Vorgaben für neue Reise
- const pg=g.pg;const wiz=async()=>{await pg.click('.tabs a[data-pg=trips]');await pg.click('#pgTrips [data-act=new]');await pg.waitForSelector('#mWiz:not([hidden]) #wPers')};await wiz();chk('Neue Reise übernimmt Werte der aktuellen Reise',(await pg.inputValue('#wPers'))==='3'&&(await pg.inputValue('#wRooms'))==='2'&&(await pg.inputValue('#wTent'))==='ja'&&(await pg.inputValue('#wGo'))==='08:30');
+ const pg=g.pg;const wiz=async()=>{await pg.click('.tabs a[data-pg=trips]');await pg.click('#pgTrips [data-act=new]');await pg.waitForSelector('#mWiz:not([hidden]) #wPers');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.closest('#mWiz')&&document.activeElement.matches('input,select,textarea'))};await wiz();chk('Neue Reise übernimmt Werte der aktuellen Reise',(await pg.inputValue('#wPers'))==='3'&&(await pg.inputValue('#wRooms'))==='2'&&(await pg.inputValue('#wTent'))==='ja'&&(await pg.inputValue('#wGo'))==='08:30');
  await pg.fill('#wName','Zweite');await pg.fill('#wPers','5');await pg.selectOption('#wTent','nein');await pg.click('#wSave');
  await pg.waitForFunction(()=>document.getElementById('mWiz').hidden&&S.prefs&&S.prefs.persons===5&&S.trips.length===2);
  await pg.evaluate(()=>{S.active='tz1';render()});await wiz();
