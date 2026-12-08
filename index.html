@@ -63,9 +63,9 @@ main{max-width:1280px;margin:0 auto}
 .gdst{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:end}.gdst .gnote{margin:0 0 8px}
 .stpick{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:6px -2px 0;scroll-snap-type:x proximity}.stpick button{flex:0 0 78px;display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid transparent;background:var(--paper2);border-radius:12px;padding:6px 3px;font:inherit;color:var(--ink);cursor:pointer;scroll-snap-align:start}
 .stpick button[aria-checked=true]{border-color:var(--acc-tx);background:var(--card)}.stpick small{font-size:10.5px;line-height:1.2;text-align:center;font-weight:600}.stpick .stamp{position:static;width:60px;height:60px;margin:0;transform:none;opacity:1}
-.stw{position:relative;min-height:58px}.stamp{position:absolute;right:-8px;top:50%;width:124px;height:124px;margin-top:-62px;pointer-events:none;transform:rotate(var(--rot,-10deg))}
+.day>.stamp{position:absolute;right:calc(-10px + var(--dx,0px));top:calc(26px + var(--dy,0px));width:112px;height:112px;pointer-events:none;transform:rotate(var(--rot,-10deg))}
 .stamp.wm{color:var(--ink);opacity:.09}.stamp.ink{color:var(--sc);opacity:.85;mix-blend-mode:multiply}
-@media(prefers-color-scheme:dark){.stamp.wm{opacity:.13}.stamp.ink{color:var(--scd);opacity:.9;mix-blend-mode:normal}}
+@media(prefers-color-scheme:dark){.stamp.wm{opacity:.13}.stamp.ink{color:var(--scd);opacity:.9;mix-blend-mode:screen}}
 .gdf{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:10px}.gdnow{font-size:14px;margin:12px 2px 0}
 .brief{margin-top:14px}.brief small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--acc-tx);margin-bottom:4px}
 .brief p{margin:0;font-size:15px;line-height:1.42;white-space:pre-line;overflow-wrap:anywhere}
@@ -382,7 +382,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.18 „Stempel“ · 08.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.19 „Stempel in der Ecke“ · 08.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -868,7 +868,7 @@ function stDefs(){if($('#stDefs'))return;const n=22,r=50,w=10,J=[...Array(n)].ma
  <mask id="stM" maskUnits="userSpaceOnUse" x="-70" y="-70" width="140" height="140"><rect x="-70" y="-70" width="140" height="140" fill="#fff"/>${m}</mask><g id="stCh"><g mask="url(#stM)">${inn}</g>${out}${pin}</g></defs></svg>`)}
 /* k = Szene, o = {nr, zeit, ink}; ohne ink: Wasserzeichen */
 function stampSVG(k,o,cls=''){stDefs();const f=STS[k]?k:'base',id='st'+(++STU);
- return `<svg class="stamp ${o.ink?'ink':'wm'}${cls?' '+cls:''}" data-st="${f}" viewBox="-62 -62 124 124" style="--sc:${STC[f][0]};--scd:${STC[f][1]}${o.rot!=null?`;--rot:${o.rot}deg`:''}" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor"${o.ink?' filter="url(#stF)"':''}>${STS[f](id,o)}</g></svg>`}
+ return `<svg class="stamp ${o.ink?'ink':'wm'}${cls?' '+cls:''}" data-st="${f}" viewBox="-62 -62 124 124" style="--sc:${STC[f][0]};--scd:${STC[f][1]}${o.rot!=null?`;--rot:${o.rot}deg;--dx:${o.dx||0}px;--dy:${o.dy||0}px`:''}" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor"${o.ink?' filter="url(#stF)"':''}>${STS[f](id,o)}</g></svg>`}
 /* Eintrag, der den Stempel setzt: eigener, sonst „alle“, sonst irgendeiner aus der Gruppe */
 function stampDone(d){const X=d&&d.done;if(!X)return null;return doneOf(d)||Object.values(X)[0]||null}
 /* Automatische Szene: letzte Etappe → Zielbier, ≥1.500 hm → Bergziege, ≥100 km oder ≥6 h → Irgendwie, deutlich langsamer als geplant → Kuchen, Zeltnacht → Zelt, sonst Kontrolle */
@@ -876,8 +876,9 @@ function stampAuto(t,d,i,g){const R=rideList(t);if(R.length&&R[R.length-1].i===i
  if(g.up!=null&&g.up>=1500)return 'ziege';if(g.km>=100||(g.min!=null&&g.min>=360))return 'zielfoto';
  if(g.min!=null&&d.min&&g.min>d.min*1.2)return 'kuchen';if(d.acc&&d.acc.kind==='camp')return 'zelt';return 'base'}
 function stampKind(t,d,i,g){return g.st&&STS[g.st]?g.st:stampAuto(t,d,i,g)}
-function stampRot(d){let h=0;for(const c of String(d.id||''))h=(h*31+c.charCodeAt(0))>>>0;return -5-h%11}
-function stampHTML(t,d,i,k){const g=stampDone(d),o={nr:k+1,zeit:g&&g.at||'',ink:!!g,rot:stampRot(d)};
+/* Lage je Etappe fest, aber jedes Mal anders: Drehung −24…+14°, Versatz ±6 px */
+function stampPose(d){let h=2166136261;for(const c of String(d.id||''))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;let r=-24+h%39;if(Math.abs(r)<4)r+=r<0?-6:6;return {rot:r,dx:(h>>>8)%13-6,dy:(h>>>16)%13-6}}
+function stampHTML(t,d,i,k){const g=stampDone(d),o={nr:k+1,zeit:g&&g.at||'',ink:!!g,...stampPose(d)};
  return stampSVG(g?stampKind(t,d,i,g):'base',o)}
 function dayCard(t,d,i){const R=rideList(t),k=R.findIndex(r=>r.i===i),ride=k>=0,a=d.acc,night=hasNight(t,i),date=dayDate(t,i);
  const dest=d.type==='rest'?(d.to||d.from):(d.to||d.from);
@@ -885,7 +886,7 @@ function dayCard(t,d,i){const R=rideList(t),k=R.findIndex(r=>r.i===i),ride=k>=0,
  <div class="meta"><span>${ride?'Etappe '+(k+1):dayName(t,i)}${ride&&d.tour?`<a class="kmt" href="${tourUrl(d.tour)}" target="_blank" rel="noopener" aria-label="Etappe ${k+1} in Komoot öffnen" title="Etappe in Komoot">${IC.route}</a>`:''}</span><span>${date?wdOf(date).slice(0,2)+' '+dShort(date):'Tag '+(i+1)}</span></div>
  <div class="dest">${dest?esc(dest).replace(/\//g,'/<wbr>'):'<span class="ph">Ort offen</span>'}</div>
  <div class="from">${ride?(d.from?'aus '+esc(d.from):'<span class="ph">Start offen</span>'):esc(d.from&&d.to&&d.from!==d.to?d.from+' → '+d.to:'')}${d.country?' · '+esc(d.country):''}</div>
- ${ride?sunHTML(t,d,i):''}${ride?(()=>{const g=doneOf(d),v=g||d;return `${g?`<button type="button" class="gtag" data-act="done" data-i="${i}" aria-label="Gefahrene Werte ändern"><span>✓ Gefahren</span><small>${DSRCL[g.src]}${d.km!=null?' · geplant '+nf(d.km,1)+' km':''}</small></button>`:''}<div class="stats num"><div><b>${v.km!=null?nf(v.km,1):'–'}</b><small>km</small></div><div><b>${hm(v.min)}</b><small>${IC.time} h</small></div><div><b>${nf(v.up)}</b><small>${IC.up} hm</small></div><div><b>${nf(v.dn)}</b><small>${IC.dn} hm</small></div></div>${g||d.km!=null?`<div class="stw">${g&&g.alt?miniSVG({...d,alt:g.alt}):d.km!=null?miniSVG(d):''}${stampHTML(t,d,i,k)}</div>`:''}`})():''}
+ ${ride?sunHTML(t,d,i):''}${ride?(()=>{const g=doneOf(d),v=g||d;return `${g?`<button type="button" class="gtag" data-act="done" data-i="${i}" aria-label="Gefahrene Werte ändern"><span>✓ Gefahren</span><small>${DSRCL[g.src]}${d.km!=null?' · geplant '+nf(d.km,1)+' km':''}</small></button>`:''}<div class="stats num"><div><b>${v.km!=null?nf(v.km,1):'–'}</b><small>km</small></div><div><b>${hm(v.min)}</b><small>${IC.time} h</small></div><div><b>${nf(v.up)}</b><small>${IC.up} hm</small></div><div><b>${nf(v.dn)}</b><small>${IC.dn} hm</small></div></div>${g&&g.alt?miniSVG({...d,alt:g.alt}):d.km!=null?miniSVG(d):''}${g||d.km!=null?stampHTML(t,d,i,k):''}`})():''}
  ${night?stayHTML(t,d,i):''}
  ${(()=>{const sh=night&&shiftOf(t,i);return sh?`<div class="note shift" role="status">${IC.warn} ${esc(shiftTxt(t,i,sh))}</div>`:''})()}
  ${ride&&!doneOf(d)?`<button type="button" class="upb" data-act="done" data-i="${i}">↥ Gefahrene Tour hochladen</button>`:''}
