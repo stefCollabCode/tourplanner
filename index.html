@@ -60,6 +60,12 @@ main{max-width:1280px;margin:0 auto}
 .upb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 2px;padding:10px;border-radius:14px;border:1.5px dashed var(--line);background:none;color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .gtag{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:8px;border:0;background:none;padding:0;margin:14px 0 -8px;font:inherit;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--dot-ok);cursor:pointer;text-align:left}.gtag small{color:var(--mut);text-transform:none;letter-spacing:0;font-weight:500;font-size:11.5px;text-align:right}
 .upb:focus-visible,.gtag:focus-visible{outline:2px solid var(--acc-tx);outline-offset:2px}
+.gdst{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:end}.gdst .gnote{margin:0 0 8px}
+.stpick{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:6px -2px 0;scroll-snap-type:x proximity}.stpick button{flex:0 0 78px;display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid transparent;background:var(--paper2);border-radius:12px;padding:6px 3px;font:inherit;color:var(--ink);cursor:pointer;scroll-snap-align:start}
+.stpick button[aria-checked=true]{border-color:var(--acc-tx);background:var(--card)}.stpick small{font-size:10.5px;line-height:1.2;text-align:center;font-weight:600}.stpick .stamp{position:static;width:60px;height:60px;margin:0;transform:none;opacity:1}
+.stw{position:relative;min-height:58px}.stamp{position:absolute;right:-8px;top:50%;width:124px;height:124px;margin-top:-62px;pointer-events:none;transform:rotate(var(--rot,-10deg))}
+.stamp.wm{color:var(--ink);opacity:.09}.stamp.ink{color:var(--sc);opacity:.85;mix-blend-mode:multiply}
+@media(prefers-color-scheme:dark){.stamp.wm{opacity:.13}.stamp.ink{color:var(--scd);opacity:.9;mix-blend-mode:normal}}
 .gdf{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:10px}.gdnow{font-size:14px;margin:12px 2px 0}
 .brief{margin-top:14px}.brief small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--acc-tx);margin-bottom:4px}
 .brief p{margin:0;font-size:15px;line-height:1.42;white-space:pre-line;overflow-wrap:anywhere}
@@ -352,7 +358,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <div class="page" id="pgAcct" hidden aria-label="Konto"></div>
 
 <div class="modal" id="mDone" hidden><form onsubmit="return false" class="sform">
- <div class="dlg-head"><div><h3 id="gdTitle"></h3><p class="muted" id="gdSub" style="margin:2px 0 0;font-size:13.5px"></p></div><button type="button" class="btn ghost xbtn" data-act="gd-cancel" aria-label="Schließen">✕</button></div>
+ <div class="dlg-head"><div><h3 id="gdTitle" tabindex="-1" style="outline:none"></h3><p class="muted" id="gdSub" style="margin:2px 0 0;font-size:13.5px"></p></div><button type="button" class="btn ghost xbtn" data-act="gd-cancel" aria-label="Schließen">✕</button></div>
  <div class="dlg-body" id="gdBody"></div>
 </form></div>
 <div class="modal" id="mFin" hidden><form onsubmit="return false" class="sform">
@@ -376,7 +382,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.17 „Sprung an Start und Ziel“ · 07.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.18 „Stempel“ · 08.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -432,9 +438,11 @@ const TXM=['zug','auto','rad','andere'],TXL={zug:'Zug',auto:'Auto',rad:'Rad',and
 function fixTix(o){const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const [k,v] of Object.entries(o)){if(!k||k.length>200||!v||typeof v!=='object'||Array.isArray(v))continue;const n=sStr(v.n,300),e={m:sOne(v.m,TXM,'zug'),s:sOne(v.s,['offen','gebucht'],'offen')};if(n)e.n=n;const ab=sTime(v.ab),an=sTime(v.an);if(ab)e.ab=ab;if(an)e.an=an;r[k.toLowerCase()]=e}return r}
 /* Gefahrene Werte je Etappe: d.done[Person] (E-Mail, ohne Anmeldung „ich“) oder d.done['*'] = von der Erstellerin für alle.
    „Angekommen …“ je Person: t.fin[Person]. Jede Person ändert nur ihren Schlüssel – so mischt der Abgleich gleichzeitige Einträge. */
+/* Stempel-Szenen (Reihenfolge = Auswahl im Blatt) */
+const STK=['base','kuchen','zielfoto','ziege','zelt','zielbier','schieben','platten','regen','gegenwind','eis','hund','faehre'];
 const pObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),DSRC=['komoot','gpx','hand'],DSRCL={komoot:'Komoot',gpx:'GPX',hand:'von Hand'};
 function fixDone(o){const r={};if(pObj(o))for(const [k,v] of Object.entries(o)){if(!k||k.length>200||!pObj(v))continue;const e={km:sNum(v.km),min:sNum(v.min),up:sNum(v.up),dn:sNum(v.dn),src:sOne(v.src,DSRC,'hand')};
- if(e.km==null||e.km<0)continue;const a=sAlt(v.alt);if(a)e.alt=a;const tr=sStr(v.tour,40);if(tr)e.tour=tr;r[k==='*'?'*':k.toLowerCase()]=e}return r}
+ if(e.km==null||e.km<0)continue;const a=sAlt(v.alt);if(a)e.alt=a;const tr=sStr(v.tour,40);if(tr)e.tour=tr;const at=typeof v.at==='string'&&/^([01]?\d|2[0-3]):[0-5]\d$/.test(v.at)?v.at.padStart(5,'0'):null;if(at)e.at=at;if(STK.includes(v.st))e.st=v.st;r[k==='*'?'*':k.toLowerCase()]=e}return r}
 function fixFin(o){const r={};if(pObj(o))for(const [k,v] of Object.entries(o)){if(!k||k.length>200)continue;const x=sStr(v,3000).trim();if(x)r[k.toLowerCase()]=x}return r}
 function fixDay(d){d=d&&typeof d==='object'?d:{};d=Object.assign(newDay(sOne(d.type,['ride','rest','travel'],'ride')),d);d.type=sOne(d.type,['ride','rest','travel'],'ride');d.id=sId(d.id);delete d.sub;delete d.rooms;
  for(const k of ['from','to','diff','country','tour','note','gpx'])d[k]=sStr(d[k]);for(const k of ['km','min','up','dn','sLat','sLng','eLat','eLng'])d[k]=sNum(d[k]);d.go=sTime(d.go);d.alt=sAlt(d.alt);d.ll=sLL(d.ll);
@@ -741,8 +749,15 @@ let GD=null;
 function gdDay(){const t=cur();return t&&GD?t.days.find(d=>d.id===GD.id):null}
 function gdKey(){return GD.who==='*'?'*':meKey()}
 function gdOpen(i){const t=cur(),d=t&&t.days[i];if(!d)return;const R=rideList(t),k=R.findIndex(r=>r.i===i),X=d.done||{};
- GD={id:d.id,who:X[meKey()]||!X['*']||!isOwnerT(t)?'me':'*',mode:null,dirty:false};$('#gdTitle').textContent='Gefahrene Tour · Etappe '+(k+1);
+ GD={id:d.id,who:X[meKey()]||!X['*']||!isOwnerT(t)?'me':'*',mode:null,dirty:false};gdStInit();$('#gdTitle').textContent='Gefahrene Tour · Etappe '+(k+1);
  const dt=dayDate(t,i);$('#gdSub').textContent=[d.from&&d.to?d.from+' → '+d.to:d.to||d.from||'',dt?wdOf(dt).slice(0,2)+' '+dShort(dt):''].filter(Boolean).join(' · ');gdRender();openM('mDone')}
+/* Stempel im Blatt: Uhrzeit der Ankunft und Szene; aus dem eigenen Eintrag, sonst vorbelegt (Uhrzeit nur am Etappentag) */
+function gdStInit(){const t=cur(),d=gdDay(),e=d&&d.done&&d.done[gdKey()];if(e){GD.at=e.at||'';GD.st=e.st||''}else{const i=t.days.indexOf(d);GD.at=dayDate(t,i)===todayIso()?new Date().toTimeString().slice(0,5):'';GD.st=''}}
+function gdStamp(){const d=gdDay(),e=d&&d.done&&d.done[gdKey()];if(e){if(GD.at)e.at=GD.at;else delete e.at;if(GD.st)e.st=GD.st;else delete e.st;Object.assign(d,fixDay(d));save();render()}
+ /* nur die Auswahl auffrischen: offene Eingaben (von Hand, Komoot-Link) bleiben stehen */document.querySelectorAll('#mDone .stpick button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===(GD.st||'auto')))}
+function gdStHTML(t,d,e){const i=t.days.indexOf(d),k=rideList(t).findIndex(r=>r.i===i),ak=stampAuto(t,d,i,e||{km:d.km,min:d.min,up:d.up}),sel=GD.st||'auto';
+ return `<p class="lbl" style="margin:14px 4px 4px">Stempel</p><div class="gdst"><label class="f">Ankunft<input type="time" id="gdAt" value="${esc(GD.at||'')}"></label><p class="gnote">${e?'Änderungen am Stempel gelten sofort.':'Stempel und Uhrzeit gelten, sobald die Tour eingetragen ist.'}</p></div>
+ <div class="stpick" role="radiogroup" aria-label="Stempel">${['auto',...STK].map(x=>`<button type="button" role="radio" data-act="gd-st" data-v="${x}" aria-checked="${sel===x}">${stampSVG(x==='auto'?ak:x,{nr:k+1,zeit:'',ink:true})}<small>${x==='auto'?'Automatisch':esc(STN[x])}</small></button>`).join('')}</div>`}
 function gdRender(){const t=cur(),d=gdDay();if(!d){closeM('mDone');GD=null;return}const X=d.done||{},cur_=X[gdKey()],many=isOwnerT(t)&&crew(t,d).length>1;
  const row=(act,ic,l,sm,cls)=>`<button type="button" class="row${cls?' '+cls:''}" data-act="${act}">${ic}${l}${sm?`<small>${sm}</small>`:''}</button>`,v=cur_||{km:d.km,min:d.min,up:d.up,dn:d.dn};
  $('#gdBody').innerHTML=`${many?`<p class="lbl" style="margin:4px 0 0">Gilt für</p><div class="seg" role="group" aria-label="Gilt für"><button type="button" data-act="gd-who" data-v="me" aria-pressed="${GD.who==='me'}">Nur mich</button><button type="button" data-act="gd-who" data-v="*" aria-pressed="${GD.who==='*'}">Alle (Erstellerin)</button></div>`:''}
@@ -753,8 +768,9 @@ function gdRender(){const t=cur(),d=gdDay();if(!d){closeM('mDone');GD=null;retur
  ${GD.mode==='hand'?`<div style="padding:4px 14px 12px"><div class="gdf"><label class="f">km<input id="gdKm" inputmode="decimal" value="${v.km!=null?fIn(v.km):''}"></label><label class="f">Zeit (h:mm)<input id="gdMin" value="${v.min!=null?hm(v.min):''}" placeholder="5:30"></label>
   <label class="f">↗ hm<input id="gdUp" inputmode="numeric" value="${v.up??''}"></label><label class="f">↘ hm<input id="gdDn" inputmode="numeric" value="${v.dn??''}"></label></div><button type="button" class="btn primary sm" data-act="gd-save" style="margin-top:10px">Speichern</button></div>`:''}
  ${cur_?row('gd-del',IK.del,'Gefahrene Werte löschen','','danger'):''}</div>
+ ${gdStHTML(t,d,cur_)}
  <p class="gnote">Die geplanten Werte oben über den Karten bleiben stehen.${GD.who==='*'?' „Alle“ gilt für jede Person, die nichts Eigenes eingetragen hat.':''}</p>`}
-function gdSet(v){const t=cur(),d=gdDay();if(!d)return;d.done=d.done||{};d.done[gdKey()]=v;Object.assign(d,fixDay(d));save();closeM('mDone');GD=null;render();toast(`Gefahren: ${nf(v.km,1)} km, ${hm(v.min)} h, ↗ ${nf(v.up)} hm, ↘ ${nf(v.dn)} hm`)}
+function gdSet(v){const t=cur(),d=gdDay();if(!d)return;if(GD.at)v.at=GD.at;if(GD.st)v.st=GD.st;d.done=d.done||{};d.done[gdKey()]=v;Object.assign(d,fixDay(d));save();closeM('mDone');GD=null;render();toast(`Gefahren: ${nf(v.km,1)} km, ${hm(v.min)} h, ↗ ${nf(v.up)} hm, ↘ ${nf(v.dn)} hm`)}
 function gdHand(){const km=num($('#gdKm').value),mt=$('#gdMin').value.trim(),m=toMin(mt)??(num(mt)!=null?Math.round(num(mt)*60):null);
  if(km==null||km<0){$('#gdKm').classList.add('bad');$('#gdKm').focus();toast('Bitte die gefahrenen km eintragen.');return false}
  const r=x=>{const n=num(x);return n==null?null:Math.round(n)};gdSet({km:Math.round(km*10)/10,min:m,up:r($('#gdUp').value),dn:r($('#gdDn').value),src:'hand'});return true}
@@ -786,13 +802,90 @@ function startCard(t){const T=totals(t),R=rideList(t),f=t.days.length?dayDate(t,
  ${T.countries.length?`<div class="sline">${T.countries.map(x=>`<span><i style="background:${cColor(x)}"></i>${esc(x)}</span>`).join('')}</div>`:''}
  <div class="brief"><small>Es geht los …</small>${t.notes?`<p>${esc(t.notes)}</p>`:'<p class="ph">Noch kein Text – antippen zum Schreiben.</p>'}</div>
 </article>`}
+/* Stempel auf den Etappenkarten: Rollenkette im Kreis, oben RADPACK, Mitte Szene, unten Spruch. Vor der Ankunft blasses Wasserzeichen, nach dem Eintragen gestempelt in der Farbe der Szene */
+const STC={base:['#23302a','#d9d4c7'],kuchen:['#b8401c','#f08a5d'],zielfoto:['#2f6b4f','#7fcfa6'],ziege:['#6b46a8','#b9a0ea'],zelt:['#2c5d8a','#8ab8e6'],zielbier:['#a86b12','#f0b860'],
+ schieben:['#8a4f7d','#e0a2d0'],platten:['#4a4f4c','#c4c9c6'],regen:['#1f7a8c','#7fd0e0'],gegenwind:['#5b6b2f','#c2d48a'],eis:['#c2457a','#f29cc0'],hund:['#9c3d2a','#ec9a86'],faehre:['#234f9e','#8fb0f0']};
+const STN={base:'Kontrolle',kuchen:'Kuchen geprüft',zielfoto:'Angekommen. Irgendwie.',ziege:'Amtliche Bergziege',zelt:'Zelt steht',zielbier:'Zielbier verdient',schieben:'Schieben ist auch Sport',platten:'Platten überlebt',
+ regen:'Wasserdicht? Nein.',gegenwind:'Gegenwind. Wie immer.',eis:'Eiskontrolle bestanden',hund:'Sprintwertung: Hund',faehre:'Fähre zählt auch'};
+let STU=0;
+const stT=(x,y,s,txt,ex='')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" fill="currentColor" stroke="none" font-weight="800" ${ex}>${esc(txt)}</text>`;
+const stArc=(id,r,top)=>`<path id="${id}" d="M ${-r} 0 A ${r} ${r} 0 0 ${top?1:0} ${r} 0"/>`;
+const stOn=(id,s,txt,ls)=>`<text font-size="${s}" font-weight="800" fill="currentColor" stroke="none" letter-spacing="${ls}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(txt)}</textPath></text>`;
+const stRing=(id,bot)=>{const n=bot.length;return `<defs>${stArc(id+'a',31,1)}${stArc(id+'b',36.5,0)}</defs><use href="#stCh"/><circle r="42.5" stroke-width="1.4"/>${stOn(id+'a',9.5,'RADPACK',3)}${stOn(id+'b',n>21?5.2:n>18?6:7,bot,n>21?.1:n>18?.3:.9)}`};
+const stZ=(o,y=-16.5,x=0)=>o.zeit?stT(x,y,6,o.zeit,'letter-spacing=".6"'):'';
+/* Rad in Seitenansicht: Hinterrad bei (-19|9), Vorderrad bei (19|9) */
+const stWheel=(c,sw)=>`<circle cx="${c[0]}" cy="${c[1]}" r="11.5" stroke-width="${sw}"/><circle cx="${c[0]}" cy="${c[1]}" r="9.3" stroke-width=".7"/><circle cx="${c[0]}" cy="${c[1]}" r="1.4" fill="currentColor" stroke="none"/>`;
+const stFrame=sw=>`<g stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="M-19,9 L-3,10 L-9,-7 Z M-9,-7 L13,-8 L14.5,-3 L-3,10 M14.5,-3 L19,9 M-9,-7 l-1.2 -3.8 M-15 -11.2 h9 M13,-8 l-.4 -3 h4.5 q2.6 0 2.6 2.6 q0 2.6 -2.6 2.6"/><circle cx="-3" cy="10" r="2.6"/></g>`;
+const stBike=sw=>stWheel([-19,9],sw)+stWheel([19,9],sw)+stFrame(sw);
+const stRider=sw=>`${stBike(sw)}<g stroke-width="${sw*1.25}" stroke-linecap="round" stroke-linejoin="round"><path d="M-9 -13 L7 -19 L13 -11.5 M-9 -13 L1 -3 L-3 10"/></g><circle cx="11" cy="-23.5" r="3.6" fill="currentColor" stroke="none"/>`;
+const STA={hund:`<g fill="currentColor" stroke="none"><path d="M11 9 C16 6 30 6 37 7.5 C40 5 42 1.8 46 1.2 C49 .8 51.5 2.4 53 4.4 L59.4 6.2 C60.6 6.6 60.6 9.4 59 9.8 L52.6 11 C50.6 12.6 48 13.4 45 13.6 C43.4 16 41.6 18 38 18.6 C30 19.6 20 19.4 14.6 17.8 C10.6 16.6 8.6 12 11 9 Z"/>
+ <path d="M44.8 2.4 C42.6 2.8 40.2 5.6 40.4 10.4 C41.6 11.4 43 10.8 43.6 9.6 C44.6 7.4 45.6 4.6 44.8 2.4 Z" fill="var(--card)"/><path d="M45.4 2.8 C43.4 3.6 41.8 6.4 42 10.6 C42.8 11.6 44 11.2 44.6 10 C45.6 7.8 46.4 5 45.4 2.8 Z"/></g>
+ <g stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10 C7 8 4 4 5 0"/><path d="M38 16 L46 21.6 L52.4 21"/><path d="M35 17 L41 24.6 L46.6 26"/><path d="M16 16 L9.6 22 L2.6 22.6"/><path d="M19 17.6 L13.4 25.4 L7.4 28.2"/></g>
+ <circle cx="49.6" cy="4.8" r="1.1" fill="var(--card)" stroke="none"/><path d="M53.4 11 C54.4 13.4 56.4 13.6 57 11.6" fill="currentColor" stroke="none"/>`,
+ ziege:`<g fill="currentColor" stroke="none"><path d="M12 12 C14 8.6 26 8 33 9 C35 7 37.2 4.4 39.6 3 C41.4 2 43 2.4 44 3.6 L49.6 10.6 C50.6 12 49.6 13.4 48 13.2 C45.6 12.8 43.4 12 41.4 11 C40 13.6 38.4 16.6 36 18 C30 20.6 18 20.6 14 18.6 C11.4 17.2 10.6 14.4 12 12 Z"/>
+ <path d="M44.4 12.2 L45.4 18.6 L47.6 12.8 Z"/><path d="M12.6 11.4 L10.4 5.6 L14.6 10.4 Z"/><path d="M39.4 5.6 L34.4 6.8 L39.6 7.6 Z"/></g>
+ <g stroke-linecap="round"><path d="M41 3.6 C40 -1.6 35.4 -3.4 31.4 -1" stroke-width="2.6"/><path d="M42.6 3.2 C42.6 -1 39.6 -3.6 36.4 -3" stroke-width="1.8"/>
+ <path d="M16 18 L15.4 29.6 M20 18.8 L20.4 29.8 M31 18.6 L31.6 29.8 M35.4 17.6 L37 29.4" stroke-width="2.4"/><path d="M14 30 h3 M19 30.2 h3 M30.2 30.2 h3 M35.6 29.8 h3" stroke-width="2.2"/></g><circle cx="43" cy="6.4" r="1" fill="var(--card)" stroke="none"/>`};
+const STS={
+ base:(id,o)=>`${stRing(id,'KONTROLLE '+o.nr+(o.zeit?' · '+o.zeit:''))}<g transform="translate(0 1) scale(.86)">${stBike(2.2)}<g fill="currentColor" stroke="none"><path d="M-1.5 4.5 L-6.6 -5.2 L10.4 -6.3 L12.6 -1.6 Z"/>
+  <path d="M-9 -12.6 C-14 -13.2 -20 -15.6 -23.6 -16.2 C-25.6 -16.4 -26 -13.6 -24.4 -12.8 C-20 -10.4 -14 -7.4 -9.4 -5.8 Z"/><rect x="11.8" y="-13.8" width="9.4" height="7.6" rx="3.8"/></g></g>`,
+ kuchen:(id,o)=>`${stRing(id,'KUCHEN GEPRÜFT')}${stZ(o)}<g transform="translate(1 1.6) scale(.94)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M-27 12 L5 12 L5 -5 L-27 6 Z"/><path d="M-27 9 L5 9 M-21 3.6 L5 -1 M-26 6 L5 4" stroke-width="1.1"/>
+  <path d="M-12 1 C-9 -3 -4 -3 -1 -4.6" stroke-width="1"/><circle cx="-1" cy="-9" r="3.4" fill="currentColor" stroke="none"/><path d="M-1 -12.4 C-.4 -16 2 -17.6 4.6 -18" stroke-width="1.2"/>
+  <path d="M11 -1 H27 L25.2 12 H12.8 Z M27 2 C33 2 33 9 26 9 M8.5 13.6 H29.5"/><path d="M15 -5 c-2 -3 2 -4 0 -7 M20 -5 c-2 -3 2 -4 0 -7" stroke-width="1.3"/></g>`,
+ zielfoto:(id,o)=>`${stRing(id,'ANGEKOMMEN. IRGENDWIE.')}${stZ(o)}<g transform="translate(15 4) scale(.5)">${stBike(3.6)}</g><g transform="translate(0 -3)"><g stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-30 17 H31" stroke-width="1.2"/>
+  <path d="M-26 14.4 L-10 14.4 L-5 9 L0 14.6 M-21 14.4 L-15 9.5 L-11 11"/></g><circle cx="-30" cy="13.2" r="3.4" fill="currentColor" stroke="none"/>${stT(-25,6,5,'Z')}${stT(-20.5,1.5,6,'Z')}${stT(-15.5,-3.5,7,'Z')}</g>`,
+ ziege:(id,o)=>`${stRing(id,'AMTLICHE BERGZIEGE')}${stZ(o,-1,-18)}<path d="M-29 15 L-14 6 L-8 9 L-5 0 H15 L19 4 L29 15" stroke-width="1.8" stroke-linejoin="round"/><g transform="translate(-13.6 -18.6) scale(.62)">${STA.ziege}</g>${stT(23,-5,5.4,'MÄH!','font-style="italic"')}`,
+ zelt:(id,o)=>`${stRing(id,'ZELT STEHT. WIR NICHT MEHR.')}${stZ(o,-20)}<g transform="translate(2 -4)"><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M-25 16 L-10 -6 L5 16 Z M-10 -6 L-10 16 M-10 16 L-14 9 L-6 9 Z"/><path d="M-29 16 H27" stroke-width="1.2"/></g>
+  <g transform="translate(19 7.4) rotate(-6) scale(.42)">${stBike(4.4)}</g><path d="M19 -14 a6 6 0 1 0 6 8 a4.6 4.6 0 1 1 -6 -8Z" fill="currentColor" stroke="none"/><g fill="currentColor" stroke="none"><circle cx="8" cy="-12" r="1"/><circle cx="2" cy="-5" r=".8"/><circle cx="29" cy="-3" r=".9"/></g>${stT(-10,6.4,4.8,'Z Z Z','letter-spacing=".5"')}</g>`,
+ zielbier:(id,o)=>`${stRing(id,'ZIELBIER VERDIENT')}${stZ(o)}<g transform="translate(0 -3)"><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M0 -4 L2 17 H20 L22 -4 M22 1 C30 1 30 11 21 11"/><path d="M6 -1 V13 M11 -1 V13 M16 -1 V13" stroke-width="1"/><path d="M-28 17 H28" stroke-width="1.2"/></g>
+  <g fill="currentColor" stroke="none"><circle cx="2" cy="-6" r="4"/><circle cx="8" cy="-9" r="4.6"/><circle cx="15" cy="-8.6" r="4.4"/><circle cx="20.6" cy="-5.6" r="3.6"/><rect x="0" y="-7" width="22" height="4"/></g><g transform="translate(-13 7) rotate(-9) scale(.47)">${stBike(4)}</g></g>`,
+ schieben:(id,o)=>`${stRing(id,'SCHIEBEN IST AUCH SPORT')}${stZ(o)}<path d="M-28 15 L28 3" stroke-width="1.4"/><g transform="translate(13 6.3) rotate(-12) translate(0 -9.2) scale(.42)">${stBike(4.6)}</g>
+  <g stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-22 14 L-16 2 L-11 12.6 M-16 2 L-8 -8 M-8 -8 L1 -5 M-8 -8 L0 -9.6"/></g><circle cx="-4.6" cy="-13" r="4" fill="currentColor" stroke="none"/>
+  <g fill="currentColor" stroke="none"><path d="M-13 -17 q-1.8 2.8 0 3.8 q1.8 -1 0 -3.8Z"/><path d="M-15.4 -11 q-1.5 2.4 0 3.2 q1.5 -.8 0 -3.2Z"/></g>`,
+ platten:(id,o)=>`${stRing(id,'PLATTEN ÜBERLEBT')}${stZ(o)}<g transform="translate(0 -3)"><g transform="translate(-8 4) scale(.6)">${stWheel([-19,9],3.4)}${stFrame(3.4)}<path d="M8 20.5 C6 20.5 7.6 9.4 9 4 C11 -3.6 27 -3.6 29 4 C30.4 9.4 32 20.5 30 20.5 Z" stroke-width="3.4"/><circle cx="19" cy="11" r="1.6" fill="currentColor" stroke="none"/></g>
+  <g stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M-28 16.3 H28" stroke-width="1.2"/><path d="M24 1 L21 10 L26 12.5 L26 16 M21 10 L16.5 16 M23.5 3 L16 6.5 L13.5 6"/><path d="M12.5 3 V13" stroke-width="2.6"/><path d="M10 3 H15"/></g>
+  <circle cx="25" cy="-2.8" r="3.3" fill="currentColor" stroke="none"/>${stT(8,-6,5.5,'PSSST','font-style="italic" letter-spacing=".4"')}</g>`,
+ regen:(id,o)=>`${stRing(id,'WASSERDICHT? NEIN.')}${stZ(o,-21)}<path d="M-15 -6 C-20 -6 -20 -13 -14 -13 C-13 -19 -3 -19 -1 -14 C2 -18 11 -17 11 -11 C16 -11 16 -6 12 -6 Z" fill="currentColor" stroke="none"/>
+  <g stroke-width="1.5" stroke-linecap="round"><path d="M-12 -3 l-2 4 M-6 -2 l-2 4 M0 -3 l-2 4 M6 -2 l-2 4 M-9 3 l-2 4 M-3 4 l-2 4 M3 3 l-2 4 M9 4 l-2 4"/></g><g transform="translate(2 7) scale(.4)">${stRider(4.6)}</g><path d="M-28 14 H28" stroke-width="1.2"/><path d="M-20 15.5 h6 M12 15.5 h7" stroke-width="1.1"/>`,
+ gegenwind:(id,o)=>`${stRing(id,'GEGENWIND. WIE IMMER.')}${stZ(o,-16.5,-8)}<g transform="translate(-12 4.6) scale(.55)">${stBike(3.6)}<g stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M-9 -13 L9 -14 L13 -11.5 M-9 -13 L1 -3 L-3 10"/></g><circle cx="14" cy="-16.5" r="3.6" fill="currentColor" stroke="none"/></g>
+  <path d="M17 -4 C13 -4 13 -11 18 -11 C18 -17 27 -17 28 -12 C33 -13 35 -6 31 -4 Z" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="-8.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.2" cy="-6.6" r="1.6" stroke-width="1.1"/>
+  <path d="M13 -2 c-3 2 -6 -2 -9 0 M15 3 c-3 2 -6 -2 -9 0 c-3 2 -5 -2 -7 0 M14 8 c-3 2 -6 -2 -9 0" stroke-width="1.6" stroke-linecap="round"/><path d="M-28 15.6 H28" stroke-width="1.2"/>`,
+ eis:(id,o)=>`${stRing(id,'EISKONTROLLE BESTANDEN')}${stZ(o)}<g transform="translate(7 15) scale(.85) translate(-7 -18)"><g stroke-width="2" stroke-linejoin="round"><path d="M-1 0 L7 18 L15 0 Z"/><path d="M1 4 L11 4 M3 9 L10 2 M5 13 L13 1 M0.5 1 L8 13" stroke-width=".9"/></g>
+  <g fill="currentColor" stroke="none"><circle cx="3" cy="-3" r="5"/><circle cx="11" cy="-3" r="5"/><circle cx="7" cy="-9.6" r="5.2"/><path d="M-1.6 -.4 q1 4 2.6 1 q1.4 3 2.4 .4Z"/><circle cx="9" cy="-15.6" r="1.6"/></g></g>
+  <g transform="translate(-17 9) rotate(-6) scale(.42)">${stBike(4.6)}</g><path d="M-28 15 H28" stroke-width="1.2"/>`,
+ hund:(id,o)=>`${stRing(id,'SPRINTWERTUNG: HUND')}${stZ(o)}<g transform="translate(15 5.4) scale(.42)">${stRider(4.6)}</g><g transform="translate(-33 .6) scale(.52)">${STA.hund}</g>
+  <path d="M1 -2 h-3 M2 3 h-4" stroke-width="1.4" stroke-linecap="round"/><path d="M-28 15 H28" stroke-width="1.2"/>${stT(-10,-6.5,5.6,'WUFF!','font-style="italic"')}`,
+ faehre:(id,o)=>`${stRing(id,'FÄHRE ZÄHLT AUCH')}${stZ(o)}<path d="M-25 4 H25 L19 13 H-19 Z" fill="currentColor" stroke="none"/><g stroke-width="1.8" stroke-linejoin="round"><path d="M-12 4 V-6 H6 V4 M-9 -2.6 h3 M-3 -2.6 h3"/><path d="M-2 -6 V-12 H3 V-6"/></g>
+  <g transform="translate(16 .2) scale(.3)">${stBike(5.4)}</g><path d="M-28 16 c3 -2.4 5 2.4 8 0 c3 -2.4 5 2.4 8 0 c3 -2.4 5 2.4 8 0 c3 -2.4 5 2.4 8 0 c3 -2.4 5 2.4 8 0 c3 -2.4 5 2.4 8 0 c3 -2.4 5 2.4 8 0" stroke-width="1.6" stroke-linecap="round"/>`};
+/* Gemeinsame Teile einmal im Dokument: Tintenfilter und Kette (22 Glieder, Außenlaschen über Innenlaschen, Nieten) */
+function stDefs(){if($('#stDefs'))return;const n=22,r=50,w=10,J=[...Array(n)].map((_,i)=>{const t=i*2*Math.PI/n-Math.PI/2;return [r*Math.cos(t),r*Math.sin(t)]});
+ const bone=(p,R,h)=>{const a=p/2,c=p*.28,f=x=>x.toFixed(2);return `M${f(-a)} ${-R} C${f(-a+c)} ${-R} ${f(-p*.16)} ${-h} 0 ${-h} S${f(a-c)} ${-R} ${f(a)} ${-R} A${R} ${R} 0 0 1 ${f(a)} ${R} C${f(a-c)} ${R} ${f(p*.16)} ${h} 0 ${h} S${f(-a+c)} ${R} ${f(-a)} ${R} A${R} ${R} 0 0 1 ${f(-a)} ${-R}Z`};
+ const seg=(i,R,h)=>{const A=J[i],B=J[(i+1)%n],p=Math.hypot(B[0]-A[0],B[1]-A[1]);return `d="${bone(p,R,h)}" transform="translate(${((A[0]+B[0])/2).toFixed(2)} ${((A[1]+B[1])/2).toFixed(2)}) rotate(${(Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI).toFixed(2)})"`};
+ let m='',inn='',out='',pin='';for(let i=0;i<n;i++){if(i%2){inn+=`<path ${seg(i,w*.4,w*.27)} stroke-width="1.28"/>`}else{const s=seg(i,w*.5,w*.34);out+=`<path ${s} stroke-width="1.5"/>`;m+=`<path ${s} fill="#000" stroke="#000" stroke-width="2.4"/>`}}
+ J.forEach(([x,y])=>{pin+=`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="2.5" stroke-width="1.1"/><circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1" fill="currentColor" stroke="none"/>`});
+ document.body.insertAdjacentHTML('afterbegin',`<svg id="stDefs" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false"><defs>
+ <filter id="stF" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="1" result="w"/><feDisplacementMap in="c" in2="w" scale="1.6"/></filter>
+ <mask id="stM" maskUnits="userSpaceOnUse" x="-70" y="-70" width="140" height="140"><rect x="-70" y="-70" width="140" height="140" fill="#fff"/>${m}</mask><g id="stCh"><g mask="url(#stM)">${inn}</g>${out}${pin}</g></defs></svg>`)}
+/* k = Szene, o = {nr, zeit, ink}; ohne ink: Wasserzeichen */
+function stampSVG(k,o,cls=''){stDefs();const f=STS[k]?k:'base',id='st'+(++STU);
+ return `<svg class="stamp ${o.ink?'ink':'wm'}${cls?' '+cls:''}" data-st="${f}" viewBox="-62 -62 124 124" style="--sc:${STC[f][0]};--scd:${STC[f][1]}${o.rot!=null?`;--rot:${o.rot}deg`:''}" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor"${o.ink?' filter="url(#stF)"':''}>${STS[f](id,o)}</g></svg>`}
+/* Eintrag, der den Stempel setzt: eigener, sonst „alle“, sonst irgendeiner aus der Gruppe */
+function stampDone(d){const X=d&&d.done;if(!X)return null;return doneOf(d)||Object.values(X)[0]||null}
+/* Automatische Szene: letzte Etappe → Zielbier, ≥1.500 hm → Bergziege, ≥100 km oder ≥6 h → Irgendwie, deutlich langsamer als geplant → Kuchen, Zeltnacht → Zelt, sonst Kontrolle */
+function stampAuto(t,d,i,g){const R=rideList(t);if(R.length&&R[R.length-1].i===i)return 'zielbier';
+ if(g.up!=null&&g.up>=1500)return 'ziege';if(g.km>=100||(g.min!=null&&g.min>=360))return 'zielfoto';
+ if(g.min!=null&&d.min&&g.min>d.min*1.2)return 'kuchen';if(d.acc&&d.acc.kind==='camp')return 'zelt';return 'base'}
+function stampKind(t,d,i,g){return g.st&&STS[g.st]?g.st:stampAuto(t,d,i,g)}
+function stampRot(d){let h=0;for(const c of String(d.id||''))h=(h*31+c.charCodeAt(0))>>>0;return -5-h%11}
+function stampHTML(t,d,i,k){const g=stampDone(d),o={nr:k+1,zeit:g&&g.at||'',ink:!!g,rot:stampRot(d)};
+ return stampSVG(g?stampKind(t,d,i,g):'base',o)}
 function dayCard(t,d,i){const R=rideList(t),k=R.findIndex(r=>r.i===i),ride=k>=0,a=d.acc,night=hasNight(t,i),date=dayDate(t,i);
  const dest=d.type==='rest'?(d.to||d.from):(d.to||d.from);
  return `<article class="day ${d.type}" data-act="day" data-i="${i}" data-k="${k}" style="--c:${cColor(d.country)}" tabindex="0" role="button" aria-label="${esc((ride?'Etappe '+(k+1):dayName(t,i))+' '+(dest||''))} bearbeiten">
  <div class="meta"><span>${ride?'Etappe '+(k+1):dayName(t,i)}${ride&&d.tour?`<a class="kmt" href="${tourUrl(d.tour)}" target="_blank" rel="noopener" aria-label="Etappe ${k+1} in Komoot öffnen" title="Etappe in Komoot">${IC.route}</a>`:''}</span><span>${date?wdOf(date).slice(0,2)+' '+dShort(date):'Tag '+(i+1)}</span></div>
  <div class="dest">${dest?esc(dest).replace(/\//g,'/<wbr>'):'<span class="ph">Ort offen</span>'}</div>
  <div class="from">${ride?(d.from?'aus '+esc(d.from):'<span class="ph">Start offen</span>'):esc(d.from&&d.to&&d.from!==d.to?d.from+' → '+d.to:'')}${d.country?' · '+esc(d.country):''}</div>
- ${ride?sunHTML(t,d,i):''}${ride?(()=>{const g=doneOf(d),v=g||d;return `${g?`<button type="button" class="gtag" data-act="done" data-i="${i}" aria-label="Gefahrene Werte ändern"><span>✓ Gefahren</span><small>${DSRCL[g.src]}${d.km!=null?' · geplant '+nf(d.km,1)+' km':''}</small></button>`:''}<div class="stats num"><div><b>${v.km!=null?nf(v.km,1):'–'}</b><small>km</small></div><div><b>${hm(v.min)}</b><small>${IC.time} h</small></div><div><b>${nf(v.up)}</b><small>${IC.up} hm</small></div><div><b>${nf(v.dn)}</b><small>${IC.dn} hm</small></div></div>${g&&g.alt?miniSVG({...d,alt:g.alt}):d.km!=null?miniSVG(d):''}`})():''}
+ ${ride?sunHTML(t,d,i):''}${ride?(()=>{const g=doneOf(d),v=g||d;return `${g?`<button type="button" class="gtag" data-act="done" data-i="${i}" aria-label="Gefahrene Werte ändern"><span>✓ Gefahren</span><small>${DSRCL[g.src]}${d.km!=null?' · geplant '+nf(d.km,1)+' km':''}</small></button>`:''}<div class="stats num"><div><b>${v.km!=null?nf(v.km,1):'–'}</b><small>km</small></div><div><b>${hm(v.min)}</b><small>${IC.time} h</small></div><div><b>${nf(v.up)}</b><small>${IC.up} hm</small></div><div><b>${nf(v.dn)}</b><small>${IC.dn} hm</small></div></div>${g||d.km!=null?`<div class="stw">${g&&g.alt?miniSVG({...d,alt:g.alt}):d.km!=null?miniSVG(d):''}${stampHTML(t,d,i,k)}</div>`:''}`})():''}
  ${night?stayHTML(t,d,i):''}
  ${(()=>{const sh=night&&shiftOf(t,i);return sh?`<div class="note shift" role="status">${IC.warn} ${esc(shiftTxt(t,i,sh))}</div>`:''})()}
  ${ride&&!doneOf(d)?`<button type="button" class="upb" data-act="done" data-i="${i}">↥ Gefahrene Tour hochladen</button>`:''}
@@ -1015,7 +1108,7 @@ document.querySelectorAll('.modal>form').forEach(f=>{const m=f.parentElement,g=d
  [g,f.querySelector('.dlg-head')].forEach(el=>{if(!el)return;el.addEventListener('pointerdown',start);el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',e=>{dy=0;end(e)})});
  m.addEventListener('click',e=>{if(e.target===m)sheetClose(m)})});
 /* Tag bearbeiten: Fokus auf die Überschrift statt ins erste Feld – sonst geht am Handy sofort die Tastatur auf */
-const openM=id=>{const m=document.getElementById(id);m.hidden=false;setTimeout(()=>{const f=id==='mDay'?m.querySelector('h3'):m.querySelector('input,select,textarea');if(f)f.focus({preventScroll:true})},30)};
+const openM=id=>{const m=document.getElementById(id);m.hidden=false;setTimeout(()=>{const f=id==='mDay'||id==='mDone'?m.querySelector('h3'):m.querySelector('input,select,textarea');if(f)f.focus({preventScroll:true})},30)};
 const closeM=id=>{document.getElementById(id).hidden=true;if(!editOpen())cloudSoon()};
 /* Bearbeitung offen? Dann keinen Abgleich einspielen, der die Daten darunter austauscht */
 const editOpen=()=>['mWiz','mDay'].some(id=>!document.getElementById(id).hidden);
@@ -1509,7 +1602,7 @@ function figSave(){if(!USER||!FE)return;const i=$('#fNick');PROF[USER.id]={e:USE
 /* ---------- Ereignisse ---------- */
 /* Ungespeicherte Eingaben in Assistent und Tag-Fenster: beim Schließen nachfragen */
 const DIRTY_W=/^w-(add|del|up|down|import|gpx)$/,DIRTY_D=/^(c-(add|del|take)|d-rebook|addr-take|d-load|tx)$/;
-function markDirty(el){if(!el||!el.closest)return;if(GD&&el.closest('#mDone'))GD.dirty=true;if(W&&el.closest('#mWiz'))W.dirty=1;if(D&&el.closest('#mDay'))D.dirty=1}
+function markDirty(el){if(!el||!el.closest)return;if(GD&&el.closest('#mDone')&&el.id!=='gdAt')GD.dirty=true;if(W&&el.closest('#mWiz'))W.dirty=1;if(D&&el.closest('#mDay'))D.dirty=1}
 document.addEventListener('input',e=>markDirty(e.target),true);document.addEventListener('change',e=>markDirty(e.target),true);
 /* Rückfrage bei ungespeicherten Änderungen: Speichern, Verwerfen oder weiter bearbeiten */
 let ASK=null;
@@ -1521,7 +1614,7 @@ async function wizCancel(){if(W&&W.dirty){const v=await askSave('Änderungen an 
 async function dayCancel(){if(D&&D.dirty){const v=await askSave('Änderungen an diesem Tag speichern?');if(v==='save'){daySave();return}if(v!=='drop')return}closeM('mDay');D=null}
 function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.test(a))D.dirty=1;
  switch(a){
- case 'new':wizOpen('new');break;case 'edit':if(t)wizOpen('edit');break;case 'done':{const i=+el.dataset.i,dt=t&&dayDate(t,i);if(dt&&dt>todayIso()&&!t.days[i].done){toast(`Hochladen geht erst ab dem Etappentag (${wdOf(dt).slice(0,2)} ${dShort(dt)}).`);break}gdOpen(i);break}case 'gd-cancel':gdCancel();break;case 'gd-who':GD.who=el.dataset.v;gdRender();break;case 'gd-komoot':GD.mode=GD.mode==='komoot'?null:'komoot';gdRender();if(GD.mode)$('#gdLink').focus();break;case 'gd-hand':GD.mode=GD.mode==='hand'?null:'hand';GD.dirty=false;gdRender();if(GD.mode)$('#gdKm').focus();break;case 'gd-save':gdHand();break;case 'gd-kload':gdKomoot();break;case 'gd-gpx':$('#fileDone').click();break;case 'gd-del':gdDel();break;case 'fin':finOpen();break;case 'fin-save':finSave();break;case 'fin-cancel':finCancel();break;case 'start':if(t){wizOpen('edit');setTimeout(()=>{const n=$('#wNotes');if(n){n.focus({preventScroll:true});n.scrollIntoView({block:'center'})}},60)}break;
+ case 'new':wizOpen('new');break;case 'edit':if(t)wizOpen('edit');break;case 'done':{const i=+el.dataset.i,dt=t&&dayDate(t,i);if(dt&&dt>todayIso()&&!t.days[i].done){toast(`Hochladen geht erst ab dem Etappentag (${wdOf(dt).slice(0,2)} ${dShort(dt)}).`);break}gdOpen(i);break}case 'gd-cancel':gdCancel();break;case 'gd-who':GD.who=el.dataset.v;gdStInit();gdRender();break;case 'gd-st':GD.st=el.dataset.v==='auto'?'':el.dataset.v;gdStamp();break;case 'gd-komoot':GD.mode=GD.mode==='komoot'?null:'komoot';gdRender();if(GD.mode)$('#gdLink').focus();break;case 'gd-hand':GD.mode=GD.mode==='hand'?null:'hand';GD.dirty=false;gdRender();if(GD.mode)$('#gdKm').focus();break;case 'gd-save':gdHand();break;case 'gd-kload':gdKomoot();break;case 'gd-gpx':$('#fileDone').click();break;case 'gd-del':gdDel();break;case 'fin':finOpen();break;case 'fin-save':finSave();break;case 'fin-cancel':finCancel();break;case 'start':if(t){wizOpen('edit');setTimeout(()=>{const n=$('#wNotes');if(n){n.focus({preventScroll:true});n.scrollIntoView({block:'center'})}},60)}break;
  case 'ask':askEnd(el.dataset.v);break;
  case 'w-cancel':wizCancel();break;case 'w-next':wizNext();break;case 'w-back':wizRead();W.step--;wizRender();break;case 'w-save':wizSave();break;case 'w-import':wizImport();break;case 'w-gpx':wizRead();$('#fileGpx').click();break;
  case 'w-add':wizRead();W.t.days.push(newDay(el.dataset.type));frameDays(W.t);wizRender();break;
@@ -1568,6 +1661,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('#ridge [data-rk]
 document.addEventListener('change',e=>{if(e.target.id==='fileImp'&&e.target.files[0]){importJSON(e.target.files[0]);e.target.value=''}
  else if(e.target.id==='fileGpx'&&e.target.files.length){const f=[...e.target.files];e.target.value='';wizGpx(f)}
  else if(e.target.id==='fileDone'&&e.target.files.length){const f=e.target.files[0];e.target.value='';gdGpx(f)}
+ else if(e.target.id==='gdAt'&&GD){const v=e.target.value;GD.at=TIME_RE.test(v)?v:'';gdStamp()}
  else if(e.target.id==='wName'){e.target.classList.remove('bad');if(W)W.autoName=false}
  else if(e.target.id==='aStatus'&&e.target.value==='Idee'&&D){dayRead();const a=D.d.acc,F=['name','addr','link','pp','bf','by','kind'];
   if(a.name||a.link||a.addr||a.pp!=null){D.d.cands.push(Object.assign(newCand(),Object.fromEntries(F.map(f=>[f,a[f]])),{status:'Idee'}));toast(`„${a.name||'Unterkunft'}“ ist wieder Option.`)}
