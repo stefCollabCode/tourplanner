@@ -174,3 +174,13 @@ create policy profiles_insert on public.profiles for insert to authenticated wit
 create policy profiles_update on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
 revoke all on public.profiles from anon;
 grant select, insert, update on public.profiles to authenticated;
+
+-- ---------- Härtung (Sicherheitsprüfung Dezember 2026) ----------
+-- profiles_set ist nur ein Trigger: direkt aufrufbar soll es niemand sein (Hinweis des Supabase-Advisors)
+revoke execute on function public.profiles_set() from public, anon, authenticated;
+revoke execute on function public.trips_touch(), public.trips_init() from public, anon, authenticated;
+-- Supabase vergibt neuen Tabellen standardmäßig alle Rechte; die App braucht nur lesen/anlegen/ändern/löschen
+revoke truncate, references, trigger on public.trips, public.trip_members, public.profiles from authenticated;
+-- Höchstgröße einer Reise (2 MB Text) – schützt vor versehentlich oder absichtlich riesigen Einträgen
+alter table public.trips drop constraint if exists trips_data_size;
+alter table public.trips add constraint trips_data_size check (octet_length(data::text) <= 2000000);
