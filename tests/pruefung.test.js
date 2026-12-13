@@ -32,8 +32,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
   await pg.route(/nominatim|amazonaws|komoot/,rt=>rt.abort());await pg.goto('http://localhost:8791/');return pg};
  /* nach dem Umschalten setzt die App den Cursor nach 30 ms ins erste Feld – erst danach tippen */
  const login=async(pg,e)=>{await pg.waitForSelector('#lpage #aEmail');await pg.click('#lpage [data-mode=signup]');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='aEmail');
-  await pg.fill('#aEmail',e);await pg.fill('#aPw','geheim123');await pg.fill('#aPw2','geheim123');await pg.click('#aBody .btn.primary');await pg.waitForSelector('[data-act=a-resend]');
-  confirmMail(e);await pg.click('#aBody .btn.primary');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='aPw');await pg.fill('#aEmail',e);await pg.fill('#aPw','geheim123');await pg.click('#aBody .btn.primary');await pg.waitForFunction(()=>USER&&CST==='ok')};
+  await pg.fill('#aEmail',e);await pg.fill('#aPw','Geheim123!');await pg.fill('#aPw2','Geheim123!');await pg.click('#aBody .btn.primary');await pg.waitForSelector('[data-act=a-resend]');
+  confirmMail(e);await pg.click('#aBody .btn.primary');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='aPw');await pg.fill('#aEmail',e);await pg.fill('#aPw','Geheim123!');await pg.click('#aBody .btn.primary');await pg.waitForFunction(()=>USER&&CST==='ok')};
  const pg=await dev();await login(pg,'a@x.de');
 
  // 1. Assistent ohne Komoot: Etappen von Hand, Ruhetag und Rückreise bleiben
