@@ -90,6 +90,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const sh0=await pg.$eval('#pkBody .pk-who[data-act="pk-who"]:not([data-z])',e=>e.dataset.id);await pg.click(`#pkBody .pk-who[data-id="${sh0}"]:not([data-z])`);
  await pg.waitForFunction(id=>pSh(cur()).items.find(x=>x.id===id).who==='anna@example.org',sh0);chk('Gemeinsame Sache übernehmen',true);
  chk('Gewicht je Person: Balken für beide',(await pg.$$eval('#pkBody .pk-bal li',x=>x.length))===2);
+ chk('Gewicht je Person zeigt die ganze Liste (auch ohne Häkchen)',await pg.evaluate(()=>{const st=pStat(cur(),meKey(),myT());return $('#pkBody .pk-bal li .pk-w').textContent===kgTxt(st.w+st.sw)&&st.w>0}));
 
  /* Andere */
  await pg.click('#pkBody [data-act="pk-tab"][data-v="ot"]');await pg.waitForSelector('#pkBody .pk-ppl li');
