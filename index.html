@@ -438,7 +438,7 @@ details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.23 „Packliste: Gewichte“ · 13.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.24 „Packliste: gepacktes Gewicht“ · 13.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1649,12 +1649,12 @@ function packCard(t){const T=myT(),st=pStat(t,meKey(),T),m=pMode(t,st.e),s=pSh(t
  if(!T)b=`<div class="dest">Noch keine Packliste</div><p class="from">Antippen und mit dem Vorschlag starten – du passt ihn an, er gilt dann für alle deine Reisen.</p>`;
  else{const ok=st.e.ok||{},open=st.L.filter(x=>!ok[x.id]).map(x=>x.t),tn=t.tent?(s.tents||[]).filter(z=>+z.id.slice(1)<=tentsOf(t)).sort((a,c)=>a.id.localeCompare(c.id)):[];
   b=`<div class="pk-big num"><b>${st.ok}</b><span>von ${st.n} gepackt</span></div><div class="pk-bar"><i style="width:${st.n?Math.round(st.ok/st.n*100):0}%"></i></div>
-  <div class="svals num"><div><b>${nf((st.w+st.sw)/1000,1)}</b><small>kg Gepäck</small></div><div><b>${nf(st.pw/1000,1)}</b><small>kg gepackt</small></div>${st.bike?`<div><b>${nf((st.w+st.sw+st.bike)/1000,1)}</b><small>kg mit Rad</small></div>`:''}</div>
+  <div class="svals num"><div><b>${nf(st.pw/1000,1)}</b><small>kg gepackt</small></div><div><b>${nf((st.w+st.sw)/1000,1)}</b><small>kg gesamt</small></div>${st.bike?`<div><b>${nf((st.w+st.sw+st.bike)/1000,1)}</b><small>kg mit Rad</small></div>`:''}</div>
   ${tn.length?`<div class="sline">${tn.map(z=>`<span><b>Zelt ${z.id.slice(1)}</b> ${esc(z.t)}</span>`).join('')}</div>`:''}${st.open?`<div class="sline"><span class="pk-warn">Gemeinsam: ${st.open} noch ohne Person</span></div>`:''}
   <div class="brief"><small>${open.length?'Noch offen':'Alles gepackt'}</small><p>${open.length?esc(open.slice(0,8).join(', '))+(open.length>8?' …':''):'Gute Fahrt!'}</p></div>`}
  return `<article class="day pack" data-act="pack" data-k="-3" tabindex="0" role="button" aria-label="Packliste öffnen"><div class="meta"><span>Packliste</span><span class="cd">${PMODEL[m]}</span></div>${b}</article>`}
-function packReadout(t){const st=pStat(t,meKey(),myT());return {lbl:'Packliste · Dein Gepäck',big:nf((st.w+st.sw)/1000,1)+'<sup>kg</sup>',
- side:`<b>${kgTxt(st.pw)} gepackt</b> · ${st.ok} von ${st.n}<br>${st.bike?'mit Rad '+kgTxt(st.w+st.sw+st.bike):PMODEL[pMode(t,st.e)]+'-Liste'}`}}
+function packReadout(t){const st=pStat(t,meKey(),myT());return {lbl:'Packliste · Dein Gepäck',big:nf(st.pw/1000,1)+'<sup>kg</sup>',
+ side:`<b>gepackt von ${kgTxt(st.w+st.sw)}</b> · ${st.ok} von ${st.n}<br>${st.bike?'mit Rad '+kgTxt(st.w+st.sw+st.bike):PMODEL[pMode(t,st.e)]+'-Liste'}`}}
 /* Karte und Anzeige oben nach einer Änderung auffrischen, ohne die Seite neu zu zeichnen */
 function packRefresh(){const t=cur(),c=$('#rail .day.pack');if(t&&c){const on=c.classList.contains('on');c.outerHTML=packCard(t);if(on)$('#rail .day.pack').classList.add('on')}if(t&&PON&&SEL==null)setSel(null);if(PG==='acct')acctRender()}
 function packOpen(){if(!USER||!cur())return;packRender();openM('mPack')}
