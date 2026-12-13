@@ -438,7 +438,7 @@ details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.24 „Packliste: gepacktes Gewicht“ · 13.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.25 „Packliste: Gewicht nur mit Häkchen“ · 13.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1632,10 +1632,13 @@ const gTxt=g=>g>=1000?nf(g/1000,2)+' kg':nf(g)+' g',kgTxt=g=>nf(g/1000,1)+' kg';
 /* Eigene Liste dieser Reise: Vorlage passend zur Art (ohne gemeinsame Sachen) und Ergänzungen nur für diese Reise */
 const pMine=(t,T,e)=>(T?T.items:[]).filter(x=>!x.sh&&(x.m==='b'||x.m===pMode(t,e))).concat((e.add||[]).map(x=>Object.assign({},x,{trip:1})));
 const pSh=t=>(t.pack&&t.pack['*'])||{};
-function pStat(t,mail,T){const e=(t.pack||{})[mail]||{},L=pMine(t,T,e),ok=e.ok||{};let w=0,n=0,pw=0,nog=0;L.forEach(x=>{const g=iW(x,e);w+=g;if(!g)nog++;if(ok[x.id]){n++;pw+=g}});
- const s=pSh(t);let sw=0,open=0;const mineSh=[];(s.items||[]).forEach(x=>{if(x.who===mail){sw+=x.g||0;if(x.ok)pw+=x.g||0;mineSh.push(x.t)}if(!x.who)open++});
- if(t.tent)(s.tents||[]).forEach(z=>{if(+z.id.slice(1)>tentsOf(t))return;zP(z).forEach(p=>{if(p.who===mail){sw+=p.g||0;if(p.ok)pw+=p.g||0;mineSh.push(p.t)}if(!p.who)open++})});
- return {e,L,n:L.length,ok:n,w,sw,pw,nog,open,mineSh,bike:T&&T.bike?T.bike*1000:0}}
+/* Gewichte zählen nur, was abgehakt ist (8.25): pw = gepackt (eigene + getragene gemeinsame), psw = davon gemeinsam, bw = Fahrrad (eigener Eintrag RAD_ID, Gewicht aus der Vorlage) */
+const RAD_ID='rad_';
+function pStat(t,mail,T){const e=(t.pack||{})[mail]||{},L=pMine(t,T,e),ok=e.ok||{};let w=0,n=0,pw=0,psw=0,nog=0;L.forEach(x=>{const g=iW(x,e);w+=g;if(!g)nog++;if(ok[x.id]){n++;pw+=g}});
+ const s=pSh(t);let sw=0,open=0;const mineSh=[];(s.items||[]).forEach(x=>{if(x.who===mail){sw+=x.g||0;if(x.ok){pw+=x.g||0;psw+=x.g||0}mineSh.push(x.t)}if(!x.who)open++});
+ if(t.tent)(s.tents||[]).forEach(z=>{if(+z.id.slice(1)>tentsOf(t))return;zP(z).forEach(p=>{if(p.who===mail){sw+=p.g||0;if(p.ok){pw+=p.g||0;psw+=p.g||0}mineSh.push(p.t)}if(!p.who)open++})});
+ const bike=T&&T.bike?Math.round(T.bike*1000):0,bok=!!(bike&&ok[RAD_ID]);if(bok)n++;
+ return {e,L,n:L.length+(bike?1:0),ok:n,w,sw,pw,psw,nog,open,mineSh,bike,bok,bw:bok?bike:0}}
 function pEdit(t,f){t.pack=t.pack||{};const k=meKey(),e=t.pack[k]||(t.pack[k]={});f(e);
  for(const x of ['ok','var'])if(e[x]&&!Object.keys(e[x]).length)delete e[x];if(e.add&&!e.add.length)delete e.add;if(!Object.keys(e).length)delete t.pack[k];if(!Object.keys(t.pack).length)delete t.pack;save()}
 function pShared(t,f){t.pack=t.pack||{};const s=t.pack['*']||(t.pack['*']={});f(s);if(s.items&&!s.items.length)delete s.items;if(s.tents&&!s.tents.length)delete s.tents;if(!Object.keys(s).length)delete t.pack['*'];if(!Object.keys(t.pack).length)delete t.pack;save()}
@@ -1647,14 +1650,14 @@ function pTentOpts(){const m=new Map();[myT(),...Object.values(PACKS)].filter(Bo
 /* Karte vor der Startkarte */
 function packCard(t){const T=myT(),st=pStat(t,meKey(),T),m=pMode(t,st.e),s=pSh(t);let b;
  if(!T)b=`<div class="dest">Noch keine Packliste</div><p class="from">Antippen und mit dem Vorschlag starten – du passt ihn an, er gilt dann für alle deine Reisen.</p>`;
- else{const ok=st.e.ok||{},open=st.L.filter(x=>!ok[x.id]).map(x=>x.t),tn=t.tent?(s.tents||[]).filter(z=>+z.id.slice(1)<=tentsOf(t)).sort((a,c)=>a.id.localeCompare(c.id)):[];
+ else{const ok=st.e.ok||{},open=(st.bike&&!st.bok?['Fahrrad']:[]).concat(st.L.filter(x=>!ok[x.id]).map(x=>x.t)),tn=t.tent?(s.tents||[]).filter(z=>+z.id.slice(1)<=tentsOf(t)).sort((a,c)=>a.id.localeCompare(c.id)):[];
   b=`<div class="pk-big num"><b>${st.ok}</b><span>von ${st.n} gepackt</span></div><div class="pk-bar"><i style="width:${st.n?Math.round(st.ok/st.n*100):0}%"></i></div>
-  <div class="svals num"><div><b>${nf(st.pw/1000,1)}</b><small>kg gepackt</small></div><div><b>${nf((st.w+st.sw)/1000,1)}</b><small>kg gesamt</small></div>${st.bike?`<div><b>${nf((st.w+st.sw+st.bike)/1000,1)}</b><small>kg mit Rad</small></div>`:''}</div>
+  <div class="svals num"><div><b>${nf(st.pw/1000,1)}</b><small>kg Gepäck</small></div><div><b>${nf(st.psw/1000,1)}</b><small>kg gemeinsam</small></div><div><b>${nf((st.pw+st.bw)/1000,1)}</b><small>kg mit Rad</small></div></div>
   ${tn.length?`<div class="sline">${tn.map(z=>`<span><b>Zelt ${z.id.slice(1)}</b> ${esc(z.t)}</span>`).join('')}</div>`:''}${st.open?`<div class="sline"><span class="pk-warn">Gemeinsam: ${st.open} noch ohne Person</span></div>`:''}
   <div class="brief"><small>${open.length?'Noch offen':'Alles gepackt'}</small><p>${open.length?esc(open.slice(0,8).join(', '))+(open.length>8?' …':''):'Gute Fahrt!'}</p></div>`}
  return `<article class="day pack" data-act="pack" data-k="-3" tabindex="0" role="button" aria-label="Packliste öffnen"><div class="meta"><span>Packliste</span><span class="cd">${PMODEL[m]}</span></div>${b}</article>`}
 function packReadout(t){const st=pStat(t,meKey(),myT());return {lbl:'Packliste · Dein Gepäck',big:nf(st.pw/1000,1)+'<sup>kg</sup>',
- side:`<b>gepackt von ${kgTxt(st.w+st.sw)}</b> · ${st.ok} von ${st.n}<br>${st.bike?'mit Rad '+kgTxt(st.w+st.sw+st.bike):PMODEL[pMode(t,st.e)]+'-Liste'}`}}
+ side:`<b>${st.ok} von ${st.n} gepackt</b><br>mit Rad ${kgTxt(st.pw+st.bw)} · ${PMODEL[pMode(t,st.e)]}-Liste`}}
 /* Karte und Anzeige oben nach einer Änderung auffrischen, ohne die Seite neu zu zeichnen */
 function packRefresh(){const t=cur(),c=$('#rail .day.pack');if(t&&c){const on=c.classList.contains('on');c.outerHTML=packCard(t);if(on)$('#rail .day.pack').classList.add('on')}if(t&&PON&&SEL==null)setSel(null);if(PG==='acct')acctRender()}
 function packOpen(){if(!USER||!cur())return;packRender();openM('mPack')}
@@ -1667,10 +1670,12 @@ function packRender(){const t=cur(),B=$('#pkBody');if(!t||!B||!USER)return;const
  B.innerHTML=pkSeg([['me','Meine'],['sh','Gemeinsam'],['ot','Andere']],PV.tab,'pk-tab')+(PV.tab==='sh'?pkShHTML(t):PV.tab==='ot'?pkOtHTML(t):myT()?pkMeHTML(t,myT()):pkEmpty())}
 function pkMeHTML(t,T){const st=pStat(t,meKey(),T),e=st.e,m=pMode(t,e),ok=e.ok||{};
  let h=`<div class="pk-mode"><span><b>${PMODEL[m]}-Liste</b> – ${e.mode?'für diese Reise gewählt':t.tent?'die Reise ist mit Zelt':'die Reise ist ohne Zelt'}</span><button type="button" class="lnk" data-act="pk-mode">${m==='c'?'Unterkunft':'Camping'} nehmen</button></div>
- <div class="pk-prog"><span><b>${st.ok} von ${st.n}</b> gepackt · <b>${kgTxt(st.pw)}</b> von ${kgTxt(st.w+st.sw)}</span><span>${st.n?Math.round(st.ok/st.n*100):0} %</span></div><div class="pk-bar"><i style="width:${st.n?st.ok/st.n*100:0}%"></i></div>
- <div class="pk-wt"><div><b>${kgTxt(st.w+st.sw)}</b><small>dein Gepäck</small></div><div><b>${kgTxt(st.sw)}</b><small>davon gemeinsam</small></div><div><b>${st.bike?kgTxt(st.w+st.sw+st.bike):'–'}</b><small>mit Rad</small></div></div>${st.nog?`<p class="pk-hint">${st.nog} ${st.nog===1?'Gegenstand':'Gegenstände'} ohne Gewicht – zählen mit 0 g. <button type="button" class="lnk" data-act="pk-tpl">In der Vorlage ergänzen</button></p>`:''}`;
+ <div class="pk-prog"><span><b>${st.ok} von ${st.n}</b> gepackt · <b>${kgTxt(st.pw)}</b></span><span>${st.n?Math.round(st.ok/st.n*100):0} %</span></div><div class="pk-bar"><i style="width:${st.n?st.ok/st.n*100:0}%"></i></div>
+ <div class="pk-wt"><div><b>${kgTxt(st.pw)}</b><small>dein Gepäck</small></div><div><b>${kgTxt(st.psw)}</b><small>davon gemeinsam</small></div><div><b>${kgTxt(st.pw+st.bw)}</b><small>mit Rad</small></div></div>${st.nog?`<p class="pk-hint">${st.nog} ${st.nog===1?'Gegenstand':'Gegenstände'} ohne Gewicht – zählen mit 0 g. <button type="button" class="lnk" data-act="pk-tpl">In der Vorlage ergänzen</button></p>`:''}`;
+ if(st.bike)h+=`<div class="pk-grp"><div class="pk-gh"><p class="lbl">Fahrrad</p><small>${st.bok?1:0}/1 · ${kgTxt(st.bw)}</small></div><ul class="pk-list"><li class="${st.bok?'ok':''}"><button type="button" class="pk-row" data-act="pk-ok" data-id="${RAD_ID}" aria-pressed="${st.bok}"><span class="pk-cb">${st.bok?IK.check:''}</span><span class="pk-n">Fahrrad</span></button><span class="pk-w">${gTxt(st.bike)}</span></li></ul></div>`;
+ else h+=`<p class="pk-hint">Dein Fahrrad fehlt noch: Gewicht in der Vorlage eintragen. <button type="button" class="lnk" data-act="pk-tpl">Vorlage bearbeiten</button></p>`;
  for(const c of pkCats(st.L)){const I=st.L.filter(x=>x.c===c),k=I.filter(x=>ok[x.id]).length;
-  h+=`<div class="pk-grp"><div class="pk-gh"><p class="lbl">${esc(c)}</p><small>${k}/${I.length} · ${kgTxt(I.reduce((a,x)=>a+iW(x,e),0))}</small></div><ul class="pk-list">`+I.map(x=>{const o=!!ok[x.id],w=iW(x,e),v=vOf(x,e);
+  h+=`<div class="pk-grp"><div class="pk-gh"><p class="lbl">${esc(c)}</p><small>${k}/${I.length} · ${kgTxt(I.reduce((a,x)=>a+(ok[x.id]?iW(x,e):0),0))}</small></div><ul class="pk-list">`+I.map(x=>{const o=!!ok[x.id],w=iW(x,e),v=vOf(x,e);
    return `<li class="${o?'ok':''}"><button type="button" class="pk-row" data-act="pk-ok" data-id="${esc(x.id)}" aria-pressed="${o}"><span class="pk-cb">${o?IK.check:''}</span><span class="pk-n">${esc(x.t)}${x.trip?' <small class="pk-q">· nur diese Reise</small>':''}</span></button>${x.v&&x.v.length>1?`<select class="pk-sel" data-pkvar="${esc(x.id)}" aria-label="Variante für ${esc(x.t)}">${x.v.map(y=>`<option value="${esc(y.id)}"${y===v?' selected':''}>${esc(y.t)}</option>`).join('')}</select>`:v?`<span class="pk-q">${esc(v.t)}</span>`:''}${x.n>1?`<span class="pk-q">${x.n}×</span>`:''}${w?`<span class="pk-w">${gTxt(w)}</span>`:''}${x.trip?`<button type="button" class="pk-x" data-act="pk-adel" data-id="${esc(x.id)}" aria-label="${esc(x.t)} entfernen">✕</button>`:''}</li>`}).join('')+
    `<li class="pk-add"><button type="button" data-act="pk-add" data-c="${esc(c)}">+ Fehlt was?</button></li></ul></div>`}
  if(!st.L.length)h+=`<p class="pk-hint">In deiner Vorlage steht noch nichts für ${PMODEL[m]}.</p><div class="pk-tools"><button type="button" class="btn sm" data-act="pk-add" data-c="">+ Gegenstand</button></div>`;
@@ -1678,8 +1683,8 @@ function pkMeHTML(t,T){const st=pStat(t,meKey(),T),e=st.e,m=pMode(t,e),ok=e.ok||
 const pkWho=(w,a)=>{const me=meKey();return w===me?`<button type="button" class="pk-who me" ${a} aria-label="Trägst du – antippen zum Abgeben">Du</button>`:w?`<button type="button" class="pk-who" ${a} title="${esc(nameOfMail(w))}">${figHTML(figOfMail(w))}${esc(nameOfMail(w))}</button>`:`<button type="button" class="pk-who none" ${a}>Ich nehm’s</button>`};
 const pkShRow=(x,a,da)=>{const o=!!x.ok;return `<li class="${o?'ok':''}"><button type="button" class="pk-row" data-act="${a}" ${da} aria-pressed="${o}"><span class="pk-cb">${o?IK.check:''}</span><span class="pk-n">${esc(x.t)}</span></button>${x.g?`<span class="pk-w">${gTxt(x.g)}</span>`:''}${pkWho(x.who,`data-act="pk-who" ${da}`)}</li>`};
 function pkShHTML(t){const me=meKey(),s=pSh(t),C=crew(t,{}),mx=[];
- const P=C.map(m=>{const T=m===me?myT():PACKS[idOfMail(m)],st=pStat(t,m,T);return {m,T,st,tot:st.w+st.sw}});const max=Math.max(1,...P.map(p=>p.tot));
- let h=`<div class="pk-grp"><div class="pk-gh"><p class="lbl">Gewicht je Person</p><small>Gepäck inkl. Gemeinsam</small></div><ul class="pk-bal">${P.map(p=>`<li><span class="pk-nm">${p.m===me?'<b>Du</b>':esc(nameOfMail(p.m))}</span><span class="pk-bb"><i style="width:${p.tot/max*100}%"></i><i class="s" style="width:${p.st.sw/max*100}%"></i></span><span class="pk-w">${p.T?kgTxt(p.tot):p.st.sw?kgTxt(p.st.sw)+'*':'–'}</span></li>`).join('')}</ul><p class="pk-hint">Dunkler Teil = gemeinsame Sachen.${P.some(p=>!p.T)?' * ohne eigene Packliste.':''}</p></div>`;
+ const P=C.map(m=>{const T=m===me?myT():PACKS[idOfMail(m)],st=pStat(t,m,T);return {m,T,st,tot:st.pw}});const max=Math.max(1,...P.map(p=>p.tot));
+ let h=`<div class="pk-grp"><div class="pk-gh"><p class="lbl">Gewicht je Person</p><small>gepackt, inkl. Gemeinsam</small></div><ul class="pk-bal">${P.map(p=>`<li><span class="pk-nm">${p.m===me?'<b>Du</b>':esc(nameOfMail(p.m))}</span><span class="pk-bb"><i style="width:${p.tot/max*100}%"></i><i class="s" style="width:${p.st.psw/max*100}%"></i></span><span class="pk-w">${p.T||p.tot?kgTxt(p.tot)+(p.T?'':'*'):'–'}</span></li>`).join('')}</ul><p class="pk-hint">Dunkler Teil = gemeinsame Sachen.${P.some(p=>!p.T)?' * ohne eigene Packliste.':''}</p></div>`;
  if(t.tent){const O=pTentOpts();for(let i=1;i<=tentsOf(t);i++){const z=(s.tents||[]).find(x=>x.id==='z'+i);
   h+=`<div class="pk-grp"><div class="pk-gh"><p class="lbl">Zelt ${i}</p><select class="pk-sel" data-pktent="z${i}" aria-label="Welches Zelt (Zelt ${i})"><option value="">– Zelt wählen –</option>${O.map(v=>`<option value="${esc(v.t)}"${z&&z.t===v.t?' selected':''}>${esc(v.t)} · ${gTxt(vW(v))}</option>`).join('')}${z&&!O.some(v=>v.t===z.t)?`<option selected value="${esc(z.t)}">${esc(z.t)}</option>`:''}</select></div>`+
    (z?`<ul class="pk-list">${zP(z).map(p=>pkShRow(p,'pk-sok',`data-z="${z.id}" data-id="${esc(p.id)}"`)).join('')}</ul>`:`<p class="pk-hint">${O.length?'Wählt, welches Zelt mitkommt – dann verteilt ihr die Teile.':'In euren Packlisten steht noch kein Zelt mit Teilen (Vorlage › Zelt › Varianten).'}</p>`)+'</div>'}}
@@ -1688,7 +1693,7 @@ function pkShHTML(t){const me=meKey(),s=pSh(t),C=crew(t,{}),mx=[];
  <p class="pk-hint">Wer etwas mitnimmt, tippt auf „Ich nehm’s“. Abhaken kann, wer es trägt.</p></div>`;return h}
 function pkOtHTML(t){const me=meKey(),O=crew(t,{}).filter(m=>m!==me);if(!O.length)return '<p class="pk-hint" style="margin-top:14px">Noch niemand eingeladen – Mitfahrende siehst du hier, sobald sie dabei sind.</p>';
  return `<p class="pk-hint" style="margin-top:12px">Nur zum Nachschauen – jede Person pflegt ihre Liste selbst.</p><ul class="pk-ppl">${O.map(m=>{const T=PACKS[idOfMail(m)],st=pStat(t,m,T);
-  return `<li>${figHTML(figOfMail(m))}<span><b>${esc(nameOfMail(m))}</b><small>${T?`${st.ok} von ${st.n} gepackt · ${kgTxt(st.w+st.sw)}`:'noch keine Packliste'}${st.mineSh.length?' · trägt '+esc(st.mineSh.join(', ')):''}</small>${T&&st.n?`<div class="pk-bar"><i style="width:${st.ok/st.n*100}%"></i></div>`:''}</span></li>`}).join('')}</ul>`}
+  return `<li>${figHTML(figOfMail(m))}<span><b>${esc(nameOfMail(m))}</b><small>${T?`${st.ok} von ${st.n} gepackt · ${kgTxt(st.pw)}`:'noch keine Packliste'}${st.mineSh.length?' · trägt '+esc(st.mineSh.join(', ')):''}</small>${T&&st.n?`<div class="pk-bar"><i style="width:${st.ok/st.n*100}%"></i></div>`:''}</span></li>`}).join('')}</ul>`}
 /* Ergänzen: „Fehlt was?“ (eigene Liste, wahlweise auch in die Vorlage) bzw. gemeinsame Sache */
 function paOpen(c,sh){PA={c:c||'',sh:!!sh,m:'b',tpl:true};$('#paTitle').textContent=sh?'Gemeinsame Sache':'Fehlt was?';$('#paSub').textContent=sh?'für die ganze Gruppe':'auf deiner Liste';paRender();openM('mPackAdd')}
 function paRender(){const T=myT(),C=[...new Set(PCAT.concat(T?T.items.map(x=>x.c):[]))];
@@ -1746,7 +1751,7 @@ function packParse(txt){let j=null;try{j=JSON.parse(txt)}catch(e){}if(j)return f
   return {id:uid(),t:v(n),c:v(c),g:gw,n:v(a)||1,m:/camp/.test(mm)?'c':/unterk/.test(mm)?'u':'b',sh:/^(ja|x|1|yes)$/i.test(v(s))}})})}
 async function packImport(f){if(!USER)return;let txt='';try{txt=await f.text()}catch(e){}const d=packParse(txt);if(!d||!d.items.length){toast('Die Datei enthält keine Packliste.',5000);return}
  const T=myT();if(T&&T.items.length&&!confirm(`Deine Packliste (${T.items.length} Gegenstände) durch die aus der Datei (${d.items.length}) ersetzen?`))return;
- if(T)pKeepIds(T,d);tplSet(d);ptRender();packRender();packRefresh();toast(`Packliste geladen: ${d.items.length} Gegenstände.`)}
+ if(T){pKeepIds(T,d);if(d.bike==null&&T.bike)d.bike=T.bike}tplSet(d);ptRender();packRender();packRefresh();toast(`Packliste geladen: ${d.items.length} Gegenstände.`)}
 /* Beim Ersetzen der Vorlage: gleichnamige Gegenstände, Varianten und Teile behalten ihre bisherige Kennung (Häkchen in den Reisen hängen daran) */
 function pKeepIds(o,d){const nk=s=>String(s).trim().toLowerCase(),take=(A,B)=>{const M=new Map();(A||[]).forEach(x=>{if(!M.has(nk(x.t)))M.set(nk(x.t),x)});const used=new Set();(B||[]).forEach(x=>{const y=M.get(nk(x.t));if(y&&!used.has(y.id)){used.add(y.id);x.id=y.id;if(x.v||y.v)take(y.v,x.v);if(x.p||y.p)take(y.p,x.p)}})};take(o.items,d.items)}
 /* Auswahl im Blatt: Variante (eigene Liste) bzw. welches Zelt in Zelt n mitkommt. Teile-Kennungen enthalten Platz und Zeltname:

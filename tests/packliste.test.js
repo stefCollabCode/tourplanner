@@ -124,8 +124,18 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const big=await pg.evaluate(()=>{const st=pStat(cur(),meKey(),myT());const keep=JSON.stringify(pE(cur()).ok||{}),sh=JSON.stringify(pSh(cur()));pEdit(cur(),x=>{x.ok={}});pShared(cur(),s=>{(s.items||[]).forEach(i=>delete i.ok);(s.tents||[]).forEach(z=>z.p.forEach(q=>delete q.ok))});packRefresh();PON=true;setSel(null);
   const r0={km:$('#rKm').textContent,card:$('#rail .day.pack .svals b').textContent,side:$('#rSide').textContent,tot:kgTxt(st.w+st.sw)};
   pEdit(cur(),x=>{x.ok=JSON.parse(keep)});cur().pack['*']=JSON.parse(sh);save();packRefresh();setSel(null);const s2=pStat(cur(),meKey(),myT());return Object.assign(r0,{km1:$('#rKm').textContent,card1:$('#rail .day.pack .svals b').textContent,pw:nf(s2.pw/1000,1)})});
- chk('Ohne Häkchen: große Zahl oben und auf der Karte 0,0 kg, daneben „von X kg“',big.km.startsWith('0,0')&&big.card==='0,0'&&big.side.includes('von '+big.tot),big);
+ chk('Ohne Häkchen: große Zahl oben und auf der Karte 0,0 kg, kein Gesamtgewicht der Liste',big.km.startsWith('0,0')&&big.card==='0,0'&&!big.side.includes(big.tot)&&big.side.includes('mit Rad 0,0 kg'),big);
  chk('Mit Häkchen: große Zahl = gepacktes Gewicht',big.km1.startsWith(big.pw)&&big.card1===big.pw,big);
+ /* Alle Gewichte nur aus Häkchen; Fahrrad als eigener Eintrag mit dem Rad-Gewicht der Vorlage (8.25) */
+ const rad=await pg.evaluate(async()=>{const keep=JSON.stringify(pE(cur()).ok||{}),sh=JSON.stringify(pSh(cur()));pEdit(cur(),x=>{x.ok={}});pShared(cur(),s=>{(s.items||[]).forEach(i=>delete i.ok);(s.tents||[]).forEach(z=>z.p.forEach(q=>delete q.ok))});PV.tab='me';packRender();packRefresh();
+  const box=()=>[...document.querySelectorAll('#pkBody .pk-wt b')].map(b=>b.textContent),card=()=>[...document.querySelectorAll('#rail .day.pack .svals b')].map(b=>b.textContent),heads=()=>[...document.querySelectorAll('#pkBody .pk-gh small')].map(b=>b.textContent);
+  const r={box0:box(),card0:card(),heads0:heads(),row:!!document.querySelector('#pkBody [data-id="rad_"]'),rowW:(document.querySelector('#pkBody [data-id="rad_"]')||{}).parentElement?.textContent};
+  packAct('pk-ok',{dataset:{id:'rad_'}},cur());r.box1=box();r.card1=card();r.n=pStat(cur(),meKey(),myT());r.n={ok:r.n.ok,n:r.n.n,bw:r.n.bw,pw:r.n.pw};
+  pEdit(cur(),x=>{x.ok=JSON.parse(keep)});cur().pack['*']=JSON.parse(sh);save();packRender();packRefresh();return r});
+ chk('Ohne Häkchen: alle Kästen im Blatt und auf der Karte 0,0 kg',rad.box0.every(x=>x==='0,0 kg')&&rad.card0.every(x=>x==='0,0'),rad);
+ chk('Ohne Häkchen: Kategorie-Köpfe zeigen 0,0 kg',rad.heads0.filter(x=>/·/.test(x)).every(x=>/· 0,0 kg$/.test(x)),rad.heads0);
+ chk('Fahrrad steht als eigener Eintrag mit Gewicht aus der Vorlage (8,6 kg)',rad.row&&/8,60 kg/.test(rad.rowW),rad);
+ chk('Fahrrad abhaken: nur „mit Rad“ steigt um 8,6 kg, Gepäck bleibt 0',rad.box1[0]==='0,0 kg'&&rad.box1[2]==='8,6 kg'&&rad.card1[2]==='8,6'&&rad.n.bw===8600&&rad.n.ok===1,rad);
  fs.writeFileSync(f,'Kategorie;Gegenstand;Gewicht (g);Anzahl;Gilt für;Gemeinsam\nKüche;Topf;220;1;Camping;ja\nHygiene;zahnbürste;25;1;beide;\nHygiene;Zahnseide;5;1;beide;\n');
  await pg.setInputFiles('#filePack',f);await pg.waitForFunction(()=>myT().items.length===3);
  const k2=await pg.evaluate(id=>{const x=myT().items.find(y=>y.t==='zahnbürste');return {same:x.id===id,g:x.g,ok:!!(pE(cur()).ok||{})[id]}},zb);
