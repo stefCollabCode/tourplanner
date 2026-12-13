@@ -184,3 +184,12 @@ revoke truncate, references, trigger on public.trips, public.trip_members, publi
 -- Höchstgröße einer Reise (2 MB Text) – schützt vor versehentlich oder absichtlich riesigen Einträgen
 alter table public.trips drop constraint if exists trips_data_size;
 alter table public.trips add constraint trips_data_size check (octet_length(data::text) <= 2000000);
+
+-- ---------- Packliste (Version 8.22) ----------
+-- Eigene Packliste-Vorlage je Person (Gegenstände, Varianten, Gewichte). Lesen dürfen sie wie Figur und Spitzname
+-- alle, mit denen man eine Reise teilt (profiles_select); ändern nur die Person selbst (profiles_update).
+-- Was je Reise abgehakt ist und wer welche gemeinsame Sache trägt, steht in der Reise (trips.data → pack).
+alter table public.profiles add column if not exists pack jsonb;
+alter table public.profiles drop constraint if exists profiles_pack_size;
+alter table public.profiles add constraint profiles_pack_size
+  check (pack is null or (jsonb_typeof(pack) = 'object' and octet_length(pack::text) <= 300000));
