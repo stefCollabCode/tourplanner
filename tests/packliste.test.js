@@ -116,6 +116,16 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await pg.setInputFiles('#filePack',f);await pg.waitForFunction(()=>myT().items.length===2);
  const im=await pg.evaluate(()=>myT().items.map(x=>[x.t,x.c,x.g,x.m,!!x.sh]));chk('CSV-Import ersetzt die Vorlage (nach Rückfrage)',JSON.stringify(im)===JSON.stringify([['Topf','Küche',220,'c',true],['Zahnbürste','Hygiene',20,'b',false]]),im);
 
+ /* Gepacktes Gewicht folgt den Häkchen; erneuter Import behält Kennungen gleichnamiger Gegenstände (Häkchen bleiben) */
+ const zb=await pg.evaluate(()=>myT().items.find(x=>x.t==='Zahnbürste').id);let pw0=await pg.evaluate(()=>pStat(cur(),meKey(),myT()).pw);
+ await pg.evaluate(id=>packAct('pk-ok',{dataset:{id}},cur()),zb);const pw1=await pg.evaluate(()=>pStat(cur(),meKey(),myT()).pw);
+ chk('Häkchen setzen erhöht das gepackte Gewicht (+20 g)',pw1-pw0===20,[pw0,pw1]);
+ chk('Anzeige oben zeigt gepacktes Gewicht',await pg.evaluate(()=>{PON=true;setSel(null);return /0,0 kg gepackt|gepackt/.test($('#rSide').textContent)}));
+ fs.writeFileSync(f,'Kategorie;Gegenstand;Gewicht (g);Anzahl;Gilt für;Gemeinsam\nKüche;Topf;220;1;Camping;ja\nHygiene;zahnbürste;25;1;beide;\nHygiene;Zahnseide;5;1;beide;\n');
+ await pg.setInputFiles('#filePack',f);await pg.waitForFunction(()=>myT().items.length===3);
+ const k2=await pg.evaluate(id=>{const x=myT().items.find(y=>y.t==='zahnbürste');return {same:x.id===id,g:x.g,ok:!!(pE(cur()).ok||{})[id]}},zb);
+ chk('Erneuter Import: gleichnamiger Gegenstand behält Kennung und Häkchen, neues Gewicht',k2.same&&k2.g===25&&k2.ok,k2);
+
  /* Zusammenführen: zwei Personen haken gleichzeitig ab, nehmen verschiedene gemeinsame Sachen */
  const m=await pg.evaluate(()=>{const base={pack:{'a@x.de':{ok:{i1:1}},'*':{items:[{id:'s1',t:'Kocher'},{id:'s2',t:'Pumpe'}]}}};
   const mine=clone(base),th=clone(base);mine.pack['a@x.de'].ok.i2=1;mine.pack['*'].items[0].who='a@x.de';th.pack['b@x.de']={ok:{j1:1}};th.pack['*'].items[1].who='b@x.de';
@@ -128,7 +138,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Kaputte Vorlage aus der Cloud wird bereinigt',await pg.evaluate(()=>{const r=fixPackT({items:[{t:''},{t:'A',v:'x'},5,{t:'B',v:[{t:'V',p:[{t:'P',g:'abc'}]}]}],bike:'999'});return r.items.length===2&&!r.bike&&r.items[1].v[0].p[0].g===undefined}));
 
  /* Konto */
- await pg.evaluate(()=>pgOpen('acct'));chk('Konto: Abschnitt Packliste mit Anzahl',(await pg.textContent('#pgAcct')).includes('Meine Packliste')&&(await pg.textContent('#pgAcct')).includes('2 Gegenstände'));
+ await pg.evaluate(()=>pgOpen('acct'));chk('Konto: Abschnitt Packliste mit Anzahl',(await pg.textContent('#pgAcct')).includes('Meine Packliste')&&(await pg.textContent('#pgAcct')).includes('3 Gegenstände'));
  await pg.evaluate(()=>pgOpen(null));
  /* Abmelden entfernt die Packliste vom Gerät */
  await pg.evaluate(()=>cloudLogout());await pg.waitForFunction(()=>!USER);
