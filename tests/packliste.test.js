@@ -130,11 +130,12 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const zb=await pg.evaluate(()=>myT().items.find(x=>x.t==='Zahnbürste').id);let pw0=await pg.evaluate(()=>pStat(cur(),meKey(),myT()).pw);
  await pg.evaluate(id=>packAct('pk-ok',{dataset:{id}},cur()),zb);const pw1=await pg.evaluate(()=>pStat(cur(),meKey(),myT()).pw);
  chk('Häkchen setzen erhöht das gepackte Gewicht (+20 g)',pw1-pw0===20,[pw0,pw1]);
- chk('Anzeige oben zeigt gepacktes Gewicht',await pg.evaluate(()=>{PON=true;setSel(null);return /0,0 kg gepackt|gepackt/.test($('#rSide').textContent)}));
+ chk('Anzeige oben: nur Überschrift und gepacktes Gewicht, keine Zeile darunter (8.28)',await pg.evaluate(()=>{PON=true;setSel(null);const st=pStat(cur(),meKey(),myT());return $('#rLbl').textContent==='Packliste · Dein Gepäck'&&$('#rKm').textContent.startsWith(nf(st.pw/1000,1))&&$('#rSide').textContent.trim()===''}));
+ chk('Karte zeigt oben rechts nicht mehr Camping/Unterkunft (8.28)',await pg.evaluate(()=>{const m=$('#rail .day.pack .meta');return m.textContent.trim()==='Packliste'&&!m.querySelector('.cd')}));
  const big=await pg.evaluate(()=>{const st=pStat(cur(),meKey(),myT());const keep=JSON.stringify(pE(cur()).ok||{}),sh=JSON.stringify(pSh(cur()));pEdit(cur(),x=>{x.ok={}});pShared(cur(),s=>{(s.items||[]).forEach(i=>delete i.ok);(s.tents||[]).forEach(z=>z.p.forEach(q=>delete q.ok))});packRefresh();PON=true;setSel(null);
   const r0={km:$('#rKm').textContent,card:$('#rail .day.pack .svals b').textContent,side:$('#rSide').textContent,tot:kgTxt(st.w+st.sw)};
   pEdit(cur(),x=>{x.ok=JSON.parse(keep)});cur().pack['*']=JSON.parse(sh);save();packRefresh();setSel(null);const s2=pStat(cur(),meKey(),myT());return Object.assign(r0,{km1:$('#rKm').textContent,card1:$('#rail .day.pack .svals b').textContent,pw:nf(s2.pw/1000,1)})});
- chk('Ohne Häkchen: große Zahl oben und auf der Karte 0,0 kg, kein Gesamtgewicht der Liste',big.km.startsWith('0,0')&&big.card==='0,0'&&!big.side.includes(big.tot)&&big.side.includes('mit Rad 0,0 kg'),big);
+ chk('Ohne Häkchen: große Zahl oben und auf der Karte 0,0 kg, kein Gesamtgewicht der Liste',big.km.startsWith('0,0')&&big.card==='0,0'&&!big.side.includes(big.tot)&&big.side.trim()==='',big);
  chk('Mit Häkchen: große Zahl = gepacktes Gewicht',big.km1.startsWith(big.pw)&&big.card1===big.pw,big);
  /* Alle Gewichte nur aus Häkchen; Fahrrad als eigener Eintrag mit dem Rad-Gewicht der Vorlage (8.25) */
  const rad=await pg.evaluate(async()=>{const keep=JSON.stringify(pE(cur()).ok||{}),sh=JSON.stringify(pSh(cur()));pEdit(cur(),x=>{x.ok={}});pShared(cur(),s=>{(s.items||[]).forEach(i=>delete i.ok);(s.tents||[]).forEach(z=>z.p.forEach(q=>delete q.ok))});PV.tab='me';packRender();packRefresh();
