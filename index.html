@@ -318,7 +318,12 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 .pk-big{display:flex;align-items:baseline;gap:8px;margin-top:8px}.pk-big b{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1}.pk-big span{color:var(--mut);font-size:15px;font-weight:600}
 .pk-bar{height:6px;border-radius:3px;background:var(--paper2);overflow:hidden;margin:8px 0 2px}.pk-bar i{display:block;height:100%;background:var(--ok);border-radius:3px}
 .day.pack .svals{margin-top:12px}.pk-warn{color:var(--acc-tx);font-weight:700}
-.ridgebox.pon .rwrap,.ridgebox.pon .legend{opacity:.35;filter:grayscale(1)}
+.ridgebox.pon .rwrap,.ridgebox.pon .legend{display:none}
+.radph{display:none;margin-top:4px}.ridgebox.pon .radph{display:block}.ridgebox.pon #rSide:empty{display:none}
+.radimg,.radadd{display:flex;width:100%;height:200px;border-radius:18px;align-items:center;justify-content:center;cursor:pointer;font:inherit}
+.radimg{border:0;padding:0;background:none}.radimg img{display:block;max-width:100%;max-height:200px;object-fit:contain;border-radius:14px}
+.radadd{flex-direction:column;gap:10px;border:1.5px solid var(--line);background:var(--glass);color:var(--mut);font-weight:700;font-size:15px}.radadd.busy{cursor:default}
+.radadd .radplus{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-size:26px;line-height:1}
 .pk-prog{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-top:12px}.pk-prog b{color:var(--ink)}
 .pk-wt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.pk-wt div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .pk-wt b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}.pk-wt small{font-size:11.5px;color:var(--mut);font-weight:600}
@@ -422,6 +427,7 @@ details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:
  <div class="dlg-body" id="piBody"></div>
  <div class="dlg-foot"><button type="button" class="btn danger" data-act="pi-del" id="piDel">Löschen</button><div class="spacer"></div><button type="button" class="btn ghost" data-act="pi-cancel">Abbrechen</button><button type="button" class="btn primary" data-act="pi-save">Speichern</button></div>
 </form></div>
+<input type="file" id="fileRad" accept="image/*" hidden><!-- Foto des eigenen Rads (8.29) -->
 <input type="file" id="filePack" hidden><!-- Packliste aus Datei (JSON der App oder CSV); ohne accept wie #fileGpx -->
 <input type="file" id="fileDone" hidden><!-- GPX der gefahrenen Etappe; ohne accept wie #fileGpx -->
 <div class="modal" id="mTrip" hidden><form onsubmit="return false" class="sform">
@@ -440,7 +446,7 @@ details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.28 „Packliste: oben nur das Gewicht“ · 14.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.29 „Foto von deinem Rad“ · 14.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1102,7 +1108,7 @@ function render(){renderSel();const t=cur(),A=$('#app');if(!USER||!t)['mPack','m
  if(TODAYK!==t.id+'|'+todayIso()){TODAYK=t.id+'|'+todayIso();const k=todayK(t);if(k!=null){SEL=k;ZON=false}}
  if(SEL!=null&&SEL>=R.length)SEL=null;if(!USER)PON=false;const o=readout(t,SEL);const countries=[...new Set(R.map(r=>r.d.country).filter(Boolean))];
  const N=t.days.map((d,i)=>({d,i})).filter(x=>hasNight(t,x.i));
- A.innerHTML=`<div class="ridgebox${PON&&SEL==null?' pon':''}" id="tour"><p class="lbl" id="rLbl">${o.lbl}</p><div class="readout"><div class="big num" id="rKm">${o.big}</div><div class="side num" id="rSide">${o.side}</div></div>
+ A.innerHTML=`<div class="ridgebox${PON&&SEL==null?' pon':''}" id="tour"><p class="lbl" id="rLbl">${o.lbl}</p><div class="readout"><div class="big num" id="rKm">${o.big}</div><div class="side num" id="rSide">${o.side}</div></div>${USER?`<div class="radph" id="radph">${radHTML()}</div>`:''}
  ${R.length?`<div class="rwrap" id="rwrap"><svg id="ridge" viewBox="0 0 ${Math.round(1000*ridgeZ(R.length))} 250" style="--rz:${ridgeZ(R.length)}" role="img" aria-label="Höhenprofil der Tour, Etappe antippen"></svg></div><div class="legend">${countries.map(c=>`<span><i style="background:${cColor(c)}"></i>${esc(c)}</span>`).join('')}${R.some(r=>!(r.d.alt&&r.d.alt.length))?'<span>- - - geschätzt</span>':''}</div>`
   :`<div class="hint">Noch keine Etappen. ${parseKomoot(t.komoot)?'<button type="button" class="btn sm primary" data-act="sync">⟳ Aus Komoot übernehmen</button>':'<button type="button" class="btn sm primary" data-act="edit">Komoot-Link eintragen</button>'}</div>`}
  ${!R.length&&t.notes?`<p class="hint">${esc(t.notes)}</p>`:''}</div>
@@ -1443,7 +1449,7 @@ async function cloudLogout(){if(!sb)return;const b=$('#aBody .btn.danger');if(b)
  await CQ;try{await cloudPush()}catch(e){cloudErr(e)}
  const open=S.trips.filter(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h);
  if(open.length&&!confirm(`${open.length} Reise(n) mit Änderungen sind noch nicht in der Cloud (keine Verbindung?). Beim Abmelden gehen diese Änderungen verloren. Trotzdem abmelden?`)){if(b)b.disabled=false;return}
- S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};NEU={};newDot();BASE={};try{localStorage.removeItem(BASEK)}catch(e){}PK=null;PACKS={};PON=false;pkSave();delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
+ S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};NEU={};newDot();BASE={};try{localStorage.removeItem(BASEK)}catch(e){}PK=null;PACKS={};PON=false;pkSave();RAD=null;RADPULLED='';radSave();delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
  await sb.auth.signOut().catch(()=>{});USER=null;setSt('off');closeM('mAuth');render();toast('Abgemeldet. Reisen aus der Cloud wurden von diesem Gerät entfernt.',5000)}
 async function delTrip(t){if(!t)return;const m=S.sync[t.id],remote=USER&&m&&m.remote,member=isMember(t);
  if(!confirm(member?`Reise „${t.name}“ verlassen? Du siehst sie danach nicht mehr; die anderen behalten sie.`:remote?`Reise „${t.name}“ für alle löschen? Auch Mitfahrende verlieren den Zugriff.`:`Reise „${t.name}“ wirklich löschen?\n\nTipp: Vorher unter Konto › Sicherung alle Reisen als Datei sichern.`))return;
@@ -1584,6 +1590,7 @@ async function profPull(){if(!USER||!sb)return;try{const before=JSON.stringify(P
  if(!mm.error)newCheck(mm.data);
  /* Spitznamen und Figuren stehen auch auf den Karten (Zielkarte, Reisetage): bei Änderung alles neu zeichnen */
  const pc=await packPull().catch(e=>{console.error(e);return false});
+ if(RADPULLED!==USER.id){RADPULLED=USER.id;radPull().catch(e=>console.error(e))}
  if(pc||JSON.stringify(PROF)!==before)render();pagesRender()}catch(e){console.error(e)}}
 /* Neue Einladungen: pro Gerät gemerkt. Beim ersten Mal gelten nur Einladungen der letzten 14 Tage als neu. */
 function newCheck(rows){const me=String(USER.email||'').toLowerCase();let o=seenGet();const first=!o||o.u!==USER.id;if(first)o={u:USER.id,s:{},t:{}};
@@ -1664,6 +1671,37 @@ function packCard(t){const T=myT(),st=pStat(t,meKey(),T),m=pMode(t,st.e),s=pSh(t
 function packReadout(t){const st=pStat(t,meKey(),myT());return {lbl:'Packliste · Dein Gepäck',big:nf(st.pw/1000,1)+'<sup>kg</sup>',side:''}}
 /* Karte und Anzeige oben nach einer Änderung auffrischen, ohne die Seite neu zu zeichnen */
 function packRefresh(){const t=cur(),c=$('#rail .day.pack');if(t&&c){const on=c.classList.contains('on');c.outerHTML=packCard(t);if(on)$('#rail .day.pack').classList.add('on')}if(t&&PON&&SEL==null)setSel(null);if(PG==='acct')acctRender()}
+/* Foto des eigenen Rads (8.29): steht bei aktiver Packliste an der Stelle des Grats. Privater Speicher „rad“ in Supabase,
+   Pfad <Nutzer-ID>/rad.jpg, nur die Person selbst darf lesen/schreiben (supabase/schema.sql). Vor dem Hochladen auf höchstens 1200 px
+   verkleinert und als JPEG neu gespeichert – dabei fallen Ortsangaben und andere Metadaten weg. Kopie fürs Gerät in LS-rad. */
+const RADK=LS+'-rad',RADRE=/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/;let RAD=null,RADBUSY=0,RADPULLED='';
+try{RAD=JSON.parse(localStorage.getItem(RADK)||'null');if(!pObj(RAD)||typeof RAD.u!=='string'||!RADRE.test(RAD.d||''))RAD=null}catch(e){RAD=null}
+const radSave=()=>{try{if(RAD)localStorage.setItem(RADK,JSON.stringify(RAD));else localStorage.removeItem(RADK)}catch(e){}};
+const radPath=()=>USER.id+'/rad.jpg',radMine=()=>USER&&RAD&&RAD.u===USER.id&&RADRE.test(RAD.d)?RAD.d:'';
+function radHTML(){if(RADBUSY)return '<div class="radadd busy" role="status">Foto wird gespeichert …</div>';const d=radMine();
+ return d?`<button type="button" class="radimg" data-act="rad-menu" aria-label="Foto deines Rads – ändern oder entfernen"><img src="${esc(d)}" alt="Dein Rad"></button>`
+  :'<button type="button" class="radadd" data-act="rad-add"><span class="radplus" aria-hidden="true">+</span>Foto von deinem Rad hinzufügen</button>'}
+function radShow(){const b=$('#radph');if(b)b.innerHTML=radHTML()}
+const radUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+async function radShrink(f){let src;try{src=await createImageBitmap(f,{imageOrientation:'from-image'})}
+ catch(e){src=await new Promise((res,rej)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};i.src=u})}
+ const w=src.width,h=src.height;if(!w||!h)throw new Error('img');const k=Math.min(1,1200/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+ c.getContext('2d').drawImage(src,0,0,c.width,c.height);let q=.82,b;do{b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));q-=.12}while(b&&b.size>480000&&q>.3);if(!b)throw new Error('img');return b}
+async function radUpload(f){if(!USER||!sb||!sb.storage||RADBUSY)return;if(f.type&&!/^image\//.test(f.type)){toast('Bitte ein Foto wählen.');return}
+ const u=USER.id;RADBUSY=1;radShow();
+ try{let b;try{b=await radShrink(f)}catch(e){throw new Error('img')}
+  const r=await sb.storage.from('rad').upload(radPath(),b,{upsert:true,contentType:'image/jpeg',cacheControl:'60'});if(r.error)throw r.error;
+  if(USER&&USER.id===u){RAD={u,d:await radUrl(new Blob([b],{type:'image/jpeg'}))};radSave();toast('Foto gespeichert.')}}
+ catch(e){console.error(e);toast(e&&e.message==='img'?'Das Foto ließ sich nicht öffnen. Bitte ein anderes wählen.':'Foto konnte nicht gespeichert werden. Bitte später noch einmal versuchen.',5000)}
+ finally{RADBUSY=0;radShow()}}
+async function radPull(){if(!USER||!sb||!sb.storage)return;const u=USER.id,r=await sb.storage.from('rad').download(radPath()).catch(e=>({error:e}));if(!USER||USER.id!==u)return;
+ if(r.error||!r.data){const m=String(r.error&&(r.error.message||r.error.statusCode||r.error.status)||'');if(/not.?found|404/i.test(m)&&RAD&&RAD.u===u){RAD=null;radSave();radShow()}return}
+ const d=await radUrl(new Blob([r.data],{type:'image/jpeg'}));if(!RADRE.test(d))return;if(!RAD||RAD.u!==u||RAD.d!==d){RAD={u,d};radSave();radShow()}}
+async function radRemove(){if(!USER||!sb||!sb.storage)return;const r=await sb.storage.from('rad').remove([radPath()]).catch(e=>({error:e}));
+ if(r.error){toast('Foto konnte nicht entfernt werden. Bitte später noch einmal versuchen.',5000);return}RAD=null;radSave();radShow();toast('Foto entfernt.')}
+function radMenu(){askEnd('back');const o=document.createElement('div');o.id='mAsk';o.className='ask';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','askT');
+ o.innerHTML='<div class="askb"><p id="askT">Foto deines Rads</p><button type="button" class="btn primary" data-act="rad-new">Foto ändern</button><button type="button" class="btn danger" data-act="rad-del">Foto entfernen</button><button type="button" class="btn ghost" data-act="ask" data-v="back">Abbrechen</button></div>';
+ o.addEventListener('click',e=>{if(e.target===o)askEnd('back')});document.body.appendChild(o);o.querySelector('.btn.primary').focus({preventScroll:true})}
 function packOpen(){if(!USER||!cur())return;packRender();openM('mPack')}
 const pkSeg=(L,v,act)=>`<div class="seg" role="group">${L.map(([k,l])=>`<button type="button" data-act="${act}" data-v="${k}" aria-pressed="${k===v}">${l}</button>`).join('')}</div>`;
 const pkEmpty=()=>`<div class="pk-empty"><p><b>Noch keine Packliste.</b><br>Starte mit dem Vorschlag (Camping und Unterkunft, rund 150 Sachen mit Zelten und ihren Gewichten) und passe ihn an – er gilt dann für alle deine Reisen.</p><button type="button" class="btn primary" data-act="pk-start">Vorschlag laden</button><button type="button" class="btn" data-act="pk-imp">Aus Datei laden</button><button type="button" class="btn ghost" data-act="pk-blank">Leer anfangen</button></div>`;
@@ -1901,6 +1939,8 @@ function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.t
  switch(a){
  case 'new':wizOpen('new');break;case 'edit':if(t)wizOpen('edit');break;case 'done':{const i=+el.dataset.i,dt=t&&dayDate(t,i);if(dt&&dt>todayIso()&&!t.days[i].done){toast(`Hochladen geht erst ab dem Etappentag (${wdOf(dt).slice(0,2)} ${dShort(dt)}).`);break}gdOpen(i);break}case 'gd-cancel':gdCancel();break;case 'gd-who':GD.who=el.dataset.v;gdStInit();gdRender();break;case 'gd-st':GD.st=el.dataset.v==='auto'?'':el.dataset.v;gdStamp();break;case 'gd-komoot':GD.mode=GD.mode==='komoot'?null:'komoot';gdRender();if(GD.mode)$('#gdLink').focus();break;case 'gd-hand':GD.mode=GD.mode==='hand'?null:'hand';GD.dirty=false;gdRender();if(GD.mode)$('#gdKm').focus();break;case 'gd-save':gdHand();break;case 'gd-kload':gdKomoot();break;case 'gd-gpx':$('#fileDone').click();break;case 'gd-del':gdDel();break;case 'fin':finOpen();break;case 'fin-save':finSave();break;case 'fin-cancel':finCancel();break;case 'start':if(t){wizOpen('edit');setTimeout(()=>{const n=$('#wNotes');if(n){n.focus({preventScroll:true});n.scrollIntoView({block:'center'})}},60)}break;
  case 'ask':askEnd(el.dataset.v);break;
+ case 'rad-add':$('#fileRad').click();break;case 'rad-menu':radMenu();break;
+ case 'rad-new':askEnd('back');$('#fileRad').click();break;case 'rad-del':askEnd('back');radRemove();break;
  case 'w-cancel':wizCancel();break;case 'w-next':wizNext();break;case 'w-back':wizRead();W.step--;wizRender();break;case 'w-save':wizSave();break;case 'w-import':wizImport();break;case 'w-gpx':wizRead();$('#fileGpx').click();break;
  case 'w-add':wizRead();W.t.days.push(newDay(el.dataset.type));frameDays(W.t);wizRender();break;
  case 'w-del':wizRead();W.t.days.splice(+el.dataset.i,1);wizRender();break;
@@ -1944,6 +1984,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('#ridge [data-rk]
  const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='A')return;if(e.target.closest('a')&&el.classList.contains('day'))return;
  if(e.target.closest('a,input[type=checkbox]')&&el.dataset.act==='day')return;e.preventDefault();try{act(el.dataset.act,el)}catch(err){console.error(err);toast('Fehler: '+err.message,6000)}});
 document.addEventListener('change',e=>{if(e.target.id==='fileImp'&&e.target.files[0]){importJSON(e.target.files[0]);e.target.value=''}
+ else if(e.target.id==='fileRad'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';radUpload(f)}
  else if(e.target.id==='filePack'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';packImport(f)}
  else if(e.target.dataset&&(e.target.dataset.pkvar||e.target.dataset.pktent)&&cur())packSel(cur(),e.target)
  else if(e.target.id==='ptBike'){const T=myT();if(T){const b=num(e.target.value);tplSet(Object.assign({},T,{bike:b&&b>0?b:null}));ptRender();packRefresh()}}
