@@ -440,7 +440,7 @@ details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.26 „Packliste: Umschalter und feste Höhe“ · 14.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.27 „Gewicht: 1.200 g richtig gelesen“ · 14.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -512,7 +512,9 @@ function fixTrip(t){t=Object.assign(newTrip(),t&&typeof t==='object'?t:{});t.id=
  t.persons=sNum(t.persons)??2;t.rooms=sNum(t.rooms)??1;t.tents=sNum(t.tents)??1;t.tent=!!t.tent;t.savedAt=sNum(t.savedAt);
  t.days=(Array.isArray(t.days)?t.days:[]).map(fixDay);if(t.fin!==undefined){t.fin=fixFin(t.fin);if(!Object.keys(t.fin).length)delete t.fin}/* Eigene Aufgaben gibt es nicht mehr: alte Einträge werden beim Laden verworfen (leere Liste bleibt für ältere App-Versionen) */t.todos=[];if(t.pack!==undefined){t.pack=fixTP(t.pack);if(!Object.keys(t.pack).length)delete t.pack}return t}
 /* Packliste in der Reise bereinigen (Vorlage-Gegenstände und Reise-Stand, siehe „Packliste“ unten) */
-const gIn=v=>{const n=sNum(v);return n==null||n<0||n>200000?null:Math.round(n)};
+// Gramm: „1.200“ = 1200 (Punkt + genau drei Ziffern = Tausendertrenner), Komma = Dezimalzeichen (8.27)
+const gNum=v=>{if(typeof v!=='string')return sNum(v);const t=v.replace(/\s/g,'');return /^-?\d{1,3}(\.\d{3})+(,\d*)?$/.test(t)?num(t.replace(/\./g,'')):num(t)};
+const gIn=v=>{const n=gNum(v);return n==null||n<0||n>200000?null:Math.round(n)};
 function fixPV(v){if(!pObj(v))return null;const t=sStr(v.t,60).trim();if(!t)return null;const o={id:sId(v.id),t},g=gIn(v.g);if(g!=null)o.g=g;
  if(Array.isArray(v.p)){const P=v.p.slice(0,30).map(p=>{if(!pObj(p))return null;const pt=sStr(p.t,60).trim();if(!pt)return null;const q={id:sId(p.id),t:pt},pg=gIn(p.g);if(pg!=null)q.g=pg;return q}).filter(Boolean);if(P.length)o.p=P}return o}
 function fixPI(x){if(!pObj(x))return null;const t=sStr(x.t,80).trim();if(!t)return null;
@@ -1749,7 +1751,7 @@ function csvRows(s){const R=[];let row=[],f='',q=false;const d=(s.split('\n')[0]
 function packParse(txt){let j=null;try{j=JSON.parse(txt)}catch(e){}if(j)return fixPackT(Array.isArray(j)?{items:j}:j);
  const R=csvRows(txt.replace(/^\uFEFF/,''));if(R.length<2)return null;const H=R[0].map(h=>h.trim().toLowerCase()),col=re=>H.findIndex(h=>re.test(h));
  const c=col(/kategor/),n=col(/gegenstand|name|was/),g=col(/gewicht/),a=col(/anzahl|menge/),m=col(/gilt|für|art/),s=col(/gemeinsam/);if(n<0)return null;
- return fixPackT({items:R.slice(1).map(r=>{const v=k=>k>=0?String(r[k]||'').trim():'',gt=v(g),mm=v(m).toLowerCase();let gw=num(gt);if(gw!=null&&/kg/i.test(gt+H[g]))gw*=1000;
+ return fixPackT({items:R.slice(1).map(r=>{const v=k=>k>=0?String(r[k]||'').trim():'',gt=v(g),mm=v(m).toLowerCase();const kg=/kg/i.test(gt+H[g]);let gw=kg?num(gt):gNum(gt);if(gw!=null&&kg)gw*=1000;
   return {id:uid(),t:v(n),c:v(c),g:gw,n:v(a)||1,m:/camp/.test(mm)?'c':/unterk/.test(mm)?'u':'b',sh:/^(ja|x|1|yes)$/i.test(v(s))}})})}
 async function packImport(f){if(!USER)return;let txt='';try{txt=await f.text()}catch(e){}const d=packParse(txt);if(!d||!d.items.length){toast('Die Datei enthält keine Packliste.',5000);return}
  const T=myT();if(T&&T.items.length&&!confirm(`Deine Packliste (${T.items.length} Gegenstände) durch die aus der Datei (${d.items.length}) ersetzen?`))return;
