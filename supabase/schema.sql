@@ -193,3 +193,70 @@ alter table public.profiles add column if not exists pack jsonb;
 alter table public.profiles drop constraint if exists profiles_pack_size;
 alter table public.profiles add constraint profiles_pack_size
   check (pack is null or (jsonb_typeof(pack) = 'object' and octet_length(pack::text) <= 300000));
+
+-- ---------- Verlauf der Reisen (Version 8.27) ----------
+-- Schutz vor Datenverlust: Bevor eine Reise geändert oder gelöscht wird, sichert die Datenbank den bisherigen Stand.
+-- Die App merkt davon nichts. Wiederherstellen geht per SQL (Beispiele ganz unten).
+-- Viele schnelle Änderungen derselben Person (jedes Häkchen ist eine Änderung) werden gebündelt: höchstens ein Stand
+-- je Person und 10 Minuten. Ändert jemand anderes oder wird die Reise gelöscht, wird der Stand davor immer gesichert.
+-- Je Reise bleiben die letzten 30 Stände; ältere löscht die Datenbank selbst.
+create table if not exists public.trips_history (
+  hid         bigint generated always as identity primary key,
+  trip_id     text not null,                          -- bewusst ohne Verweis auf trips: bleibt nach dem Löschen erhalten
+  owner       uuid,
+  data        jsonb not null,                         -- Stand VOR der Änderung bzw. Löschung
+  version     integer,
+  updated_at  timestamptz,                            -- wann dieser Stand entstanden ist
+  updated_by  uuid,                                   -- wer ihn geschrieben hat
+  op          text not null check (op in ('update','delete')),
+  members     jsonb,                                  -- nur beim Löschen: eingeladene Adressen (für die Wiederherstellung)
+  saved_at    timestamptz not null default now(),
+  saved_by    uuid                                    -- wer geändert bzw. gelöscht hat
+);
+create index if not exists trips_history_trip_idx on public.trips_history(trip_id, hid desc);
+
+create or replace function public.trips_history_save() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' then
+    if new.data is not distinct from old.data then return new; end if;
+    -- gleiche Person, letzte Sicherung jünger als 10 Minuten → bündeln
+    if exists (select 1 from trips_history h where h.trip_id = old.id and h.op = 'update'
+               and h.saved_by is not distinct from auth.uid() and h.saved_at > now() - interval '10 minutes'
+               and h.hid = (select max(hid) from trips_history where trip_id = old.id)) then
+      return new;
+    end if;
+  end if;
+  insert into trips_history(trip_id, owner, data, version, updated_at, updated_by, op, members, saved_by)
+  values (old.id, old.owner, old.data, old.version, old.updated_at, old.updated_by, lower(tg_op),
+          case when tg_op = 'DELETE' then (select coalesce(jsonb_agg(email order by email), '[]'::jsonb) from trip_members where trip_id = old.id) end,
+          auth.uid());
+  delete from trips_history where trip_id = old.id
+    and hid < (select min(hid) from (select hid from trips_history where trip_id = old.id order by hid desc limit 30) x);
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end $$;
+-- BEFORE: läuft vor dem Löschen der Mitglieder (on delete cascade), damit die Adressen noch da sind
+drop trigger if exists trips_history on public.trips;
+create trigger trips_history before update or delete on public.trips
+  for each row execute function public.trips_history_save();
+revoke execute on function public.trips_history_save() from public, anon, authenticated;
+
+-- Lesen: Mitglieder der Reise; gelöschte Reisen nur die Besitzer:in. Schreiben nur die Datenbank selbst (Trigger).
+-- Legt jemand nach dem Löschen eine neue Reise mit derselben ID an, sieht er den alten Verlauf nicht (Besitz muss passen).
+alter table public.trips_history enable row level security;
+drop policy if exists history_select on public.trips_history;
+create policy history_select on public.trips_history for select to authenticated
+  using (owner = auth.uid()
+         or (public.is_trip_member(trip_id)
+             and exists (select 1 from public.trips t where t.id = trips_history.trip_id and t.owner = trips_history.owner)));
+revoke all on public.trips_history from anon, authenticated;
+grant select on public.trips_history to authenticated;
+
+-- ---------- Wiederherstellen (nur bei Bedarf, einzeln ausführen) ----------
+-- Stände einer Reise ansehen (neueste zuerst):
+--   select hid, op, saved_at, version, data->>'name' as name, jsonb_array_length(data->'days') as tage
+--   from public.trips_history where trip_id = 'REISE-ID' order by hid desc;
+-- Geänderte Reise auf Stand HID zurücksetzen (der jetzige Stand landet dabei selbst im Verlauf):
+--   update public.trips set data = (select data from public.trips_history where hid = HID) where id = 'REISE-ID';
+-- Gelöschte Reise zurückholen: das Wiederherstellungs-Skript schreibt Claude bei Bedarf (Besitz, Mitglieder).
