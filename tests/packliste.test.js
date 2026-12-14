@@ -54,8 +54,11 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  let c=await pg.evaluate(()=>{const t=cur();return {c:pMine(t,myT(),{}).length,u:pMine(t,myT(),{mode:'u'}).length}});
  chk('Camping-Liste enthält mehr als Unterkunft-Liste',c.c>c.u&&c.u>0,c);
  const rows=async()=>pg.$$eval('#pkBody .pk-row',x=>x.length);let r1=await rows();
- await pg.click('#pkBody [data-act="pk-mode"]');await pg.waitForFunction(()=>pE(cur()).mode==='u');let r2=await rows();chk('Umschalten auf Unterkunft für diese Reise',r2<r1&&(await pg.textContent('#pkBody .pk-mode')).includes('Unterkunft-Liste'),[r1,r2]);
- await pg.click('#pkBody [data-act="pk-mode"]');await pg.waitForFunction(()=>!pE(cur()).mode);chk('Zurück auf Camping: Wahl entfällt (folgt wieder der Reise)',true);
+ const mtx=await pg.$$eval('#pkBody .pk-mode button',x=>x.map(b=>b.textContent.trim()+':'+b.getAttribute('aria-pressed')));
+ chk('Auswahl zeigt nur „Unterkunft“ und „Camping“, Camping gewählt',JSON.stringify(mtx)==='["Unterkunft:false","Camping:true"]',mtx);
+ await pg.click('#pkBody .pk-mode [data-v="c"]');chk('Gewählte Liste erneut antippen ändert nichts',await pg.evaluate(()=>!pE(cur()).mode));
+ await pg.click('#pkBody .pk-mode [data-v="u"]');await pg.waitForFunction(()=>pE(cur()).mode==='u');let r2=await rows();chk('Umschalten auf Unterkunft für diese Reise',r2<r1&&await pg.$eval('#pkBody .pk-mode [data-v="u"]',b=>b.getAttribute('aria-pressed')==='true'),[r1,r2]);
+ await pg.click('#pkBody .pk-mode [data-v="c"]');await pg.waitForFunction(()=>!pE(cur()).mode);chk('Zurück auf Camping: Wahl entfällt (folgt wieder der Reise)',true);
 
  /* Abhaken */
  const first=await pg.$eval('#pkBody .pk-row',e=>e.dataset.id);await pg.click('#pkBody .pk-row');await pg.waitForFunction(id=>(pE(cur()).ok||{})[id],first);
@@ -96,6 +99,12 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await pg.click('#pkBody [data-act="pk-tab"][data-v="ot"]');await pg.waitForSelector('#pkBody .pk-ppl li');
  chk('Andere: Mitfahrende mit Stand',(await pg.textContent('#pkBody .pk-ppl')).includes('Ben'));
  chk('Fremde Vorlage: HTML nur als Text',await pg.evaluate(()=>!window.__x&&!document.querySelector('#pkBody img[src="x"]')));
+ /* Blatt springt nicht: gleiche Höhe und Lage in Meine / Gemeinsam / Andere, Wechsel beginnt oben */
+ const geo=async v=>{await pg.click(`#pkBody [data-act="pk-tab"][data-v="${v}"]`);await pg.waitForSelector(`#pkBody [data-act="pk-tab"][data-v="${v}"][aria-pressed="true"]`);return pg.evaluate(()=>{const r=$('#mPack>form').getBoundingClientRect();return [Math.round(r.top),Math.round(r.height),$('#pkBody').scrollTop]})};
+ await pg.click('#pkBody [data-act="pk-tab"][data-v="me"]');await pg.evaluate(()=>{$('#pkBody').scrollTop=400});
+ const G=[await geo('ot'),await geo('me'),await geo('sh'),await geo('ot')];
+ chk('Packliste bleibt beim Wechsel der Reiter an derselben Stelle',G.every(g=>g[0]===G[0][0]&&g[1]===G[0][1]),G);
+ chk('Reiterwechsel beginnt oben in der Liste',G.every(g=>g[2]===0),G);
 
  /* Vorlage bearbeiten */
  await pg.click('#pkBody [data-act="pk-tab"][data-v="me"]');await pg.click('#pkBody [data-act="pk-tpl"]');await pg.waitForSelector('#mPackT:not([hidden]) details.pk-cat');
