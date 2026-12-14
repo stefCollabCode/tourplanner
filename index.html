@@ -336,8 +336,10 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 .pk-who{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:0;background:var(--paper2);color:var(--ink);white-space:nowrap;cursor:pointer;max-width:45%;overflow:hidden;text-overflow:ellipsis}
 .pk-who.me{background:var(--ink);color:var(--on-ink)}.pk-who.none{background:none;border:1.5px dashed var(--acc-tx);color:var(--acc-tx)}.pk-who .fig{width:20px;height:20px}
 .pk-hint{font-size:12.5px;color:var(--mut);margin:8px 2px 0;line-height:1.4}
-.pk-mode{display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 12px;border-radius:12px;background:var(--okbg);font-size:13.5px}.pk-mode span{flex:1}
-.pk-mode .lnk,.pk-hint .lnk{border:0;background:none;font:inherit;font-weight:700;color:var(--acc-tx);font-size:13.5px;cursor:pointer;padding:4px}
+.pk-mode{margin:10px 0 4px}.pk-mode button{font-size:13.5px;padding:7px 0}
+/* Packliste: feste Höhe, damit das Blatt beim Wechsel Meine/Gemeinsam/Andere nicht springt */
+#mPack>form{height:92vh}@media(max-width:640px){#mPack>form{height:calc(100vh - var(--safet) - 14px);height:calc(100dvh - var(--safet) - 14px)}}
+.pk-hint .lnk{border:0;background:none;font:inherit;font-weight:700;color:var(--acc-tx);font-size:13.5px;cursor:pointer;padding:4px}
 .pk-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .pk-pill{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:6px;background:var(--paper2);color:var(--mut);vertical-align:2px;margin-left:4px}.pk-pill.g{background:none;border:1px solid var(--line)}
 .pk-empty{text-align:center;padding:18px 6px 4px}.pk-empty p{color:var(--mut);font-size:14.5px;margin:0 0 16px;line-height:1.45}.pk-empty p b{color:var(--ink)}.pk-empty .btn{display:flex;justify-content:center;width:100%;margin-top:8px}
@@ -438,7 +440,7 @@ details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.25 „Packliste: Gewicht nur mit Häkchen“ · 13.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.26 „Packliste: Umschalter und feste Höhe“ · 14.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1669,7 +1671,7 @@ function packRender(){const t=cur(),B=$('#pkBody');if(!t||!B||!USER)return;const
  if(PV.tab==='sh')pSeed(t);
  B.innerHTML=pkSeg([['me','Meine'],['sh','Gemeinsam'],['ot','Andere']],PV.tab,'pk-tab')+(PV.tab==='sh'?pkShHTML(t):PV.tab==='ot'?pkOtHTML(t):myT()?pkMeHTML(t,myT()):pkEmpty())}
 function pkMeHTML(t,T){const st=pStat(t,meKey(),T),e=st.e,m=pMode(t,e),ok=e.ok||{};
- let h=`<div class="pk-mode"><span><b>${PMODEL[m]}-Liste</b> – ${e.mode?'für diese Reise gewählt':t.tent?'die Reise ist mit Zelt':'die Reise ist ohne Zelt'}</span><button type="button" class="lnk" data-act="pk-mode">${m==='c'?'Unterkunft':'Camping'} nehmen</button></div>
+ let h=`<div class="seg pk-mode" role="group" aria-label="Liste für diese Reise">${[['u','Unterkunft'],['c','Camping']].map(([k,l])=>`<button type="button" data-act="pk-mode" data-v="${k}" aria-pressed="${k===m}">${l}</button>`).join('')}</div>
  <div class="pk-prog"><span><b>${st.ok} von ${st.n}</b> gepackt · <b>${kgTxt(st.pw)}</b></span><span>${st.n?Math.round(st.ok/st.n*100):0} %</span></div><div class="pk-bar"><i style="width:${st.n?st.ok/st.n*100:0}%"></i></div>
  <div class="pk-wt"><div><b>${kgTxt(st.pw)}</b><small>dein Gepäck</small></div><div><b>${kgTxt(st.psw)}</b><small>davon gemeinsam</small></div><div><b>${kgTxt(st.pw+st.bw)}</b><small>mit Rad</small></div></div>${st.nog?`<p class="pk-hint">${st.nog} ${st.nog===1?'Gegenstand':'Gegenstände'} ohne Gewicht – zählen mit 0 g. <button type="button" class="lnk" data-act="pk-tpl">In der Vorlage ergänzen</button></p>`:''}`;
  if(st.bike)h+=`<div class="pk-grp"><div class="pk-gh"><p class="lbl">Fahrrad</p><small>${st.bok?1:0}/1 · ${kgTxt(st.bw)}</small></div><ul class="pk-list"><li class="${st.bok?'ok':''}"><button type="button" class="pk-row" data-act="pk-ok" data-id="${RAD_ID}" aria-pressed="${st.bok}"><span class="pk-cb">${st.bok?IK.check:''}</span><span class="pk-n">Fahrrad</span></button><span class="pk-w">${gTxt(st.bike)}</span></li></ul></div>`;
@@ -1762,13 +1764,13 @@ function packSel(t,el){const d=el.dataset;
  else{const id=d.pktent,v=pTentOpts().find(x=>x.t===el.value);pShared(t,s=>{s.tents=(s.tents||[]).filter(z=>z.id!==id);if(v){const pre=id+pHash(v.t);s.tents.push({id,t:v.t,p:v.p.map((p,j)=>{const o={id:pre+j,t:p.t};if(p.g)o.g=p.g;return o})});s.tents.sort((a,b)=>a.id.localeCompare(b.id))}})}
  packRender();packRefresh()}
 function packAct(a,el,t){switch(a){
- case 'pack':packOpen();return true;case 'pk-close':closeM('mPack');return true;case 'pk-tab':PV.tab=el.dataset.v;packRender();return true;
+ case 'pack':packOpen();return true;case 'pk-close':closeM('mPack');return true;case 'pk-tab':PV.tab=el.dataset.v;packRender();$('#pkBody').scrollTop=0;return true;
  case 'pk-start':tplSet(pStartTpl());packRender();ptRender();packRefresh();toast('Vorschlag geladen – passe ihn unter „Vorlage bearbeiten“ an.');return true;
  case 'pk-blank':tplSet({items:[]});packRender();ptRender();packRefresh();return true;
  case 'pk-tpl':ptOpen();return true;case 'pt-close':closeM('mPackT');packRender();return true;case 'pt-mode':PT.mode=el.dataset.v;ptRender();return true;
  case 'pk-imp':$('#filePack').click();return true;case 'pk-exp':packExport();return true;
  case 'pk-ok':if(t){const id=el.dataset.id;pEdit(t,e=>{e.ok=e.ok||{};if(e.ok[id])delete e.ok[id];else e.ok[id]=1});packRender();packRefresh()}return true;
- case 'pk-mode':if(t){pEdit(t,e=>{const nm=pMode(t,e)==='c'?'u':'c';if(nm===(t.tent?'c':'u'))delete e.mode;else e.mode=nm});packRender();packRefresh()}return true;
+ case 'pk-mode':if(t){const nm=el.dataset.v==='u'||el.dataset.v==='c'?el.dataset.v:null;if(!nm||pMode(t,pE(t))===nm)return true;pEdit(t,e=>{if(nm===(t.tent?'c':'u'))delete e.mode;else e.mode=nm});packRender();packRefresh()}return true;
  case 'pk-reset':if(t&&confirm('Alle deine Häkchen in dieser Reise entfernen?')){pEdit(t,e=>{delete e.ok});packRender();packRefresh()}return true;
  case 'pk-adel':if(t){const id=el.dataset.id;pEdit(t,e=>{e.add=(e.add||[]).filter(x=>x.id!==id);if(e.ok)delete e.ok[id]});packRender();packRefresh()}return true;
  case 'pk-add':paOpen(el.dataset.c,false);return true;case 'pk-add-sh':paOpen('',true);return true;case 'pa-cancel':closeM('mPackAdd');PA=null;return true;case 'pa-save':paSave();return true;
