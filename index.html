@@ -318,11 +318,13 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 .pk-big{display:flex;align-items:baseline;gap:8px;margin-top:8px}.pk-big b{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1}.pk-big span{color:var(--mut);font-size:15px;font-weight:600}
 .pk-bar{height:6px;border-radius:3px;background:var(--paper2);overflow:hidden;margin:8px 0 2px}.pk-bar i{display:block;height:100%;background:var(--ok);border-radius:3px}
 .day.pack .svals{margin-top:12px}.pk-warn{color:var(--acc-tx);font-weight:700}
-.ridgebox.pon .rwrap,.ridgebox.pon .legend{display:none}
-.radph{display:none;margin-top:4px}.ridgebox.pon .radph{display:block}.ridgebox.pon #rSide:empty{display:none}
-.radph{width:var(--radw,100%);max-width:100%}.radimg,.radadd{display:flex;width:100%;height:200px;border-radius:var(--r);align-items:center;justify-content:center;cursor:pointer;font:inherit}
-.radimg{border:0;padding:0;background:none;height:auto}.radimg img{display:block;width:100%;height:auto;max-height:340px;object-fit:cover;border-radius:var(--r)}
+/* 8.31: Foto liegt genau über dem Grat (gleiche Höhe), damit die Kartenleiste beim Wechsel zur Packliste nicht springt */
+.rgraph{position:relative}.ridgebox.pon .rwrap,.ridgebox.pon .legend{visibility:hidden}
+.radph{display:none;position:absolute;left:0;top:calc(-1*var(--radt,0px));bottom:0;z-index:2}.ridgebox.pon .radph{display:block}
+.radph{width:var(--radw,100%);max-width:100%}.radimg,.radadd{display:flex;width:100%;height:100%;border-radius:var(--r);align-items:center;justify-content:center;cursor:pointer;font:inherit}
+.radimg{border:0;padding:0;background:none}.radimg img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:var(--r)}
 .radadd{flex-direction:column;gap:10px;border:1.5px solid var(--line);background:var(--glass);color:var(--mut);font-weight:700;font-size:15px}.radadd.busy{cursor:default}
+.radcrop{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:var(--r);background:var(--paper2);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.cropimg{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}.ask.crop .askb{width:min(440px,100%)}#cropZ{width:100%;accent-color:var(--ink)}.crophint{color:var(--mut);text-align:center;font-size:12.5px}
 .radadd .radplus{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-size:26px;line-height:1}
 .pk-prog{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-top:12px}.pk-prog b{color:var(--ink)}
 .pk-wt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.pk-wt div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
@@ -446,7 +448,7 @@ details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.30 „Radfoto so breit wie die Karte“ · 19.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.31 „Radfoto-Ausschnitt, Kartenleiste springt nicht“ · 19.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1108,8 +1110,8 @@ function render(){renderSel();const t=cur(),A=$('#app');if(!USER||!t)['mPack','m
  if(TODAYK!==t.id+'|'+todayIso()){TODAYK=t.id+'|'+todayIso();const k=todayK(t);if(k!=null){SEL=k;ZON=false}}
  if(SEL!=null&&SEL>=R.length)SEL=null;if(!USER)PON=false;const o=readout(t,SEL);const countries=[...new Set(R.map(r=>r.d.country).filter(Boolean))];
  const N=t.days.map((d,i)=>({d,i})).filter(x=>hasNight(t,x.i));
- A.innerHTML=`<div class="ridgebox${PON&&SEL==null?' pon':''}" id="tour"><p class="lbl" id="rLbl">${o.lbl}</p><div class="readout"><div class="big num" id="rKm">${o.big}</div><div class="side num" id="rSide">${o.side}</div></div>${USER?`<div class="radph" id="radph">${radHTML()}</div>`:''}
- ${R.length?`<div class="rwrap" id="rwrap"><svg id="ridge" viewBox="0 0 ${Math.round(1000*ridgeZ(R.length))} 250" style="--rz:${ridgeZ(R.length)}" role="img" aria-label="Höhenprofil der Tour, Etappe antippen"></svg></div><div class="legend">${countries.map(c=>`<span><i style="background:${cColor(c)}"></i>${esc(c)}</span>`).join('')}${R.some(r=>!(r.d.alt&&r.d.alt.length))?'<span>- - - geschätzt</span>':''}</div>`
+ A.innerHTML=`<div class="ridgebox${PON&&SEL==null?' pon':''}" id="tour"><p class="lbl" id="rLbl">${o.lbl}</p><div class="readout"><div class="big num" id="rKm">${o.big}</div><div class="side num" id="rSide">${o.side}</div></div>
+ ${R.length?`<div class="rgraph"><div class="rwrap" id="rwrap"><svg id="ridge" viewBox="0 0 ${Math.round(1000*ridgeZ(R.length))} 250" style="--rz:${ridgeZ(R.length)}" role="img" aria-label="Höhenprofil der Tour, Etappe antippen"></svg></div><div class="legend">${countries.map(c=>`<span><i style="background:${cColor(c)}"></i>${esc(c)}</span>`).join('')}${R.some(r=>!(r.d.alt&&r.d.alt.length))?'<span>- - - geschätzt</span>':''}</div>${USER?`<div class="radph" id="radph">${radHTML()}</div>`:''}</div>`
   :`<div class="hint">Noch keine Etappen. ${parseKomoot(t.komoot)?'<button type="button" class="btn sm primary" data-act="sync">⟳ Aus Komoot übernehmen</button>':'<button type="button" class="btn sm primary" data-act="edit">Komoot-Link eintragen</button>'}</div>`}
  ${!R.length&&t.notes?`<p class="hint">${esc(t.notes)}</p>`:''}</div>
  ${R.length?`<div class="railw"><div class="rail" id="rail">${USER?packCard(t):''}${startCard(t)}${t.days.map((d,i)=>d.type==='ride'?dayCard(t,d,i):'').join('')}${zielCard(t)}</div><button type="button" class="rnav l" data-act="rail-s" aria-label="Zur Startkarte" title="Zur Startkarte" hidden>«</button><button type="button" class="rnav r" data-act="rail-z" aria-label="Zur Zielkarte" title="Zur Zielkarte" hidden>»</button></div>`:''}
@@ -1683,17 +1685,48 @@ function radHTML(){if(RADBUSY)return '<div class="radadd busy" role="status">Fot
   :'<button type="button" class="radadd" data-act="rad-add"><span class="radplus" aria-hidden="true">+</span>Foto von deinem Rad hinzufügen</button>'}
 function radShow(){const b=$('#radph');if(b)b.innerHTML=radHTML();radFit()}
 /* 8.30: Foto so breit wie die Packlistenkarte darunter (Breite hängt von der Bildschirmbreite ab) */
-function radFit(){const c=$('#rail .day.pack'),b=$('#tour');if(c&&b&&c.offsetWidth)b.style.setProperty('--radw',c.offsetWidth+'px')}
+function radFit(){const c=$('#rail .day.pack'),b=$('#tour');if(c&&b&&c.offsetWidth)b.style.setProperty('--radw',c.offsetWidth+'px');
+ /* 8.31: Foto reicht von knapp unter der großen Zahl bis zum Ende des Grats (Platz der fehlenden Zeile darunter mitnutzen) */
+ const g=$('#tour .rgraph'),k=$('#rKm');if(b&&g&&k&&b.classList.contains('pon')){const d=Math.round(g.getBoundingClientRect().top-k.getBoundingClientRect().bottom-12);b.style.setProperty('--radt',Math.max(0,d)+'px')}}
 addEventListener('resize',()=>radFit());
 const radUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
-async function radShrink(f){let src;try{src=await createImageBitmap(f,{imageOrientation:'from-image'})}
+/* 8.31: Foto laden (Ausrichtung wie aufgenommen), auf höchstens 2000 px als Arbeitskopie */
+async function radLoad(f){let src;try{src=await createImageBitmap(f,{imageOrientation:'from-image'})}
  catch(e){src=await new Promise((res,rej)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};i.src=u})}
- const w=src.width,h=src.height;if(!w||!h)throw new Error('img');const k=Math.min(1,1200/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
- c.getContext('2d').drawImage(src,0,0,c.width,c.height);let q=.82,b;do{b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));q-=.12}while(b&&b.size>480000&&q>.3);if(!b)throw new Error('img');return b}
-async function radUpload(f){if(!USER||!sb||!sb.storage||RADBUSY)return;if(f.type&&!/^image\//.test(f.type)){toast('Bitte ein Foto wählen.');return}
+ const w=src.width,h=src.height;if(!w||!h)throw new Error('img');const k=Math.min(1,2000/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+ c.getContext('2d').drawImage(src,0,0,c.width,c.height);if(src.close)src.close();return c}
+/* Ausschnitt (Quell-Pixel) als JPEG, höchstens 1200 px breit, ohne Metadaten, < 480 KB */
+async function radEncode(c0,r){const ow=Math.max(1,Math.min(1200,Math.round(r.w))),oh=Math.max(1,Math.round(ow*r.h/r.w)),c=document.createElement('canvas');c.width=ow;c.height=oh;
+ c.getContext('2d').drawImage(c0,r.x,r.y,r.w,r.h,0,0,ow,oh);let q=.82,b;do{b=await new Promise(z=>c.toBlob(z,'image/jpeg',q));q-=.12}while(b&&b.size>480000&&q>.3);if(!b)throw new Error('img');return b}
+/* 8.31: Ausschnitt wählen – Rahmen 16:9 (wie der Platz über der Packlistenkarte), Foto ziehen, mit zwei Fingern oder Regler zoomen */
+const RADAR=16/9;let CROP=null;
+function cropGeo(){const C=CROP,f=C.fr.getBoundingClientRect(),fw=f.width||1,fh=f.height||1,s=Math.max(fw/C.w,fh/C.h)*C.z,W=C.w*s,H=C.h*s;
+ let ox=fw/2-C.cx*W,oy=fh/2-C.cy*H;ox=Math.min(0,Math.max(fw-W,ox));oy=Math.min(0,Math.max(fh-H,oy));C.cx=(fw/2-ox)/W;C.cy=(fh/2-oy)/H;return {fw,fh,s,W,H,ox,oy}}
+function cropDraw(){if(!CROP)return;const g=cropGeo(),e=CROP.cv.style;e.width=g.W+'px';e.height=g.H+'px';e.transform=`translate(${g.ox}px,${g.oy}px)`;const z=$('#cropZ');if(z&&+z.value!==CROP.z)z.value=CROP.z}
+function cropZoom(z,px,py){const C=CROP;if(!C)return;const g=cropGeo();px=px??g.fw/2;py=py??g.fh/2;const ix=(px-g.ox)/g.W,iy=(py-g.oy)/g.H;
+ C.z=Math.min(4,Math.max(1,z));const s=Math.max(g.fw/C.w,g.fh/C.h)*C.z,W=C.w*s,H=C.h*s;C.cx=(g.fw/2-(px-ix*W))/W;C.cy=(g.fh/2-(py-iy*H))/H;cropDraw()}
+function cropEnd(){const o=$('#mAsk');if(o&&o.classList.contains('crop'))o.remove();CROP=null}
+async function radPick(f){if(!USER||!sb||!sb.storage||RADBUSY)return;if(f.type&&!/^image\//.test(f.type)){toast('Bitte ein Foto wählen.');return}
+ let c0;try{c0=await radLoad(f)}catch(e){console.error(e);toast('Das Foto ließ sich nicht öffnen. Bitte ein anderes wählen.',5000);return}
+ askEnd('back');const o=document.createElement('div');o.id='mAsk';o.className='ask crop';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','askT');
+ o.innerHTML='<div class="askb"><p id="askT">Ausschnitt wählen</p><div class="radcrop" id="cropF" aria-label="Foto verschieben"></div><input type="range" id="cropZ" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><small class="crophint">Foto ziehen zum Verschieben, Regler oder zwei Finger zum Zoomen</small><button type="button" class="btn primary" data-act="rad-crop">Übernehmen</button><button type="button" class="btn ghost" data-act="rad-crop-x">Abbrechen</button></div>';
+ document.body.appendChild(o);const fr=o.querySelector('#cropF');c0.className='cropimg';fr.appendChild(c0);
+ CROP={c0,cv:c0,fr,w:c0.width,h:c0.height,z:1,cx:.5,cy:.5,P:new Map()};cropDraw();
+ const P=CROP.P;let last=null;
+ const two=()=>{const [a,b]=[...P.values()],r=fr.getBoundingClientRect();return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2-r.left,y:(a.y+b.y)/2-r.top}};
+ fr.addEventListener('pointerdown',e=>{if(!CROP)return;try{fr.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});last=P.size===2?{...two(),z:CROP.z}:null;e.preventDefault()});
+ fr.addEventListener('pointermove',e=>{if(!CROP||!P.has(e.pointerId))return;const p=P.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(P.size===1){const g=cropGeo();CROP.cx-=dx/g.W;CROP.cy-=dy/g.H;cropDraw()}else if(P.size===2&&last){const t=two();cropZoom(last.z*t.d/last.d,t.x,t.y)}e.preventDefault()});
+ const up=e=>{P.delete(e.pointerId);last=P.size===2?{...two(),z:CROP&&CROP.z}:null};fr.addEventListener('pointerup',up);fr.addEventListener('pointercancel',up);
+ fr.addEventListener('wheel',e=>{e.preventDefault();const r=fr.getBoundingClientRect();cropZoom(CROP.z*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ o.querySelector('#cropZ').addEventListener('input',e=>cropZoom(+e.target.value));
+ o.addEventListener('click',e=>{if(e.target===o)cropEnd()});o.querySelector('.btn.primary').focus({preventScroll:true})}
+function cropRect(){const g=cropGeo();return {x:-g.ox/g.s,y:-g.oy/g.s,w:g.fw/g.s,h:g.fh/g.s}}
+async function radCrop(){if(!CROP)return;const c0=CROP.c0,r=cropRect();cropEnd();await radUpload(c0,r)}
+async function radUpload(c0,r){if(!USER||!sb||!sb.storage||RADBUSY)return;
  const u=USER.id;RADBUSY=1;radShow();
- try{let b;try{b=await radShrink(f)}catch(e){throw new Error('img')}
-  const r=await sb.storage.from('rad').upload(radPath(),b,{upsert:true,contentType:'image/jpeg',cacheControl:'60'});if(r.error)throw r.error;
+ try{let b;try{b=await radEncode(c0,r)}catch(e){throw new Error('img')}
+  const x=await sb.storage.from('rad').upload(radPath(),b,{upsert:true,contentType:'image/jpeg',cacheControl:'60'});if(x.error)throw x.error;
   if(USER&&USER.id===u){RAD={u,d:await radUrl(new Blob([b],{type:'image/jpeg'}))};radSave();toast('Foto gespeichert.')}}
  catch(e){console.error(e);toast(e&&e.message==='img'?'Das Foto ließ sich nicht öffnen. Bitte ein anderes wählen.':'Foto konnte nicht gespeichert werden. Bitte später noch einmal versuchen.',5000)}
  finally{RADBUSY=0;radShow()}}
@@ -1934,7 +1967,7 @@ let ASK=null;
 function askSave(title){return new Promise(res=>{askEnd('back');const o=document.createElement('div');o.id='mAsk';o.className='ask';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','askT');
  o.innerHTML=`<div class="askb"><p id="askT">${esc(title)}</p><button type="button" class="btn primary" data-act="ask" data-v="save">Speichern</button><button type="button" class="btn danger" data-act="ask" data-v="drop">Verwerfen</button><button type="button" class="btn ghost" data-act="ask" data-v="back">Weiter bearbeiten</button></div>`;
  o.addEventListener('click',e=>{if(e.target===o)askEnd('back')});document.body.appendChild(o);ASK=res;o.querySelector('.btn.primary').focus({preventScroll:true})})}
-function askEnd(v){const o=$('#mAsk');if(o)o.remove();const r=ASK;ASK=null;if(r)r(v)}
+function askEnd(v){const o=$('#mAsk');if(o)o.remove();CROP=null;const r=ASK;ASK=null;if(r)r(v)}
 async function wizCancel(){if(W&&W.dirty){const v=await askSave('Änderungen an der Reise speichern?');if(v==='save'){wizSave();return}if(v!=='drop')return}closeM('mWiz');W=null}
 async function dayCancel(){if(D&&D.dirty){const v=await askSave('Änderungen an diesem Tag speichern?');if(v==='save'){daySave();return}if(v!=='drop')return}closeM('mDay');D=null}
 function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.test(a))D.dirty=1;
@@ -1943,7 +1976,7 @@ function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.t
  case 'new':wizOpen('new');break;case 'edit':if(t)wizOpen('edit');break;case 'done':{const i=+el.dataset.i,dt=t&&dayDate(t,i);if(dt&&dt>todayIso()&&!t.days[i].done){toast(`Hochladen geht erst ab dem Etappentag (${wdOf(dt).slice(0,2)} ${dShort(dt)}).`);break}gdOpen(i);break}case 'gd-cancel':gdCancel();break;case 'gd-who':GD.who=el.dataset.v;gdStInit();gdRender();break;case 'gd-st':GD.st=el.dataset.v==='auto'?'':el.dataset.v;gdStamp();break;case 'gd-komoot':GD.mode=GD.mode==='komoot'?null:'komoot';gdRender();if(GD.mode)$('#gdLink').focus();break;case 'gd-hand':GD.mode=GD.mode==='hand'?null:'hand';GD.dirty=false;gdRender();if(GD.mode)$('#gdKm').focus();break;case 'gd-save':gdHand();break;case 'gd-kload':gdKomoot();break;case 'gd-gpx':$('#fileDone').click();break;case 'gd-del':gdDel();break;case 'fin':finOpen();break;case 'fin-save':finSave();break;case 'fin-cancel':finCancel();break;case 'start':if(t){wizOpen('edit');setTimeout(()=>{const n=$('#wNotes');if(n){n.focus({preventScroll:true});n.scrollIntoView({block:'center'})}},60)}break;
  case 'ask':askEnd(el.dataset.v);break;
  case 'rad-add':$('#fileRad').click();break;case 'rad-menu':radMenu();break;
- case 'rad-new':askEnd('back');$('#fileRad').click();break;case 'rad-del':askEnd('back');radRemove();break;
+ case 'rad-new':askEnd('back');$('#fileRad').click();break;case 'rad-del':askEnd('back');radRemove();break;case 'rad-crop':radCrop();break;case 'rad-crop-x':cropEnd();break;
  case 'w-cancel':wizCancel();break;case 'w-next':wizNext();break;case 'w-back':wizRead();W.step--;wizRender();break;case 'w-save':wizSave();break;case 'w-import':wizImport();break;case 'w-gpx':wizRead();$('#fileGpx').click();break;
  case 'w-add':wizRead();W.t.days.push(newDay(el.dataset.type));frameDays(W.t);wizRender();break;
  case 'w-del':wizRead();W.t.days.splice(+el.dataset.i,1);wizRender();break;
@@ -1987,7 +2020,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('#ridge [data-rk]
  const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='A')return;if(e.target.closest('a')&&el.classList.contains('day'))return;
  if(e.target.closest('a,input[type=checkbox]')&&el.dataset.act==='day')return;e.preventDefault();try{act(el.dataset.act,el)}catch(err){console.error(err);toast('Fehler: '+err.message,6000)}});
 document.addEventListener('change',e=>{if(e.target.id==='fileImp'&&e.target.files[0]){importJSON(e.target.files[0]);e.target.value=''}
- else if(e.target.id==='fileRad'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';radUpload(f)}
+ else if(e.target.id==='fileRad'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';radPick(f)}
  else if(e.target.id==='filePack'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';packImport(f)}
  else if(e.target.dataset&&(e.target.dataset.pkvar||e.target.dataset.pktent)&&cur())packSel(cur(),e.target)
  else if(e.target.id==='ptBike'){const T=myT();if(T){const b=num(e.target.value);tplSet(Object.assign({},T,{bike:b&&b>0?b:null}));ptRender();packRefresh()}}
@@ -2022,7 +2055,7 @@ async function addrRun(card){if(!D||!document.body.contains(card))return;const q
 document.addEventListener('focusin',e=>{const el=e.target;if(!el.getBoundingClientRect||el.closest('.tabs,.top,.modal'))return;requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),tb=document.querySelector('.tabs'),hd=document.querySelector('.top');
  const lo=tb?tb.getBoundingClientRect().top-8:innerHeight,hi=hd?hd.getBoundingClientRect().bottom+8:0;if(r.bottom>lo)scrollBy({top:r.bottom-lo,behavior:'instant'});else if(r.top<hi)scrollBy({top:r.top-hi,behavior:'instant'})})});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-act][role=button]:not(button)')){e.preventDefault();try{act(e.target.dataset.act,e.target)}catch(err){console.error(err);toast('Fehler: '+err.message,6000)}return}
- if(e.key==='Escape'&&$('#mAsk')){askEnd('back');return}
+ if(e.key==='Escape'&&$('#mAsk')){if(CROP)cropEnd();else askEnd('back');return}
  if(e.key==='Escape'&&$('#pMenu')){pmClose();$('#tName').focus();return}
  if(e.key==='Escape'&&!$('#mDone').hidden){gdCancel();return}
  if(e.key==='Escape'&&!$('#mFin').hidden){finCancel();return}
