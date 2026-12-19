@@ -41,6 +41,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  pg=await mk(true,null);await pg.waitForFunction(()=>document.querySelector('#rail .day.pack')&&document.querySelector('#rail .day.start'));
  chk('Startkarte aktiv: Grat sichtbar, kein Foto-Platz',await vis(pg,'#rwrap')&&!(await vis(pg,'#radph')));
  await toPack(pg);
+ {const hw=await pg.evaluate(()=>[$('#radph .radadd').getBoundingClientRect().width,$('#rail .day.pack').offsetWidth,$('#tour').style.cssText]);chk('Hinweis zum Hinzufügen ebenso breit wie die Karte',Math.abs(hw[0]-hw[1])<=1,hw)}
  chk('Packliste aktiv: Grat weg, an seiner Stelle „Foto von deinem Rad hinzufügen“',!(await vis(pg,'#rwrap'))&&await vis(pg,'#radph .radadd')&&/Foto von deinem Rad hinzufügen/.test(await pg.textContent('#radph')));
  chk('Ohne Foto in der Cloud: nur der eigene Pfad wurde angefragt',db.paths.length>0&&db.paths.every(p=>p==='u1/rad.jpg'),db.paths);
 
@@ -55,7 +56,10 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const dim=await pg.evaluate(()=>{const i=$('#radph img');return [i.naturalWidth,i.naturalHeight]});chk('Längste Seite höchstens 1200 px, Seitenverhältnis bleibt',dim[0]===1200&&dim[1]===800,dim);
  chk('Keine Metadaten (kein Exif-Block) im gespeicherten Foto',!raw.includes(Buffer.from('Exif')));
  chk('Kopie auf dem Gerät gespeichert',await pg.evaluate(()=>{const r=JSON.parse(localStorage.getItem(LS+'-rad'));return r.u==='u1'&&/^data:image\/jpeg;base64,/.test(r.d)}));
- chk('Foto füllt den Platz des Grats',await pg.evaluate(()=>{const r=$('#radph img').getBoundingClientRect();return r.height>100&&r.height<=201}));
+ const wd=await pg.evaluate(()=>{const r=$('#radph img').getBoundingClientRect(),c=$('#rail .day.pack').getBoundingClientRect();return [Math.round(r.width),Math.round(c.width),Math.round(r.left),Math.round(c.left),Math.round(r.height)]});
+ chk('Foto so breit wie die Packlistenkarte darunter, bündig (8.30)',Math.abs(wd[0]-wd[1])<=1&&Math.abs(wd[2]-wd[3])<=1&&wd[4]>100,wd);
+ const wp=await pg.evaluate(async()=>{const c=$('#rail .day.pack');c.style.flexBasis='70%';dispatchEvent(new Event('resize'));await new Promise(r=>requestAnimationFrame(r));const w=[Math.round($('#radph img').getBoundingClientRect().width),Math.round(c.getBoundingClientRect().width)];c.style.flexBasis='';dispatchEvent(new Event('resize'));return w});
+ chk('Ändert sich die Kartenbreite, passt sich das Foto an',Math.abs(wp[0]-wp[1])<=1,wp);
  await pg.evaluate(()=>railEnd(false));await pg.waitForFunction(()=>!PON);chk('Zurück zur Startkarte: Grat wieder da, Foto ausgeblendet',await vis(pg,'#rwrap')&&!(await vis(pg,'#radph')));
  await toPack(pg);chk('Wieder zur Packliste: Foto erscheint ohne neues Laden',await vis(pg,'#radph .radimg img'));
 
