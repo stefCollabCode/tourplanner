@@ -260,3 +260,23 @@ grant select on public.trips_history to authenticated;
 -- Geänderte Reise auf Stand HID zurücksetzen (der jetzige Stand landet dabei selbst im Verlauf):
 --   update public.trips set data = (select data from public.trips_history where hid = HID) where id = 'REISE-ID';
 -- Gelöschte Reise zurückholen: das Wiederherstellungs-Skript schreibt Claude bei Bedarf (Besitz, Mitglieder).
+
+-- ---------- Foto des eigenen Rads (8.29) ----------
+-- Privater Speicher „rad“: je Person ein Ordner mit ihrer Nutzer-ID (rad/<user-id>/rad.jpg), höchstens 512 KB, nur JPEG/WebP.
+-- Jede Person darf nur ihr eigenes Foto lesen, hochladen, ersetzen und löschen.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('rad', 'rad', false, 524288, array['image/jpeg','image/webp'])
+on conflict (id) do update set public = false, file_size_limit = 524288, allowed_mime_types = array['image/jpeg','image/webp'];
+drop policy if exists "rad lesen eigenes" on storage.objects;
+drop policy if exists "rad hochladen eigenes" on storage.objects;
+drop policy if exists "rad ersetzen eigenes" on storage.objects;
+drop policy if exists "rad loeschen eigenes" on storage.objects;
+create policy "rad lesen eigenes" on storage.objects for select to authenticated
+  using (bucket_id = 'rad' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "rad hochladen eigenes" on storage.objects for insert to authenticated
+  with check (bucket_id = 'rad' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "rad ersetzen eigenes" on storage.objects for update to authenticated
+  using (bucket_id = 'rad' and (storage.foldername(name))[1] = (select auth.uid())::text)
+  with check (bucket_id = 'rad' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "rad loeschen eigenes" on storage.objects for delete to authenticated
+  using (bucket_id = 'rad' and (storage.foldername(name))[1] = (select auth.uid())::text);
