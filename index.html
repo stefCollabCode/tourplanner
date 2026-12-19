@@ -448,7 +448,7 @@ details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.31 „Radfoto-Ausschnitt, Kartenleiste springt nicht“ · 19.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.32 „Packliste privat, jedes Stück abhaken“ · 19.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -529,7 +529,10 @@ function fixPI(x){if(!pObj(x))return null;const t=sStr(x.t,80).trim();if(!t)retu
  const o={id:sId(x.id),t,c:sStr(x.c,40).trim()||'Sonstiges',m:sOne(x.m,['b','c','u'],'b'),n:Math.min(99,Math.max(1,Math.round(sNum(x.n)||1)))},g=gIn(x.g);if(g!=null)o.g=g;if(x.sh)o.sh=1;
  if(Array.isArray(x.v)){const V=x.v.slice(0,8).map(fixPV).filter(Boolean);if(V.length)o.v=V}return o}
 function fixPackT(o){if(!pObj(o))return null;const ids=new Set(),items=(Array.isArray(o.items)?o.items:[]).slice(0,800).map(fixPI).filter(Boolean);
- items.forEach(x=>{while(ids.has(x.id))x.id=uid();ids.add(x.id)});const r={items},b=sNum(o.bike);if(b!=null&&b>0&&b<100)r.bike=Math.round(b*100)/100;return r}
+ items.forEach(x=>{while(ids.has(x.id))x.id=uid();ids.add(x.id)});const r={items},b=sNum(o.bike);if(b!=null&&b>0&&b<100)r.bike=Math.round(b*100)/100;
+ /* ta = Ergänzungen „nur diese Reise“ je Reise-ID (8.32: privat in der Vorlage statt in der Reise) */
+ if(pObj(o.ta)){const ta={};let n=0;for(const [k,v] of Object.entries(o.ta)){if(!ID_RE.test(k)||!Array.isArray(v)||n>=200)continue;const L=v.slice(0,300).map(fixPI).filter(Boolean).map(x=>{delete x.v;delete x.sh;return x});if(L.length){ta[k]=L;n++}}if(n)r.ta=ta}
+ return r}
 const pFlags=o=>{if(!pObj(o))return null;const r={};let n=0;for(const k of Object.keys(o))if(ID_RE.test(k)&&o[k]&&n<3000){r[k]=1;n++}return n?r:null};
 function fixSH(x){if(!pObj(x))return null;const t=sStr(x.t,80).trim();if(!t)return null;const o={id:sId(x.id),t},g=gIn(x.g);if(g!=null)o.g=g;const w=sStr(x.who,200).trim().toLowerCase();if(w)o.who=w;if(x.ok)o.ok=1;return o}
 function fixTP(o){const r={};if(!pObj(o))return r;for(const [k,v] of Object.entries(o)){if(!k||k.length>200||!pObj(v))continue;
@@ -539,6 +542,7 @@ function fixTP(o){const r={};if(!pObj(o))return r;for(const [k,v] of Object.entr
  const e={};if(v.mode==='c'||v.mode==='u')e.mode=v.mode;const ok=pFlags(v.ok);if(ok)e.ok=ok;
  if(pObj(v.var)){const va={};for(const [a,b] of Object.entries(v.var))if(ID_RE.test(a)&&ID_RE.test(String(b)))va[a]=String(b);if(Object.keys(va).length)e.var=va}
  const add=(Array.isArray(v.add)?v.add:[]).slice(0,300).map(fixPI).filter(Boolean).map(x=>{delete x.v;delete x.sh;return x});if(add.length)e.add=add;
+ if(pObj(v.s)){const q={};for(const f of ['n','k','w','p'])q[f]=Math.max(0,Math.min(1e7,Math.round(+v.s[f]||0)));if(q.k<=q.n&&q.p<=q.w)e.s=q}
  if(Object.keys(e).length)r[k.toLowerCase()]=e}return r}
 let S=load();
 function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArray(s.trips)){s.trips=s.trips.map(fixTrip);s.sync=fixSync(s.sync);if(s.prefs&&typeof s.prefs==='object'){const p=s.prefs;s.prefs={persons:sNum(p.persons),rooms:sNum(p.rooms),tent:!!p.tent,tents:sNum(p.tents),go:sTime(p.go)}}else delete s.prefs;if(EXAMPLE)s.trips.forEach(t=>t.days.forEach(d=>{const e=d.tour&&!d.alt&&EXAMPLE.days.find(x=>x.tour===d.tour);if(e){d.alt=e.alt;d.ll=e.ll}}));if(!s.trips.find(t=>t.id===s.active))s.active=s.trips[0]?.id||null;return s}}catch(e){}
@@ -1451,7 +1455,7 @@ async function cloudLogout(){if(!sb)return;const b=$('#aBody .btn.danger');if(b)
  await CQ;try{await cloudPush()}catch(e){cloudErr(e)}
  const open=S.trips.filter(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h);
  if(open.length&&!confirm(`${open.length} Reise(n) mit Änderungen sind noch nicht in der Cloud (keine Verbindung?). Beim Abmelden gehen diese Änderungen verloren. Trotzdem abmelden?`)){if(b)b.disabled=false;return}
- S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};NEU={};newDot();BASE={};try{localStorage.removeItem(BASEK)}catch(e){}PK=null;PACKS={};PON=false;pkSave();RAD=null;RADPULLED='';radSave();delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
+ S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};NEU={};newDot();BASE={};try{localStorage.removeItem(BASEK)}catch(e){}PK=null;PON=false;pkSave();RAD=null;RADPULLED='';radSave();delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
  await sb.auth.signOut().catch(()=>{});USER=null;setSt('off');closeM('mAuth');render();toast('Abgemeldet. Reisen aus der Cloud wurden von diesem Gerät entfernt.',5000)}
 async function delTrip(t){if(!t)return;const m=S.sync[t.id],remote=USER&&m&&m.remote,member=isMember(t);
  if(!confirm(member?`Reise „${t.name}“ verlassen? Du siehst sie danach nicht mehr; die anderen behalten sie.`:remote?`Reise „${t.name}“ für alle löschen? Auch Mitfahrende verlieren den Zugriff.`:`Reise „${t.name}“ wirklich löschen?\n\nTipp: Vorher unter Konto › Sicherung alle Reisen als Datei sichern.`))return;
@@ -1591,7 +1595,7 @@ async function profPull(){if(!USER||!sb)return;try{const before=JSON.stringify(P
  if(!p.error){p.data.forEach(r=>{if(r.id===USER.id&&PROF[r.id]&&PROF[r.id].d)return;PROF[r.id]={e:r.email,f:r.fig,n:fixNick(r.nick)}});savePROF();if(PROF[USER.id]&&PROF[USER.id].d)await figPush()}
  if(!mm.error)newCheck(mm.data);
  /* Spitznamen und Figuren stehen auch auf den Karten (Zielkarte, Reisetage): bei Änderung alles neu zeichnen */
- const pc=await packPull().catch(e=>{console.error(e);return false});
+ const pc=await packPull().catch(e=>{console.error(e);return false});if(pc)pSumSync(cur());
  if(RADPULLED!==USER.id){RADPULLED=USER.id;radPull().catch(e=>console.error(e))}
  if(pc||JSON.stringify(PROF)!==before)render();pagesRender()}catch(e){console.error(e)}}
 /* Neue Einladungen: pro Gerät gemerkt. Beim ersten Mal gelten nur Einladungen der letzten 14 Tage als neu. */
@@ -1617,20 +1621,26 @@ const PMODEL={c:'Camping',u:'Unterkunft'},PML={b:'Beide',c:'Camping',u:'Unterkun
 /* Startvorlage (bereinigt aus der Packliste der Gruppe): [Kategorie,[Name | [Name, Merkmale (c/u, s = gemeinsam, Anzahl), Varianten [Name, Gramm | Teile]]]] */
 const PSTART=[["Taschen",["Lenkertasche (klein)","Lenkerrolle","Halterung Lenkerrolle","Oberrohrtasche","Rahmentasche","Satteltasche","Gepäckträger","Gepäckträgertaschen","Gabeltaschen","Packsäcke",["Pouch","2"],"Bauchtasche","Minirucksack","Kleine Beutel (Kabel, Geld, Radcomputer)"]],["Ausrüstung",["Fahrradschloss","Frontlicht",["Rücklicht","",[["Leyzine",79],["Sigma",25],["B’TWIN",12]]],"Lichtschalter",["Kopflampe","c"],"Kamerahalterung","Aero-Aufsatz (Zeitfahrlenker)",["Sitzmatte","c"],["Isomatte","c"],["Pumpe für Isomatte","c"],["Kissen","c"],["Schlafsack","c"],["Inlett (Seide)","c"],["Zelt","cs",[["MSR",[["Außenzelt inkl. Sack",582],["Innenzelt inkl. Sack",551],["Zeltstangen inkl. Sack",390],["Zeltplane (Unterlage)",287],["Heringe inkl. Sack",145]]],["Durston X-Dome 2",[["Außenzelt",500],["Außenzelt-Sack",15],["Innenzelt",420],["Innenzelt-Sack",32],["Zeltstangen inkl. Sack",337],["Abspannseile inkl. Sack",35],["Heringe inkl. Sack",188],["Unterlegplane",145]]]]],["Hammer","cs"]]],["Küche",[["Becher, Teller, Topf","c"],["Besteck","c"],["Geschirrtuch","c"],["Spülmittel & Schwamm","c"],["Feuerzeug","c"],["Kocher","cs"],["Gaskartusche","cs"],["Wasserfilter","cs"],["Schneidebrett","c"],["Müllbeutel","c"],["Mückenspirale","c"]]],["Nahrung",[["Wasserflasche","2"],"Kekse","Fruchtgummi","Riegel","Gels",["Kaffee","c"],["Nudeln, Couscous, Reis","c"],["Tomatensauce / Pesto","c"],["Brot","c"],["Salz, Pfeffer, Kräuter","c"]]],["Radkleidung",["Helm","Sonnenbrille mit Etui","Cap","Mütze (dünn)","Insektennetz","Handschuhe kurz","Handschuhe lang",["Radhose kurz","2"],"Radhose kurz, warm","Radhose lang","Armlinge","Beinlinge",["Radsocken","2"],"Radsocken dick",["Trikot kurz","2"],"Trikot lang","Gilet","Windjacke","Radjacke",["Unterhemd kurz","2"],"Unterhemd lang",["Top","2"],"Sport-BH","Radschuhe"]],["Freizeitkleidung",[["Unterhose","2"],"BH",["Socken","3"],["T-Shirt","2"],"Ärmelloses Shirt","Lange Hose","Kurze Hose","Hemd","Schlafhose","Schlaf-T-Shirt","Lange Unterhose","Pullover","Daunenjacke","Schuhe","Badesachen","Badelatschen"]],["Regensachen",["Regenjacke","Regenhose","Überschuhe","Regenhandschuhe","Regenmütze / Helmüberzug"]],["Werkzeug",[["Luftpumpe","s"],"Multitool mit Nippelspanner","Kettenöl","Reifenheber",["Drehmomentschlüssel","s"],"Einmalhandschuhe"]],["Ersatzteile",["Flickzeug","Kettenschloss","Schaltauge","Schlauch",["Flicken für Isomatte, Zelt, Schlafsack","c"]]],["Elektronik",["Handy","Radcomputer","Action-Cam inkl. Akku, Hülle, Windschutz","Speicherkarten & Ersatzakkus","Ladegerät Kamera-Akkus","Kamerastick","Netzteil (für alle Geräte)","Ladekabel (USB-C, Handy, Kamera)","Ladekabel Schaltung",["Powerbank","",[["groß",331],["klein",197]]],"Solarpanel","Steckdosenadapter"]],["Erste Hilfe",[["Erste-Hilfe-Set","s"],"Schmerztabletten","Persönliche Medikamente","Zeckenkarte","Mückenspray","Mückenstift & Batterien","Taschenmesser","Klappmesser","Taschentücher"]],["Hygiene",["Waschtasche","Zahnbürste","Zahnpasta","Rasierer & Rasierschaum","Gesichtscreme","Körpercreme","Handcreme","Deo","Sitzcreme","Lippenbalsam","Duschgel","Shampoo","Spülung","Sonnencreme","Kontaktlinsen & Flüssigkeit","Handtuch","Nagelknipser","Bürste","Feuchtes Toilettenpapier","Desinfektionstücher","Waschmittel-Blätter",["Wäscheleine & Klammern","cs"]]],["Papiere & Geld",["Ausweis","Kartenetui","Geldbörse / Bargeld","Kreditkarte","Auslandskrankenversicherung","Krankenversicherungskarte","BahnCard"]]];
 /* Eigene Vorlage: d = aktuell, b = Stand beim letzten Abgleich (Basis fürs Zusammenführen), dirty = noch nicht hochgeladen */
-const PKK=LS+'-pack';let PK=null,PACKS={},PKWARN=false,PON=false,PV={tab:'me'},PT={mode:'c',open:{}},PA=null,PI=null;
+const PKK=LS+'-pack';let PK=null,PKWARN=false,PON=false,PV={tab:'me'},PT={mode:'c',open:{}},PA=null,PI=null;
 try{PK=JSON.parse(localStorage.getItem(PKK)||'null');if(pObj(PK)){PK.d=fixPackT(PK.d);PK.b=fixPackT(PK.b);PK.u=sStr(PK.u,40)}else PK=null}catch(e){PK=null}
 const pkSave=()=>{try{if(PK)localStorage.setItem(PKK,JSON.stringify(PK));else localStorage.removeItem(PKK)}catch(e){}};
 const myT=()=>PK&&USER&&PK.u===USER.id?PK.d:null;
 function tplSet(d){if(!USER)return;if(!PK||PK.u!==USER.id)PK={u:USER.id,d:null,b:null};PK.d=fixPackT(d);PK.dirty=1;pkSave();cq(packPush)}
-async function packPush(){if(!USER||!sb||!PK||PK.u!==USER.id||!PK.dirty)return;const d=PK.d,r=await sb.from('profiles').upsert({id:USER.id,pack:d});
- if(r.error){if(/pack|profiles|PGRST20|42P01|42703/.test((r.error.code||'')+(r.error.message||''))){if(!PKWARN){PKWARN=true;toast('Deine Packliste ist auf diesem Gerät gespeichert. Damit sie auf deinen anderen Geräten und bei den Mitfahrenden erscheint, muss die Datenbank einmal aktualisiert werden (supabase/schema.sql, Abschnitt „Packliste“).',9000)}return}throw r.error}
+async function packPush(){if(!USER||!sb||!PK||PK.u!==USER.id||!PK.dirty)return;const d=PK.d,r=await sb.from('packs').upsert({id:USER.id,pack:d});
+ if(r.error){if(pkMiss(r.error)){if(!PKWARN){PKWARN=true;toast('Deine Packliste ist auf diesem Gerät gespeichert. Damit sie auf deinen anderen Geräten erscheint, muss die Datenbank einmal aktualisiert werden (supabase/schema.sql, Abschnitt „Packliste“).',9000)}return}throw r.error}
  if(PK.d===d){PK.b=d;delete PK.dirty;pkSave()}}
-/* Vorlagen laden (eigene und die der Mitfahrenden); eigene ungespeicherte Änderungen werden mit dem Stand aus der Cloud zusammengeführt */
-async function packPull(){if(!USER||!sb)return false;const r=await sb.from('profiles').select('id,pack');if(r.error||!Array.isArray(r.data))return false;
- const before=JSON.stringify([PK&&PK.d,PACKS]),P={};let mine=null;r.data.forEach(x=>{if(x.id===USER.id)mine=x.pack;else{const p=fixPackT(x.pack);if(p)P[x.id]=p}});PACKS=P;
+/* Vorlage laden (8.32: nur die eigene, Tabelle packs – lesen kann sie nur die Person selbst). Steht sie noch im Profil (vor 8.32),
+   wird sie von dort übernommen und in packs gespeichert. Eigene ungespeicherte Änderungen werden mit dem Stand aus der Cloud zusammengeführt. */
+const pkMiss=e=>/pack|profiles|PGRST20|42P01|42703/.test(((e&&e.code)||'')+((e&&e.message)||''));
+async function packPull(){if(!USER||!sb)return false;const u=USER.id,one=r=>!r.error&&Array.isArray(r.data)?r.data.find(x=>x&&x.id===u)||null:null;
+ const r=await sb.from('packs').select('id,pack').eq('id',u),miss=!!r.error&&pkMiss(r.error);if(r.error&&!miss)return false;
+ let mine=one(r),mig=false;mine=mine&&mine.pack;
+ if(!mine){const o=one(await sb.from('profiles').select('id,pack').eq('id',u));if(o&&o.pack){mine=o.pack;mig=!miss}}
+ if(!USER||USER.id!==u)return false;
+ const before=JSON.stringify(PK&&PK.d);
  if(!PK||PK.u!==USER.id)PK={u:USER.id,d:null,b:null};const rem=fixPackT(mine);
- if(PK.dirty){if(rem&&!jeq(rem,PK.b)){CLASH=0;NOBASE=!PK.b;PK.d=fixPackT(merge3(PK.b||undefined,PK.d,rem))}}else{PK.d=rem;PK.b=rem}
- pkSave();if(PK.dirty)await packPush();return JSON.stringify([PK.d,PACKS])!==before}
+ if(PK.dirty){if(rem&&!jeq(rem,PK.b)){CLASH=0;NOBASE=!PK.b;PK.d=fixPackT(merge3(PK.b||undefined,PK.d,rem))}}else{PK.d=rem;PK.b=rem;if(mig&&rem)PK.dirty=1}
+ pkSave();if(PK.dirty&&!miss)await packPush();return JSON.stringify(PK.d)!==before}
 function pStartTpl(){const items=[];PSTART.forEach(([c,L])=>L.forEach(e=>{const [t,f='',V]=Array.isArray(e)?e:[e];const x={id:uid(),t,c,m:/c/.test(f)?'c':/u/.test(f)?'u':'b',n:+(f.match(/\d+/)||[1])[0]};if(/s/.test(f))x.sh=1;
  if(V)x.v=V.map(([vt,w])=>Array.isArray(w)?{id:uid(),t:vt,p:w.map(([pt,pg])=>({id:uid(),t:pt,g:pg}))}:{id:uid(),t:vt,g:w});items.push(x)}));return {items}}
 /* Rechnen */
@@ -1639,19 +1649,28 @@ const pMode=(t,e)=>(e&&e.mode)||(t.tent?'c':'u');
 const pE=t=>(t.pack&&t.pack[meKey()])||{};
 const pTent=x=>!!(x.sh&&x.v&&x.v.some(v=>v.p));
 const vW=v=>v.p?v.p.reduce((a,p)=>a+(p.g||0),0):v.g||0;
-const vOf=(x,e)=>x.v?(x.v.find(v=>v.id===((e||{}).var||{})[x.id])||x.v[0]):null;
+const vOf=(x,e)=>x.v?(x.v.find(v=>v.id===((e||{}).var||{})[x.bid||x.id])||x.v[0]):null;
 const iW=(x,e)=>{const v=vOf(x,e);return v?vW(v)*(v.p?1:x.n):(x.g||0)*x.n};
 const gTxt=g=>g>=1000?nf(g/1000,2)+' kg':nf(g)+' g',kgTxt=g=>nf(g/1000,1)+' kg';
 /* Eigene Liste dieser Reise: Vorlage passend zur Art (ohne gemeinsame Sachen) und Ergänzungen nur für diese Reise */
-const pMine=(t,T,e)=>(T?T.items:[]).filter(x=>!x.sh&&(x.m==='b'||x.m===pMode(t,e))).concat((e.add||[]).map(x=>Object.assign({},x,{trip:1})));
+const pTA=(t,T)=>((T&&T.ta)||{})[t.id]||[];
+const pMine=(t,T,e)=>(T?T.items:[]).filter(x=>!x.sh&&(x.m==='b'||x.m===pMode(t,e))).concat(pTA(t,T).concat(T?(e.add||[]).filter(x=>!pTA(t,T).some(y=>y.id===x.id)):[]).map(x=>Object.assign({},x,{trip:1}))).flatMap(pPieces);
+/* Ergänzungen dieser Reise ändern (liegen in der eigenen Vorlage, sieht niemand sonst) */
+function taSet(t,f){const T=myT()||{items:[]},ta=Object.assign({},T.ta),L=f((ta[t.id]||[]).slice());if(L.length)ta[t.id]=L;else delete ta[t.id];const d=Object.assign({},T,{ta});if(!Object.keys(ta).length)delete d.ta;tplSet(d)}
+/* 8.32: Anzahl über 1 → jedes Stück eine eigene Zeile mit eigenem Häkchen (Stück 1 behält die Kennung, weitere <id>_p2 …); Zelt-Varianten mit Teilen bleiben ein Eintrag */
+const pPid=(id,i)=>i?id.slice(0,36)+'_p'+(i+1):id;
+const pPieces=x=>!(x.n>1)||(x.v&&x.v.some(v=>v.p))?[x]:Array.from({length:x.n},(_,i)=>Object.assign({},x,{id:pPid(x.id,i),bid:x.id,n:1,pc:[i+1,x.n]}));
 const pSh=t=>(t.pack&&t.pack['*'])||{};
 /* Gewichte zählen nur, was abgehakt ist (8.25): pw = gepackt (eigene + getragene gemeinsame), psw = davon gemeinsam, bw = Fahrrad (eigener Eintrag RAD_ID, Gewicht aus der Vorlage) */
 const RAD_ID='rad_';
-function pStat(t,mail,T){const e=(t.pack||{})[mail]||{},L=pMine(t,T,e),ok=e.ok||{};let w=0,n=0,pw=0,psw=0,nog=0;L.forEach(x=>{const g=iW(x,e);w+=g;if(!g)nog++;if(ok[x.id]){n++;pw+=g}});
+function pStat(t,mail,T){const e=(t.pack||{})[mail]||{},S=!T&&e.s?e.s:null,L=S?[]:pMine(t,T,e),ok=e.ok||{};let w=0,n=0,pw=0,psw=0,nog=0;L.forEach(x=>{const g=iW(x,e);w+=g;if(!g)nog++;if(ok[x.id]){n++;pw+=g}});if(S){w=S.w;n=S.k;pw=S.p}
  const s=pSh(t);let sw=0,open=0;const mineSh=[];(s.items||[]).forEach(x=>{if(x.who===mail){sw+=x.g||0;if(x.ok){pw+=x.g||0;psw+=x.g||0}mineSh.push(x.t)}if(!x.who)open++});
  if(t.tent)(s.tents||[]).forEach(z=>{if(+z.id.slice(1)>tentsOf(t))return;zP(z).forEach(p=>{if(p.who===mail){sw+=p.g||0;if(p.ok){pw+=p.g||0;psw+=p.g||0}mineSh.push(p.t)}if(!p.who)open++})});
  const bike=T&&T.bike?Math.round(T.bike*1000):0,bok=!!(bike&&ok[RAD_ID]);if(bok)n++;
- return {e,L,n:L.length+(bike?1:0),ok:n,w,sw,pw,psw,nog,open,mineSh,bike,bok,bw:bok?bike:0}}
+ return {e,L,n:S?S.n:L.length+(bike?1:0),ok:n,w,sw,pw,psw,nog,open,mineSh,bike,bok,bw:bok?bike:0,has:!!(T||S)}}
+/* Stand für die Mitfahrenden (8.32): Die Vorlage bleibt privat; in der Reise steht unter dem eigenen Schlüssel nur s = {n Gegenstände, k abgehakt, w Gewicht der Liste, p davon gepackt} (Gramm, ohne gemeinsame Sachen) */
+function pSumOf(t){const st=pStat(t,meKey(),myT());return {n:st.n,k:st.ok,w:Math.round(st.w),p:Math.round(st.pw-st.psw)}}
+function pSumSync(t){if(!t||!USER||!myT())return;const A=pE(t).add;if(A){taSet(t,L=>L.concat(A.filter(x=>!L.some(y=>y.id===x.id))));pEdit(t,e=>{delete e.add})}const v=pSumOf(t);if(!jeq(pE(t).s,v))pEdit(t,e=>{e.s=v})}
 function pEdit(t,f){t.pack=t.pack||{};const k=meKey(),e=t.pack[k]||(t.pack[k]={});f(e);
  for(const x of ['ok','var'])if(e[x]&&!Object.keys(e[x]).length)delete e[x];if(e.add&&!e.add.length)delete e.add;if(!Object.keys(e).length)delete t.pack[k];if(!Object.keys(t.pack).length)delete t.pack;save()}
 function pShared(t,f){t.pack=t.pack||{};const s=t.pack['*']||(t.pack['*']={});f(s);if(s.items&&!s.items.length)delete s.items;if(s.tents&&!s.tents.length)delete s.tents;if(!Object.keys(s).length)delete t.pack['*'];if(!Object.keys(t.pack).length)delete t.pack;save()}
@@ -1659,7 +1678,7 @@ function pShared(t,f){t.pack=t.pack||{};const s=t.pack['*']||(t.pack['*']={});f(
 function pSeed(t){const T=myT(),s=pSh(t);if(!T||s.seed)return;const m=pMode(t,pE(t)),L=T.items.filter(x=>x.sh&&!pTent(x)&&(x.m==='b'||x.m===m));
  pShared(t,s=>{s.seed=1;s.items=s.items||[];L.forEach(x=>{const id=pHash(x.t.toLowerCase());if(s.items.some(y=>y.id===id))return;const o={id,t:x.t},g=iW(x,{});if(g)o.g=g;s.items.push(o)})})}
 /* Zelte zur Auswahl: Varianten mit Teilen aus allen Vorlagen der Gruppe */
-function pTentOpts(){const m=new Map();[myT(),...Object.values(PACKS)].filter(Boolean).forEach(T=>T.items.filter(pTent).forEach(x=>x.v.filter(v=>v.p).forEach(v=>{if(!m.has(v.t))m.set(v.t,v)})));return [...m.values()]}
+function pTentOpts(){const m=new Map();[myT()].filter(Boolean).forEach(T=>T.items.filter(pTent).forEach(x=>x.v.filter(v=>v.p).forEach(v=>{if(!m.has(v.t))m.set(v.t,v)})));return [...m.values()]}
 /* Karte vor der Startkarte */
 function packCard(t){const T=myT(),st=pStat(t,meKey(),T),m=pMode(t,st.e),s=pSh(t);let b;
  if(!T)b=`<div class="dest">Noch keine Packliste</div><p class="from">Antippen und mit dem Vorschlag starten – du passt ihn an, er gilt dann für alle deine Reisen.</p>`;
@@ -1672,7 +1691,7 @@ function packCard(t){const T=myT(),st=pStat(t,meKey(),T),m=pMode(t,st.e),s=pSh(t
 /* Anzeige oben: nur Überschrift und gepacktes Gewicht (8.28); Stand, „mit Rad“ und Liste stehen auf der Karte bzw. im Blatt */
 function packReadout(t){const st=pStat(t,meKey(),myT());return {lbl:'Packliste · Dein Gepäck',big:nf(st.pw/1000,1)+'<sup>kg</sup>',side:''}}
 /* Karte und Anzeige oben nach einer Änderung auffrischen, ohne die Seite neu zu zeichnen */
-function packRefresh(){const t=cur(),c=$('#rail .day.pack');if(t&&c){const on=c.classList.contains('on');c.outerHTML=packCard(t);if(on)$('#rail .day.pack').classList.add('on')}if(t&&PON&&SEL==null)setSel(null);if(PG==='acct')acctRender()}
+function packRefresh(){const t=cur(),c=$('#rail .day.pack');pSumSync(t);if(t&&c){const on=c.classList.contains('on');c.outerHTML=packCard(t);if(on)$('#rail .day.pack').classList.add('on')}if(t&&PON&&SEL==null)setSel(null);if(PG==='acct')acctRender()}
 /* Foto des eigenen Rads (8.29): steht bei aktiver Packliste an der Stelle des Grats. Privater Speicher „rad“ in Supabase,
    Pfad <Nutzer-ID>/rad.jpg, nur die Person selbst darf lesen/schreiben (supabase/schema.sql). Vor dem Hochladen auf höchstens 1200 px
    verkleinert und als JPEG neu gespeichert – dabei fallen Ortsangaben und andere Metadaten weg. Kopie fürs Gerät in LS-rad. */
@@ -1754,23 +1773,23 @@ function pkMeHTML(t,T){const st=pStat(t,meKey(),T),e=st.e,m=pMode(t,e),ok=e.ok||
  else h+=`<p class="pk-hint">Dein Fahrrad fehlt noch: Gewicht in der Vorlage eintragen. <button type="button" class="lnk" data-act="pk-tpl">Vorlage bearbeiten</button></p>`;
  for(const c of pkCats(st.L)){const I=st.L.filter(x=>x.c===c),k=I.filter(x=>ok[x.id]).length;
   h+=`<div class="pk-grp"><div class="pk-gh"><p class="lbl">${esc(c)}</p><small>${k}/${I.length} · ${kgTxt(I.reduce((a,x)=>a+(ok[x.id]?iW(x,e):0),0))}</small></div><ul class="pk-list">`+I.map(x=>{const o=!!ok[x.id],w=iW(x,e),v=vOf(x,e);
-   return `<li class="${o?'ok':''}"><button type="button" class="pk-row" data-act="pk-ok" data-id="${esc(x.id)}" aria-pressed="${o}"><span class="pk-cb">${o?IK.check:''}</span><span class="pk-n">${esc(x.t)}${x.trip?' <small class="pk-q">· nur diese Reise</small>':''}</span></button>${x.v&&x.v.length>1?`<select class="pk-sel" data-pkvar="${esc(x.id)}" aria-label="Variante für ${esc(x.t)}">${x.v.map(y=>`<option value="${esc(y.id)}"${y===v?' selected':''}>${esc(y.t)}</option>`).join('')}</select>`:v?`<span class="pk-q">${esc(v.t)}</span>`:''}${x.n>1?`<span class="pk-q">${x.n}×</span>`:''}${w?`<span class="pk-w">${gTxt(w)}</span>`:''}${x.trip?`<button type="button" class="pk-x" data-act="pk-adel" data-id="${esc(x.id)}" aria-label="${esc(x.t)} entfernen">✕</button>`:''}</li>`}).join('')+
+   return `<li class="${o?'ok':''}"><button type="button" class="pk-row" data-act="pk-ok" data-id="${esc(x.id)}" aria-pressed="${o}"><span class="pk-cb">${o?IK.check:''}</span><span class="pk-n">${esc(x.t)}${x.pc?` <small class="pk-q">${x.pc[0]}/${x.pc[1]}</small>`:''}${x.trip?' <small class="pk-q">· nur diese Reise</small>':''}</span></button>${x.v&&x.v.length>1&&(!x.pc||x.pc[0]===1)?`<select class="pk-sel" data-pkvar="${esc(x.bid||x.id)}" aria-label="Variante für ${esc(x.t)}">${x.v.map(y=>`<option value="${esc(y.id)}"${y===v?' selected':''}>${esc(y.t)}</option>`).join('')}</select>`:v?`<span class="pk-q">${esc(v.t)}</span>`:''}${x.n>1?`<span class="pk-q">${x.n}×</span>`:''}${w?`<span class="pk-w">${gTxt(w)}</span>`:''}${x.trip&&(!x.pc||x.pc[0]===1)?`<button type="button" class="pk-x" data-act="pk-adel" data-id="${esc(x.bid||x.id)}" aria-label="${esc(x.t)} entfernen">✕</button>`:''}</li>`}).join('')+
    `<li class="pk-add"><button type="button" data-act="pk-add" data-c="${esc(c)}">+ Fehlt was?</button></li></ul></div>`}
  if(!st.L.length)h+=`<p class="pk-hint">In deiner Vorlage steht noch nichts für ${PMODEL[m]}.</p><div class="pk-tools"><button type="button" class="btn sm" data-act="pk-add" data-c="">+ Gegenstand</button></div>`;
- return h+`<div class="pk-tools"><button type="button" class="btn sm" data-act="pk-tpl">Vorlage bearbeiten</button>${st.ok?'<button type="button" class="btn sm" data-act="pk-reset">Häkchen zurücksetzen</button>':''}</div><p class="pk-hint">Deine Liste sehen die Mitfahrenden, ändern kannst nur du sie.</p>`}
+ return h+`<div class="pk-tools"><button type="button" class="btn sm" data-act="pk-tpl">Vorlage bearbeiten</button>${st.ok?'<button type="button" class="btn sm" data-act="pk-reset">Häkchen zurücksetzen</button>':''}</div><p class="pk-hint">Deine Liste und Vorlage siehst nur du. Mitfahrende sehen nur, wie viel du gepackt hast.</p>`}
 const pkWho=(w,a)=>{const me=meKey();return w===me?`<button type="button" class="pk-who me" ${a} aria-label="Trägst du – antippen zum Abgeben">Du</button>`:w?`<button type="button" class="pk-who" ${a} title="${esc(nameOfMail(w))}">${figHTML(figOfMail(w))}${esc(nameOfMail(w))}</button>`:`<button type="button" class="pk-who none" ${a}>Ich nehm’s</button>`};
 const pkShRow=(x,a,da)=>{const o=!!x.ok;return `<li class="${o?'ok':''}"><button type="button" class="pk-row" data-act="${a}" ${da} aria-pressed="${o}"><span class="pk-cb">${o?IK.check:''}</span><span class="pk-n">${esc(x.t)}</span></button>${x.g?`<span class="pk-w">${gTxt(x.g)}</span>`:''}${pkWho(x.who,`data-act="pk-who" ${da}`)}</li>`};
 function pkShHTML(t){const me=meKey(),s=pSh(t),C=crew(t,{}),mx=[];
- const P=C.map(m=>{const T=m===me?myT():PACKS[idOfMail(m)],st=pStat(t,m,T);return {m,T,st,tot:st.w+st.sw}});const max=Math.max(1,...P.map(p=>p.tot));
- let h=`<div class="pk-grp"><div class="pk-gh"><p class="lbl">Gewicht je Person</p><small>ganze Liste inkl. Gemeinsam</small></div><ul class="pk-bal">${P.map(p=>`<li><span class="pk-nm">${p.m===me?'<b>Du</b>':esc(nameOfMail(p.m))}</span><span class="pk-bb"><i style="width:${p.tot/max*100}%"></i><i class="s" style="width:${p.st.sw/max*100}%"></i></span><span class="pk-w">${p.T?kgTxt(p.tot):p.st.sw?kgTxt(p.st.sw)+'*':'–'}</span></li>`).join('')}</ul><p class="pk-hint">Dunkler Teil = gemeinsame Sachen.${P.some(p=>!p.T)?' * ohne eigene Packliste.':''}</p></div>`;
+ const P=C.map(m=>{const T=m===me?myT():null,st=pStat(t,m,T);return {m,T,st,tot:st.w+st.sw}});const max=Math.max(1,...P.map(p=>p.tot));
+ let h=`<div class="pk-grp"><div class="pk-gh"><p class="lbl">Gewicht je Person</p><small>ganze Liste inkl. Gemeinsam</small></div><ul class="pk-bal">${P.map(p=>`<li><span class="pk-nm">${p.m===me?'<b>Du</b>':esc(nameOfMail(p.m))}</span><span class="pk-bb"><i style="width:${p.tot/max*100}%"></i><i class="s" style="width:${p.st.sw/max*100}%"></i></span><span class="pk-w">${p.st.has?kgTxt(p.tot):p.st.sw?kgTxt(p.st.sw)+'*':'–'}</span></li>`).join('')}</ul><p class="pk-hint">Dunkler Teil = gemeinsame Sachen.${P.some(p=>!p.st.has)?' * ohne eigene Packliste.':''}</p></div>`;
  if(t.tent){const O=pTentOpts();for(let i=1;i<=tentsOf(t);i++){const z=(s.tents||[]).find(x=>x.id==='z'+i);
   h+=`<div class="pk-grp"><div class="pk-gh"><p class="lbl">Zelt ${i}</p><select class="pk-sel" data-pktent="z${i}" aria-label="Welches Zelt (Zelt ${i})"><option value="">– Zelt wählen –</option>${O.map(v=>`<option value="${esc(v.t)}"${z&&z.t===v.t?' selected':''}>${esc(v.t)} · ${gTxt(vW(v))}</option>`).join('')}${z&&!O.some(v=>v.t===z.t)?`<option selected value="${esc(z.t)}">${esc(z.t)}</option>`:''}</select></div>`+
-   (z?`<ul class="pk-list">${zP(z).map(p=>pkShRow(p,'pk-sok',`data-z="${z.id}" data-id="${esc(p.id)}"`)).join('')}</ul>`:`<p class="pk-hint">${O.length?'Wählt, welches Zelt mitkommt – dann verteilt ihr die Teile.':'In euren Packlisten steht noch kein Zelt mit Teilen (Vorlage › Zelt › Varianten).'}</p>`)+'</div>'}}
+   (z?`<ul class="pk-list">${zP(z).map(p=>pkShRow(p,'pk-sok',`data-z="${z.id}" data-id="${esc(p.id)}"`)).join('')}</ul>`:`<p class="pk-hint">${O.length?'Wählt, welches Zelt mitkommt – dann verteilt ihr die Teile.':'In deiner Vorlage steht kein Zelt mit Teilen (Vorlage › Zelt › Varianten). Wer das Zelt mitbringt, wählt es hier aus.'}</p>`)+'</div>'}}
  const I=s.items||[],open=I.filter(x=>!x.who).length;
  h+=`<div class="pk-grp"><div class="pk-gh"><p class="lbl">${t.tent?'Weitere':'Gemeinsame Sachen'}</p>${open?`<small class="pk-warn">${open} ohne Person</small>`:''}</div><ul class="pk-list">${I.map(x=>pkShRow(x,'pk-sok',`data-id="${esc(x.id)}"`).replace('</li>',`<button type="button" class="pk-x" data-act="pk-sdel" data-id="${esc(x.id)}" aria-label="${esc(x.t)} entfernen">✕</button></li>`)).join('')}<li class="pk-add"><button type="button" data-act="pk-add-sh">+ Gemeinsame Sache</button></li></ul>
  <p class="pk-hint">Wer etwas mitnimmt, tippt auf „Ich nehm’s“. Abhaken kann, wer es trägt.</p></div>`;return h}
 function pkOtHTML(t){const me=meKey(),O=crew(t,{}).filter(m=>m!==me);if(!O.length)return '<p class="pk-hint" style="margin-top:14px">Noch niemand eingeladen – Mitfahrende siehst du hier, sobald sie dabei sind.</p>';
- return `<p class="pk-hint" style="margin-top:12px">Nur zum Nachschauen – jede Person pflegt ihre Liste selbst.</p><ul class="pk-ppl">${O.map(m=>{const T=PACKS[idOfMail(m)],st=pStat(t,m,T);
+ return `<p class="pk-hint" style="margin-top:12px">Nur der Stand – die Listen selbst sieht jede Person nur für sich.</p><ul class="pk-ppl">${O.map(m=>{const st=pStat(t,m,null),T=st.has;
   return `<li>${figHTML(figOfMail(m))}<span><b>${esc(nameOfMail(m))}</b><small>${T?`${st.ok} von ${st.n} gepackt · ${kgTxt(st.pw)}`:'noch keine Packliste'}${st.mineSh.length?' · trägt '+esc(st.mineSh.join(', ')):''}</small>${T&&st.n?`<div class="pk-bar"><i style="width:${st.ok/st.n*100}%"></i></div>`:''}</span></li>`}).join('')}</ul>`}
 /* Ergänzen: „Fehlt was?“ (eigene Liste, wahlweise auch in die Vorlage) bzw. gemeinsame Sache */
 function paOpen(c,sh){PA={c:c||'',sh:!!sh,m:'b',tpl:true};$('#paTitle').textContent=sh?'Gemeinsame Sache':'Fehlt was?';$('#paSub').textContent=sh?'für die ganze Gruppe':'auf deiner Liste';paRender();openM('mPackAdd')}
@@ -1782,7 +1801,7 @@ function paRender(){const T=myT(),C=[...new Set(PCAT.concat(T?T.items.map(x=>x.c
  <p class="lbl" style="margin:10px 2px 6px">Gilt dort für</p>${pkSeg([['b','Beide'],['c','Camping'],['u','Unterkunft']],PA.m,'pa-m')}<p class="pk-hint">Ohne Häkchen nur für diese Reise.</p>`)}
 function paSave(){const t=cur();if(!t||!PA)return;const n=$('#paT'),v=n.value.trim();if(!v){n.classList.add('bad');n.focus();return}const g=gIn($('#paG').value);
  if(PA.sh){pShared(t,s=>{s.items=s.items||[];const o={id:uid(),t:v.slice(0,80)};if(g)o.g=g;s.items.push(o)})}
- else{const x=fixPI({id:uid(),t:v,c:$('#paC').value,n:$('#paN').value,g,m:PA.m});if($('#paTpl').checked){const T=myT()||{items:[]};tplSet(Object.assign({},T,{items:T.items.concat([x])}))}else pEdit(t,e=>{e.add=(e.add||[]).concat([x])})}
+ else{const x=fixPI({id:uid(),t:v,c:$('#paC').value,n:$('#paN').value,g,m:PA.m});if($('#paTpl').checked){const T=myT()||{items:[]};tplSet(Object.assign({},T,{items:T.items.concat([x])}))}else taSet(t,L=>L.concat([x]))}
  closeM('mPackAdd');PA=null;packRender();packRefresh();toast(`„${v}“ hinzugefügt.`)}
 /* Vorlage bearbeiten */
 function ptOpen(){if(!USER)return;ptRender();openM('mPackT')}
@@ -1829,7 +1848,7 @@ function packParse(txt){let j=null;try{j=JSON.parse(txt)}catch(e){}if(j)return f
   return {id:uid(),t:v(n),c:v(c),g:gw,n:v(a)||1,m:/camp/.test(mm)?'c':/unterk/.test(mm)?'u':'b',sh:/^(ja|x|1|yes)$/i.test(v(s))}})})}
 async function packImport(f){if(!USER)return;let txt='';try{txt=await f.text()}catch(e){}const d=packParse(txt);if(!d||!d.items.length){toast('Die Datei enthält keine Packliste.',5000);return}
  const T=myT();if(T&&T.items.length&&!confirm(`Deine Packliste (${T.items.length} Gegenstände) durch die aus der Datei (${d.items.length}) ersetzen?`))return;
- if(T){pKeepIds(T,d);if(d.bike==null&&T.bike)d.bike=T.bike}tplSet(d);ptRender();packRender();packRefresh();toast(`Packliste geladen: ${d.items.length} Gegenstände.`)}
+ if(T){pKeepIds(T,d);if(d.bike==null&&T.bike)d.bike=T.bike;if(T.ta)d.ta=T.ta}tplSet(d);ptRender();packRender();packRefresh();toast(`Packliste geladen: ${d.items.length} Gegenstände.`)}
 /* Beim Ersetzen der Vorlage: gleichnamige Gegenstände, Varianten und Teile behalten ihre bisherige Kennung (Häkchen in den Reisen hängen daran) */
 function pKeepIds(o,d){const nk=s=>String(s).trim().toLowerCase(),take=(A,B)=>{const M=new Map();(A||[]).forEach(x=>{if(!M.has(nk(x.t)))M.set(nk(x.t),x)});const used=new Set();(B||[]).forEach(x=>{const y=M.get(nk(x.t));if(y&&!used.has(y.id)){used.add(y.id);x.id=y.id;if(x.v||y.v)take(y.v,x.v);if(x.p||y.p)take(y.p,x.p)}})};take(o.items,d.items)}
 /* Auswahl im Blatt: Variante (eigene Liste) bzw. welches Zelt in Zelt n mitkommt. Teile-Kennungen enthalten Platz und Zeltname:
@@ -1848,7 +1867,7 @@ function packAct(a,el,t){switch(a){
  case 'pk-ok':if(t){const id=el.dataset.id;pEdit(t,e=>{e.ok=e.ok||{};if(e.ok[id])delete e.ok[id];else e.ok[id]=1});packRender();packRefresh()}return true;
  case 'pk-mode':if(t){const nm=el.dataset.v==='u'||el.dataset.v==='c'?el.dataset.v:null;if(!nm||pMode(t,pE(t))===nm)return true;pEdit(t,e=>{if(nm===(t.tent?'c':'u'))delete e.mode;else e.mode=nm});packRender();packRefresh()}return true;
  case 'pk-reset':if(t&&confirm('Alle deine Häkchen in dieser Reise entfernen?')){pEdit(t,e=>{delete e.ok});packRender();packRefresh()}return true;
- case 'pk-adel':if(t){const id=el.dataset.id;pEdit(t,e=>{e.add=(e.add||[]).filter(x=>x.id!==id);if(e.ok)delete e.ok[id]});packRender();packRefresh()}return true;
+ case 'pk-adel':if(t){const id=el.dataset.id,x=pTA(t,myT()).find(y=>y.id===id)||(pE(t).add||[]).find(y=>y.id===id);taSet(t,L=>L.filter(y=>y.id!==id));pEdit(t,e=>{if(e.add)e.add=e.add.filter(y=>y.id!==id);if(e.ok)for(let i=0;i<Math.max(1,x?x.n:1);i++)delete e.ok[pPid(id,i)]});packRender();packRefresh()}return true;
  case 'pk-add':paOpen(el.dataset.c,false);return true;case 'pk-add-sh':paOpen('',true);return true;case 'pa-cancel':closeM('mPackAdd');PA=null;return true;case 'pa-save':paSave();return true;
  case 'pa-m':if(PA){PA.m=el.dataset.v;el.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el))}return true;
  case 'pk-who':case 'pk-sok':case 'pk-sdel':if(!t)return true;{const me=meKey(),z=el.dataset.z,id=el.dataset.id,find=s=>z?((s.tents||[]).find(x=>x.id===z)||{p:[]}).p.find(p=>p.id===id):(s.items||[]).find(x=>x.id===id),x=find(pSh(t));if(!x)return true;

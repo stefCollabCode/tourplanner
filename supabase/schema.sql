@@ -194,6 +194,35 @@ alter table public.profiles drop constraint if exists profiles_pack_size;
 alter table public.profiles add constraint profiles_pack_size
   check (pack is null or (jsonb_typeof(pack) = 'object' and octet_length(pack::text) <= 300000));
 
+-- ---------- Packliste privat (Version 8.32) ----------
+-- Die Vorlage ist persönlich: Ab 8.32 liegt sie in einer eigenen Tabelle, die nur die Person selbst lesen und ändern kann.
+-- Mitfahrende sehen nur den Stand je Reise (trips.data → pack → <E-Mail> → s: Anzahl, abgehakt, Gewicht).
+-- Die Spalte profiles.pack (oben) wird danach nicht mehr benutzt und mit packliste/vorlage-privat-2-aufraeumen.sql geleert und entfernt.
+create table if not exists public.packs (
+  id          uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  pack        jsonb not null,
+  updated_at  timestamptz not null default now()
+);
+alter table public.packs drop constraint if exists packs_pack_size;
+alter table public.packs add constraint packs_pack_size
+  check (jsonb_typeof(pack) = 'object' and octet_length(pack::text) <= 300000);
+alter table public.packs enable row level security;
+drop policy if exists packs_select on public.packs;
+drop policy if exists packs_insert on public.packs;
+drop policy if exists packs_update on public.packs;
+drop policy if exists packs_delete on public.packs;
+create policy packs_select on public.packs for select to authenticated using (id = (select auth.uid()));
+create policy packs_insert on public.packs for insert to authenticated with check (id = (select auth.uid()));
+create policy packs_update on public.packs for update to authenticated using (id = (select auth.uid())) with check (id = (select auth.uid()));
+create policy packs_delete on public.packs for delete to authenticated using (id = (select auth.uid()));
+revoke all on public.packs from public, anon, authenticated;
+grant select, insert, update, delete on public.packs to authenticated;
+create or replace function public.packs_set() returns trigger language plpgsql set search_path = '' as $$
+begin new.updated_at := now(); return new; end $$;
+revoke execute on function public.packs_set() from public, anon, authenticated;
+drop trigger if exists packs_set on public.packs;
+create trigger packs_set before insert or update on public.packs for each row execute function public.packs_set();
+
 -- ---------- Verlauf der Reisen (Version 8.27) ----------
 -- Schutz vor Datenverlust: Bevor eine Reise geändert oder gelöscht wird, sichert die Datenbank den bisherigen Stand.
 -- Die App merkt davon nichts. Wiederherstellen geht per SQL (Beispiele ganz unten).

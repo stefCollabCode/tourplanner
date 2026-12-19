@@ -1,21 +1,26 @@
 /* Radpack-Test: packliste – Aufruf: node tests/packliste.test.js (Playwright + Chromium nötig)
    Packliste: eigene Karte vor der Startkarte (nur angemeldet), Vorlage im Profil (profiles.pack), Stand je Reise in trip.pack,
-   Camping/Unterkunft, Varianten, Zelte mit Teilen, gemeinsame Sachen, Ergänzen, Vorlage bearbeiten, Import, Zusammenführen, Sicherheit. */
+   Camping/Unterkunft, Varianten, Zelte mit Teilen, gemeinsame Sachen, Ergänzen, Vorlage bearbeiten, Import, Zusammenführen, Sicherheit.
+   8.32: Vorlage privat (Tabelle packs, nur eigene lesbar), Mitfahrende sehen nur den Stand s in der Reise, Übernahme aus profiles.pack. */
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
 const root=path.resolve(__dirname,'..'),FAKE=fs.readFileSync(path.join(__dirname,'lib','fake-sb.js'),'utf8');
 const me={id:'u1',email:'anna@example.org'};let ok=0,bad=0;const chk=(n,c,x)=>{if(c){ok++;console.log('✅',n)}else{bad++;console.log('❌',n,x===undefined?'':JSON.stringify(x))}};
 const iso=d=>new Date(Date.now()+d*864e5).toISOString().slice(0,10);
-const trip={id:'p1',name:'Packtour',start:iso(20),persons:2,tent:true,tents:1,days:[{id:'d0',type:'ride',from:'A',to:'B',km:50},{id:'d1',type:'ride',from:'B',to:'C',km:40},{id:'d2',type:'ride',from:'C',to:'D',km:60}]};
+const trip={id:'p1',name:'Packtour',start:iso(20),persons:2,tent:true,tents:1,pack:{'ben@example.org':{s:{n:10,k:4,w:3000,p:1200}}},days:[{id:'d0',type:'ride',from:'A',to:'B',km:50},{id:'d1',type:'ride',from:'B',to:'C',km:40},{id:'d2',type:'ride',from:'C',to:'D',km:60}]};
 const XSS='<img src=x onerror="window.__x=1">';
 const benPack={items:[{id:'b1',t:'Zelt',c:'Ausrüstung',m:'c',n:1,sh:1,v:[{id:'bv1',t:'Hilleberg',p:[{id:'bp1',t:'Außenzelt',g:900},{id:'bp2',t:'Gestänge '+XSS,g:400}]}]},
  {id:'b2',t:'Socken '+XSS,c:'Radkleidung',m:'b',n:2,g:40},{id:'b3',t:'Schlafsack',c:'Ausrüstung',m:'c',n:1,g:800}],bike:9.2};
-const db={trip:JSON.parse(JSON.stringify(trip)),ver:1,prof:{u1:{id:'u1',email:me.email,fig:null,nick:'Speiche',pack:null},u2:{id:'u2',email:'ben@example.org',fig:null,nick:'Ben',pack:benPack}},packUps:0};
+const db={trip:JSON.parse(JSON.stringify(trip)),ver:1,prof:{u1:{id:'u1',email:me.email,fig:null,nick:'Speiche',pack:null},u2:{id:'u2',email:'ben@example.org',fig:null,nick:'Ben',pack:null}},packs:{u2:{id:'u2',pack:benPack}},packUps:0,reads:[]};
 const handler=async s=>{const q=JSON.parse(s),out=(d,e=null)=>JSON.stringify({data:d,error:e});
  if(q.table==='trips'&&q.op==='select')return out([{id:'p1',data:db.trip,version:db.ver,owner:'u1'}]);
  if(q.table==='trips'&&q.op==='update'){db.trip=q.payload.data;db.ver++;return out([{version:db.ver}])}
  if(q.table==='trip_members'&&q.op==='select')return out([{trip_id:'p1',email:'ben@example.org',created_at:'2026-01-01T00:00:00Z',invited_by:'u1'}]);
- if(q.table==='profiles'&&q.op==='select'){const cols=(q.cols||'').split(',');return out(Object.values(db.prof).map(p=>Object.fromEntries(cols.map(c=>[c,p[c]]))))}
- if(q.table==='profiles'&&q.op==='upsert'){const p=q.payload;if(p.id!==q.user.id)return out(null,{message:'rls'});Object.assign(db.prof[p.id],p);if('pack' in p)db.packUps++;return out(null)}
+ /* packs wie in schema.sql: lesen und schreiben nur die eigene Zeile */
+ if(q.table==='packs'&&db.noPacks)return out(null,{code:'PGRST205',message:"Could not find the table 'public.packs' in the schema cache"});
+ if(q.table==='packs'&&q.op==='select'){db.reads.push('packs');return out(Object.values(db.packs).filter(x=>x.id===q.user.id))}
+ if(q.table==='packs'&&q.op==='upsert'){const p=q.payload;if(p.id!==q.user.id)return out(null,{message:'rls'});db.packs[p.id]=Object.assign({},p);db.packUps++;return out(null)}
+ if(q.table==='profiles'&&q.op==='select'){if(/pack/.test(q.cols||''))db.reads.push('profiles.pack');const cols=(q.cols||'').split(',');return out(Object.values(db.prof).map(p=>Object.fromEntries(cols.map(c=>[c,p[c]]))))}
+ if(q.table==='profiles'&&q.op==='upsert'){const p=q.payload;if(p.id!==q.user.id)return out(null,{message:'rls'});Object.assign(db.prof[p.id],p);if('pack' in p)db.profPackUps=(db.profPackUps||0)+1;return out(null)}
  return out(null)};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.join(root,u==='/'?'index.html':u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.end(d)})}).listen(8794,async()=>{
  const b=await chromium.launch();const errs=[];
@@ -46,7 +51,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await pg.click('#mPack [data-act="pk-start"]');await pg.waitForFunction(()=>myT()&&myT().items.length>100);
  await pg.waitForFunction(()=>true);await pg.waitForTimeout(100);
  const n=await pg.evaluate(()=>myT().items.length);chk('Vorschlag geladen (156 Gegenstände)',n===156,n);
- await pg.waitForFunction(()=>!PK.dirty);chk('Vorlage im Profil gespeichert (profiles.pack)',db.prof.u1.pack&&db.prof.u1.pack.items.length===156);
+ await pg.waitForFunction(()=>!PK.dirty);chk('Vorlage in der privaten Tabelle packs gespeichert, nicht im Profil',db.packs.u1&&db.packs.u1.pack.items.length===156&&!db.prof.u1.pack&&!db.profPackUps,{p:!!db.prof.u1.pack,u:db.profPackUps});
+ chk('Fremde Vorlage wird nicht geladen',await pg.evaluate(()=>typeof PACKS==='undefined'&&!JSON.stringify(localStorage).includes('Hilleberg')));
  const zelt=await pg.evaluate(()=>{const z=myT().items.find(x=>x.t==='Zelt');return z&&z.v.map(v=>[v.t,vW(v)])});
  chk('Zelt mit beiden Varianten und Teilgewichten',JSON.stringify(zelt)===JSON.stringify([['MSR',1955],['Durston X-Dome 2',1672]]),zelt);
 
@@ -77,12 +83,14 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await pg.click('#pkBody [data-act="pk-add"]');await pg.waitForSelector('#mPackAdd:not([hidden])');await pg.fill('#paT','Kabelbinder');await pg.fill('#paG','12');await pg.click('#mPackAdd [data-act="pa-save"]');
  await pg.waitForFunction(()=>myT().items.some(x=>x.t==='Kabelbinder'));chk('„Fehlt was?“ mit Häkchen landet in der Vorlage',true);
  await pg.click('#pkBody [data-act="pk-add"]');await pg.fill('#paT','Sonnencreme extra');await pg.uncheck('#paTpl');await pg.click('#mPackAdd [data-act="pa-save"]');
- await pg.waitForFunction(()=>(pE(cur()).add||[]).some(x=>x.t==='Sonnencreme extra'));
+ await pg.waitForFunction(()=>pTA(cur(),myT()).some(x=>x.t==='Sonnencreme extra'));
+ await pg.waitForFunction(()=>!PK.dirty);
+ chk('Ergänzung „nur diese Reise“ privat (in packs, nicht in der Reise)',db.packs.u1.pack.ta&&db.packs.u1.pack.ta.p1.some(x=>x.t==='Sonnencreme extra')&&!JSON.stringify(db.trip.pack||{}).includes('Sonnencreme'));
  chk('Ohne Häkchen nur für diese Reise (nicht in der Vorlage)',!(await pg.evaluate(()=>myT().items.some(x=>x.t==='Sonnencreme extra')))&&(await pg.textContent('#pkBody')).includes('nur diese Reise'));
 
  /* Gemeinsam: Zelt wählen, Teile verteilen, gemeinsame Sachen */
  await pg.click('#pkBody [data-act="pk-tab"][data-v="sh"]');await pg.waitForSelector('#pkBody select[data-pktent="z1"]');
- const opts=await pg.$$eval('#pkBody select[data-pktent="z1"] option',x=>x.map(o=>o.value));chk('Zeltauswahl: eigene und Zelte der Mitfahrenden',opts.includes('MSR')&&opts.includes('Durston X-Dome 2')&&opts.includes('Hilleberg'),opts);
+ const opts=await pg.$$eval('#pkBody select[data-pktent="z1"] option',x=>x.map(o=>o.value));chk('Zeltauswahl: nur Zelte aus der eigenen Vorlage',opts.includes('MSR')&&opts.includes('Durston X-Dome 2')&&!opts.includes('Hilleberg'),opts);
  const seed=await pg.evaluate(()=>(cur().pack['*'].items||[]).map(x=>x.id+':'+x.t));chk('Gemeinsame Sachen aus der Vorlage übernommen (feste Kennungen)',seed.length>=5&&seed.every(s=>/^s[0-9a-z]+:/.test(s))&&!seed.some(s=>/Zelt:/.test(s)),seed);
  await pg.selectOption('#pkBody select[data-pktent="z1"]','Durston X-Dome 2');await pg.waitForFunction(()=>pSh(cur()).tents&&pSh(cur()).tents[0].p.length===8);
  chk('Zelt gewählt: 8 Teile des Durston erscheinen',(await pg.$$eval('#pkBody [data-z="z1"].pk-who',x=>x.length))===8);
@@ -97,8 +105,10 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
 
  /* Andere */
  await pg.click('#pkBody [data-act="pk-tab"][data-v="ot"]');await pg.waitForSelector('#pkBody .pk-ppl li');
- chk('Andere: Mitfahrende mit Stand',(await pg.textContent('#pkBody .pk-ppl')).includes('Ben'));
- chk('Fremde Vorlage: HTML nur als Text',await pg.evaluate(()=>!window.__x&&!document.querySelector('#pkBody img[src="x"]')));
+ {const tx=await pg.textContent('#pkBody .pk-ppl');chk('Andere: Mitfahrende nur mit Stand aus der Reise (4 von 10 · 1,2 kg)',tx.includes('Ben')&&tx.includes('4 von 10 gepackt')&&tx.includes('1,2 kg'),tx);}
+ {const s=await pg.evaluate(()=>{const t=cur(),e=t.pack[meKey()],st=pStat(t,meKey(),myT());return {s:e.s,want:{n:st.n,k:st.ok,w:st.w,p:st.pw-st.psw},keys:Object.keys(e)}});
+  chk('Eigener Stand für die Mitfahrenden in der Reise (nur Zahlen)',JSON.stringify(s.s)===JSON.stringify(s.want)&&s.s.n>50,s);
+  const tp=await pg.evaluate(()=>JSON.stringify(cur().pack[meKey()]));chk('In der Reise stehen keine Gegenstände aus der Vorlage',!/Schlafsack|Zahnbürste|Radhose/.test(tp),tp.slice(0,300));}
  /* Blatt springt nicht: gleiche Höhe und Lage in Meine / Gemeinsam / Andere, Wechsel beginnt oben */
  const geo=async v=>{await pg.click(`#pkBody [data-act="pk-tab"][data-v="${v}"]`);await pg.waitForSelector(`#pkBody [data-act="pk-tab"][data-v="${v}"][aria-pressed="true"]`);return pg.evaluate(()=>{const r=$('#mPack>form').getBoundingClientRect();return [Math.round(r.top),Math.round(r.height),$('#pkBody').scrollTop]})};
  await pg.click('#pkBody [data-act="pk-tab"][data-v="me"]');await pg.evaluate(()=>{$('#pkBody').scrollTop=400});
@@ -163,11 +173,36 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Bereinigung: Schlüssel klein, ungültige Kennungen/Werte verworfen',fx['a@x.de']&&!fx['a@x.de'].mode&&Object.keys(fx['a@x.de'].ok).join()==='ok1'&&!fx['a@x.de'].var&&fx['a@x.de'].add[0].n===99&&fx['a@x.de'].add[0].g===undefined&&fx['*'].tents.length===1&&fx['*'].items[0].who==='b@x.de'&&!fx.bad,fx);
  chk('Kaputte Vorlage aus der Cloud wird bereinigt',await pg.evaluate(()=>{const r=fixPackT({items:[{t:''},{t:'A',v:'x'},5,{t:'B',v:[{t:'V',p:[{t:'P',g:'abc'}]}]}],bike:'999'});return r.items.length===2&&!r.bike&&r.items[1].v[0].p[0].g===undefined}));
 
+ chk('Bereinigung: Stand s nur mit gültigen Zahlen',await pg.evaluate(()=>{const t=fixTrip({id:'q',days:[],pack:{'a@x.de':{s:{n:'5',k:2,w:100.4,p:50,x:'<b>'}},'b@x.de':{s:{n:1,k:9,w:0,p:0}}}});return JSON.stringify(t.pack)==='{"a@x.de":{"s":{"n":5,"k":2,"w":100,"p":50}}}'}));
  /* Konto */
  await pg.evaluate(()=>pgOpen('acct'));chk('Konto: Abschnitt Packliste mit Anzahl',(await pg.textContent('#pgAcct')).includes('Meine Packliste')&&(await pg.textContent('#pgAcct')).includes('3 Gegenstände'));
  await pg.evaluate(()=>pgOpen(null));
  /* Abmelden entfernt die Packliste vom Gerät */
  await pg.evaluate(()=>cloudLogout());await pg.waitForFunction(()=>!USER);
  chk('Abmelden: Packliste vom Gerät entfernt, Karte weg',await pg.evaluate(()=>!localStorage.getItem(LS+'-pack')&&!document.querySelector('#rail .day.pack')));
+ /* Übernahme: Vorlage steht noch im Profil (vor 8.32) → wird geladen und in packs gespeichert */
+ db.packs={u2:{id:'u2',pack:benPack}};db.prof.u1.pack={items:[{id:'m1',t:'Radhose kurz',c:'Radfahrkleidung',m:'b',n:2,g:185}],bike:8.6};db.packUps=0;
+ pg=await mk(true,null);await pg.waitForFunction(()=>myT()&&myT().items.length===1&&PK&&!PK.dirty);
+ chk('Übernahme aus dem Profil: Vorlage geladen und in packs gespeichert',db.packs.u1&&db.packs.u1.pack.items[0].t==='Radhose kurz'&&db.packUps===1,db.packs.u1);
+ /* Anzahl 2 → zwei Zeilen mit eigenem Häkchen (8.32) */
+ await pg.click('#rail .day.pack');await pg.waitForSelector('#mPack:not([hidden]) .pk-row[data-id="m1"]');
+ let pc=await pg.$$eval('#pkBody .pk-row',x=>x.filter(b=>/Radhose kurz/.test(b.textContent)).map(b=>[b.dataset.id,b.textContent.trim()]));
+ chk('Radhose kurz ×2: zwei Zeilen „1/2“ und „2/2“',pc.length===2&&pc[0][0]==='m1'&&pc[1][0]==='m1_p2'&&/1\/2/.test(pc[0][1])&&/2\/2/.test(pc[1][1]),pc);
+ await pg.click('#pkBody .pk-row[data-id="m1"]');await pg.waitForFunction(()=>(pE(cur()).ok||{}).m1);
+ let ps=await pg.evaluate(()=>{const st=pStat(cur(),meKey(),myT());return {ok:st.L.filter(x=>pE(cur()).ok[x.id]).length,n:st.L.filter(x=>x.bid==='m1').length,pw:st.pw-st.psw,w:st.L.filter(x=>x.bid==='m1').reduce((a,x)=>a+iW(x,{}),0),p2:!!pE(cur()).ok.m1_p2,s:pE(cur()).s}});
+ chk('Ein Stück abgehakt: 1 Häkchen, 185 g gepackt, Liste 370 g',ps.pw===185&&ps.w===370&&!ps.p2&&ps.ok===1&&ps.n===2,ps);
+ await pg.click('#pkBody .pk-row[data-id="m1_p2"]');await pg.waitForFunction(()=>(pE(cur()).ok||{}).m1_p2);
+ ps=await pg.evaluate(()=>{const st=pStat(cur(),meKey(),myT());return st.pw-st.psw});chk('Zweites Stück abgehakt: 370 g',ps===370,ps);
+ ps=await pg.evaluate(()=>{const t=cur();pEdit(t,e=>{e.add=[{id:'a9',t:'Socke',c:'Radfahrkleidung',m:'b',n:3,g:20}];e.ok=Object.assign(e.ok||{},{a9:1,a9_p3:1})});packRender();packRefresh();
+  const mig={trip:!!pE(t).add,ta:pTA(t,myT()).map(x=>x.t).join()};
+  const r=document.querySelectorAll('#pkBody .pk-row[data-id^="a9"]').length;packAct('pk-adel',{dataset:{id:'a9'}},t);return {mig,r,ok:Object.keys(pE(t).ok||{}),ta:pTA(t,myT()).length}});
+ chk('Ergänzung aus älterer Fassung (in der Reise) wandert in die private Vorlage',!ps.mig.trip&&ps.mig.ta==='Socke',ps.mig);
+ chk('Ergänzung mit Anzahl 3: drei Zeilen, Entfernen löscht alle Häkchen',ps.r===3&&!ps.ok.some(k=>/^a9/.test(k))&&!ps.ta,ps);
+ await pg.context().close();
+ /* Tabelle packs fehlt noch (SQL nicht ausgeführt): Vorlage aus dem Profil lesbar, Hinweis statt Fehler */
+ db.noPacks=true;delete db.packs.u1;
+ pg=await mk(true,null);await pg.waitForFunction(()=>myT()&&myT().items.length===1);
+ chk('Ohne Tabelle packs: eigene Vorlage aus dem Profil, kein Schreiben ins Profil',!db.profPackUps);
+ await pg.context().close();db.noPacks=false;
  }catch(e){bad++;console.log('❌ Abbruch',e.message)}
  chk('Keine Skriptfehler',!errs.length,errs);console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`);await b.close();srv.close()});
