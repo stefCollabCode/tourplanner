@@ -324,7 +324,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 .radph{width:var(--radw,100%);max-width:100%}.radimg,.radadd{display:flex;width:100%;height:100%;border-radius:var(--r);align-items:center;justify-content:center;cursor:pointer;font:inherit}
 .radimg{border:0;padding:0;background:none}.radimg img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:var(--r)}
 .radadd{flex-direction:column;gap:10px;border:1.5px solid var(--line);background:var(--glass);color:var(--mut);font-weight:700;font-size:15px}.radadd.busy{cursor:default}
-.radcrop{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:var(--r);background:var(--paper2);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.cropimg{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}.ask.crop .askb{width:min(440px,100%)}#cropZ{width:100%;accent-color:var(--ink)}.crophint{color:var(--mut);text-align:center;font-size:12.5px}.radfx{display:flex;gap:2px;padding:2px 0 4px;margin:0 -6px}.radfx button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px;border:2px solid transparent;border-radius:9px;background:none;color:var(--mut);font:inherit;font-size:10.5px;letter-spacing:-.3px;white-space:nowrap;cursor:pointer}.radfx button canvas{width:0;min-width:100%;height:38px;object-fit:cover;border-radius:6px;display:block}.radfx button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:600}
+.radcrop{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:var(--r);background:var(--paper2);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.cropimg{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}.ask.crop .askb{width:min(440px,100%)}#cropZ{width:100%;accent-color:var(--ink)}@media (hover:none) and (pointer:coarse){#cropZ{display:none}}.radfx{display:flex;gap:2px;padding:2px 0 4px;margin:0 -6px}.radfx button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px;border:2px solid transparent;border-radius:9px;background:none;color:var(--mut);font:inherit;font-size:10.5px;letter-spacing:-.3px;white-space:nowrap;cursor:pointer}.radfx button canvas{width:0;min-width:100%;height:38px;object-fit:cover;border-radius:6px;display:block}.radfx button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:600}
 .radadd .radplus{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-size:26px;line-height:1}
 .pk-prog{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-top:12px}.pk-prog b{color:var(--ink)}
 .pk-wt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.pk-wt div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
@@ -448,7 +448,7 @@ details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.33 „Filter fürs Radfoto“ · 20.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.34 „Zoomen ohne Regler am Handy“ · 20.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1745,7 +1745,7 @@ function cropEnd(){const o=$('#mAsk');if(o&&o.classList.contains('crop'))o.remov
 async function radPick(f){if(!USER||!sb||!sb.storage||RADBUSY)return;if(f.type&&!/^image\//.test(f.type)){toast('Bitte ein Foto wählen.');return}
  let c0;try{c0=await radLoad(f)}catch(e){console.error(e);toast('Das Foto ließ sich nicht öffnen. Bitte ein anderes wählen.',5000);return}
  askEnd('back');const o=document.createElement('div');o.id='mAsk';o.className='ask crop';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','askT');
- o.innerHTML='<div class="askb"><p id="askT">Ausschnitt wählen</p><div class="radcrop" id="cropF" aria-label="Foto verschieben"></div><input type="range" id="cropZ" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><small class="crophint">Foto ziehen zum Verschieben, Regler oder zwei Finger zum Zoomen</small><div class="radfx" role="group" aria-label="Filter"></div><button type="button" class="btn primary" data-act="rad-crop">Übernehmen</button><button type="button" class="btn ghost" data-act="rad-crop-x">Abbrechen</button></div>';
+ o.innerHTML='<div class="askb"><p id="askT">Ausschnitt wählen</p><div class="radcrop" id="cropF" aria-label="Foto verschieben"></div><input type="range" id="cropZ" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><div class="radfx" role="group" aria-label="Filter"></div><button type="button" class="btn primary" data-act="rad-crop">Übernehmen</button><button type="button" class="btn ghost" data-act="rad-crop-x">Abbrechen</button></div>';
  document.body.appendChild(o);const fr=o.querySelector('#cropF');c0.className='cropimg';fr.appendChild(c0);
  CROP={c0,cv:c0,fr,w:c0.width,h:c0.height,z:1,cx:.5,cy:.5,f:'',P:new Map()};cropDraw();
  const fx=o.querySelector('.radfx');for(const F of RADFX){const b=document.createElement('button');b.type='button';b.dataset.fx=F.k;b.setAttribute('aria-pressed',F.k?'false':'true');b.appendChild(radThumb(c0,F.k));const t=document.createElement('span');t.textContent=F.t;b.appendChild(t);b.addEventListener('click',()=>cropFx(F.k));fx.appendChild(b)}
@@ -1755,7 +1755,7 @@ async function radPick(f){if(!USER||!sb||!sb.storage||RADBUSY)return;if(f.type&&
  fr.addEventListener('pointermove',e=>{if(!CROP||!P.has(e.pointerId))return;const p=P.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(P.size===1){const g=cropGeo();CROP.cx-=dx/g.W;CROP.cy-=dy/g.H;cropDraw()}else if(P.size===2&&last){const t=two();cropZoom(last.z*t.d/last.d,t.x,t.y)}e.preventDefault()});
  const up=e=>{P.delete(e.pointerId);last=P.size===2?{...two(),z:CROP&&CROP.z}:null};fr.addEventListener('pointerup',up);fr.addEventListener('pointercancel',up);
- fr.addEventListener('wheel',e=>{e.preventDefault();const r=fr.getBoundingClientRect();cropZoom(CROP.z*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ fr.addEventListener('wheel',e=>{e.preventDefault();const r=fr.getBoundingClientRect();cropZoom(CROP.z*Math.exp(-Math.max(-50,Math.min(50,e.deltaY*(e.deltaMode?33:1)))*(e.ctrlKey?.01:.002)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
  o.querySelector('#cropZ').addEventListener('input',e=>cropZoom(+e.target.value));
  o.addEventListener('click',e=>{if(e.target===o)cropEnd()});o.querySelector('.btn.primary').focus({preventScroll:true})}
 function cropRect(){const g=cropGeo();return {x:-g.ox/g.s,y:-g.oy/g.s,w:g.fw/g.s,h:g.fh/g.s}}
