@@ -324,7 +324,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 .radph{width:var(--radw,100%);max-width:100%}.radimg,.radadd{display:flex;width:100%;height:100%;border-radius:var(--r);align-items:center;justify-content:center;cursor:pointer;font:inherit}
 .radimg{border:0;padding:0;background:none}.radimg img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:var(--r)}
 .radadd{flex-direction:column;gap:10px;border:1.5px solid var(--line);background:var(--glass);color:var(--mut);font-weight:700;font-size:15px}.radadd.busy{cursor:default}
-.radcrop{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:var(--r);background:var(--paper2);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.cropimg{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}.ask.crop .askb{width:min(440px,100%)}#cropZ{width:100%;accent-color:var(--ink)}.crophint{color:var(--mut);text-align:center;font-size:12.5px}
+.radcrop{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:var(--r);background:var(--paper2);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.cropimg{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}.ask.crop .askb{width:min(440px,100%)}#cropZ{width:100%;accent-color:var(--ink)}.crophint{color:var(--mut);text-align:center;font-size:12.5px}.radfx{display:flex;gap:2px;padding:2px 0 4px;margin:0 -6px}.radfx button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px;border:2px solid transparent;border-radius:9px;background:none;color:var(--mut);font:inherit;font-size:10.5px;letter-spacing:-.3px;white-space:nowrap;cursor:pointer}.radfx button canvas{width:0;min-width:100%;height:38px;object-fit:cover;border-radius:6px;display:block}.radfx button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:600}
 .radadd .radplus{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-size:26px;line-height:1}
 .pk-prog{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-top:12px}.pk-prog b{color:var(--ink)}
 .pk-wt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.pk-wt div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
@@ -448,7 +448,7 @@ details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.32 „Packliste privat, jedes Stück abhaken“ · 19.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.33 „Filter fürs Radfoto“ · 20.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1716,8 +1716,24 @@ async function radLoad(f){let src;try{src=await createImageBitmap(f,{imageOrient
  const w=src.width,h=src.height;if(!w||!h)throw new Error('img');const k=Math.min(1,2000/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
  c.getContext('2d').drawImage(src,0,0,c.width,c.height);if(src.close)src.close();return c}
 /* Ausschnitt (Quell-Pixel) als JPEG, höchstens 1200 px breit, ohne Metadaten, < 480 KB */
-async function radEncode(c0,r){const ow=Math.max(1,Math.min(1200,Math.round(r.w))),oh=Math.max(1,Math.round(ow*r.h/r.w)),c=document.createElement('canvas');c.width=ow;c.height=oh;
- c.getContext('2d').drawImage(c0,r.x,r.y,r.w,r.h,0,0,ow,oh);let q=.82,b;do{b=await new Promise(z=>c.toBlob(z,'image/jpeg',q));q-=.12}while(b&&b.size>480000&&q>.3);if(!b)throw new Error('img');return b}
+async function radEncode(c0,r,f){const ow=Math.max(1,Math.min(1200,Math.round(r.w))),oh=Math.max(1,Math.round(ow*r.h/r.w)),c=document.createElement('canvas');c.width=ow;c.height=oh;
+ c.getContext('2d').drawImage(c0,r.x,r.y,r.w,r.h,0,0,ow,oh);radFx(c,f);let q=.82,b;do{b=await new Promise(z=>c.toBlob(z,'image/jpeg',q));q-=.12}while(b&&b.size>480000&&q>.3);if(!b)throw new Error('img');return b}
+/* 8.33: Bildfilter – per Pixel gerechnet (ctx.filter kann Safari am iPhone nicht), fest ins gespeicherte Bild eingerechnet.
+   Je Filter: Farbmatrix [r,g,b] → Zeilen [aR,aG,aB,Versatz], optional Vignette (Rand abdunkeln). */
+const RADFX=[{k:'',t:'Original'},
+ {k:'vin',t:'Vintage',m:[[.62,.42,.1,22],[.3,.62,.1,16],[.2,.32,.4,14]],v:.35},
+ {k:'sw',t:'Schwarzweiß',m:[[.33,.65,.13,-14],[.33,.65,.13,-14],[.33,.65,.13,-14]]},
+ {k:'warm',t:'Warm',m:[[1.08,0,0,10],[0,1.02,0,3],[0,0,.86,-4]]},
+ {k:'kalt',t:'Kalt',m:[[.9,0,0,-6],[0,1,0,2],[0,0,1.1,14]]}];
+function radFx(c,k){const F=RADFX.find(x=>x.k===k);if(!F||!F.m)return c;const x=c.getContext('2d'),w=c.width,h=c.height,im=x.getImageData(0,0,w,h),d=im.data,[R,G,B]=F.m,v=F.v||0,cx=w/2,cy=h/2,n2=1/(cx*cx+cy*cy);
+ for(let y=0,i=0;y<h;y++){const dy=(y-cy)*(y-cy);for(let X=0;X<w;X++,i+=4){const r=d[i],g=d[i+1],b=d[i+2],f=v?1-v*Math.pow(((X-cx)*(X-cx)+dy)*n2,1.4):1;
+  d[i]=(R[0]*r+R[1]*g+R[2]*b+R[3])*f;d[i+1]=(G[0]*r+G[1]*g+G[2]*b+G[3])*f;d[i+2]=(B[0]*r+B[1]*g+B[2]*b+B[3])*f}}
+ x.putImageData(im,0,0);return c}
+/* Vorschaubild: Mitte des Fotos in 16:9, klein, mit Filter */
+function radThumb(c0,k){const c=document.createElement('canvas'),w=c.width=128,h=c.height=72,s=Math.min(c0.width/w,c0.height/h),sw=w*s,sh=h*s;
+ c.getContext('2d').drawImage(c0,(c0.width-sw)/2,(c0.height-sh)/2,sw,sh,0,0,w,h);return radFx(c,k)}
+function cropFx(k){const C=CROP;if(!C||C.f===k)return;C.f=k;let cv=C.c0;if(k){cv=document.createElement('canvas');cv.width=C.w;cv.height=C.h;cv.getContext('2d').drawImage(C.c0,0,0);radFx(cv,k)}
+ cv.className='cropimg';C.cv.replaceWith(cv);C.cv=cv;cropDraw();C.fr.parentNode.querySelectorAll('.radfx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===k?'true':'false'))}
 /* 8.31: Ausschnitt wählen – Rahmen 16:9 (wie der Platz über der Packlistenkarte), Foto ziehen, mit zwei Fingern oder Regler zoomen */
 const RADAR=16/9;let CROP=null;
 function cropGeo(){const C=CROP,f=C.fr.getBoundingClientRect(),fw=f.width||1,fh=f.height||1,s=Math.max(fw/C.w,fh/C.h)*C.z,W=C.w*s,H=C.h*s;
@@ -1729,9 +1745,10 @@ function cropEnd(){const o=$('#mAsk');if(o&&o.classList.contains('crop'))o.remov
 async function radPick(f){if(!USER||!sb||!sb.storage||RADBUSY)return;if(f.type&&!/^image\//.test(f.type)){toast('Bitte ein Foto wählen.');return}
  let c0;try{c0=await radLoad(f)}catch(e){console.error(e);toast('Das Foto ließ sich nicht öffnen. Bitte ein anderes wählen.',5000);return}
  askEnd('back');const o=document.createElement('div');o.id='mAsk';o.className='ask crop';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','askT');
- o.innerHTML='<div class="askb"><p id="askT">Ausschnitt wählen</p><div class="radcrop" id="cropF" aria-label="Foto verschieben"></div><input type="range" id="cropZ" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><small class="crophint">Foto ziehen zum Verschieben, Regler oder zwei Finger zum Zoomen</small><button type="button" class="btn primary" data-act="rad-crop">Übernehmen</button><button type="button" class="btn ghost" data-act="rad-crop-x">Abbrechen</button></div>';
+ o.innerHTML='<div class="askb"><p id="askT">Ausschnitt wählen</p><div class="radcrop" id="cropF" aria-label="Foto verschieben"></div><input type="range" id="cropZ" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><small class="crophint">Foto ziehen zum Verschieben, Regler oder zwei Finger zum Zoomen</small><div class="radfx" role="group" aria-label="Filter"></div><button type="button" class="btn primary" data-act="rad-crop">Übernehmen</button><button type="button" class="btn ghost" data-act="rad-crop-x">Abbrechen</button></div>';
  document.body.appendChild(o);const fr=o.querySelector('#cropF');c0.className='cropimg';fr.appendChild(c0);
- CROP={c0,cv:c0,fr,w:c0.width,h:c0.height,z:1,cx:.5,cy:.5,P:new Map()};cropDraw();
+ CROP={c0,cv:c0,fr,w:c0.width,h:c0.height,z:1,cx:.5,cy:.5,f:'',P:new Map()};cropDraw();
+ const fx=o.querySelector('.radfx');for(const F of RADFX){const b=document.createElement('button');b.type='button';b.dataset.fx=F.k;b.setAttribute('aria-pressed',F.k?'false':'true');b.appendChild(radThumb(c0,F.k));const t=document.createElement('span');t.textContent=F.t;b.appendChild(t);b.addEventListener('click',()=>cropFx(F.k));fx.appendChild(b)}
  const P=CROP.P;let last=null;
  const two=()=>{const [a,b]=[...P.values()],r=fr.getBoundingClientRect();return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2-r.left,y:(a.y+b.y)/2-r.top}};
  fr.addEventListener('pointerdown',e=>{if(!CROP)return;try{fr.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});last=P.size===2?{...two(),z:CROP.z}:null;e.preventDefault()});
@@ -1742,10 +1759,10 @@ async function radPick(f){if(!USER||!sb||!sb.storage||RADBUSY)return;if(f.type&&
  o.querySelector('#cropZ').addEventListener('input',e=>cropZoom(+e.target.value));
  o.addEventListener('click',e=>{if(e.target===o)cropEnd()});o.querySelector('.btn.primary').focus({preventScroll:true})}
 function cropRect(){const g=cropGeo();return {x:-g.ox/g.s,y:-g.oy/g.s,w:g.fw/g.s,h:g.fh/g.s}}
-async function radCrop(){if(!CROP)return;const c0=CROP.c0,r=cropRect();cropEnd();await radUpload(c0,r)}
-async function radUpload(c0,r){if(!USER||!sb||!sb.storage||RADBUSY)return;
+async function radCrop(){if(!CROP)return;const c0=CROP.c0,r=cropRect(),f=CROP.f;cropEnd();await radUpload(c0,r,f)}
+async function radUpload(c0,r,f){if(!USER||!sb||!sb.storage||RADBUSY)return;
  const u=USER.id;RADBUSY=1;radShow();
- try{let b;try{b=await radEncode(c0,r)}catch(e){throw new Error('img')}
+ try{let b;try{b=await radEncode(c0,r,f)}catch(e){throw new Error('img')}
   const x=await sb.storage.from('rad').upload(radPath(),b,{upsert:true,contentType:'image/jpeg',cacheControl:'60'});if(x.error)throw x.error;
   if(USER&&USER.id===u){RAD={u,d:await radUrl(new Blob([b],{type:'image/jpeg'}))};radSave();toast('Foto gespeichert.')}}
  catch(e){console.error(e);toast(e&&e.message==='img'?'Das Foto ließ sich nicht öffnen. Bitte ein anderes wählen.':'Foto konnte nicht gespeichert werden. Bitte später noch einmal versuchen.',5000)}
