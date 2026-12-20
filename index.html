@@ -1632,11 +1632,12 @@ async function packPush(){if(!USER||!sb||!PK||PK.u!==USER.id||!PK.dirty)return;c
 /* Vorlage laden (8.32: nur die eigene, Tabelle packs – lesen kann sie nur die Person selbst). Steht sie noch im Profil (vor 8.32),
    wird sie von dort übernommen und in packs gespeichert. Eigene ungespeicherte Änderungen werden mit dem Stand aus der Cloud zusammengeführt. */
 const pkMiss=e=>/pack|profiles|PGRST20|42P01|42703/.test(((e&&e.code)||'')+((e&&e.message)||''));
-async function packPull(){if(!USER||!sb)return false;const u=USER.id,one=r=>!r.error&&Array.isArray(r.data)?r.data.find(x=>x&&x.id===u)||null:null;
+async function packPull(){if(!USER||!sb)return false;const u=USER.id,d0=PK&&PK.d,one=r=>!r.error&&Array.isArray(r.data)?r.data.find(x=>x&&x.id===u)||null:null;
  const r=await sb.from('packs').select('id,pack').eq('id',u),miss=!!r.error&&pkMiss(r.error);if(r.error&&!miss)return false;
  let mine=one(r),mig=false;mine=mine&&mine.pack;
  if(!mine){const o=one(await sb.from('profiles').select('id,pack').eq('id',u));if(o&&o.pack){mine=o.pack;mig=!miss}}
- if(!USER||USER.id!==u)return false;
+ /* Während des Ladens lokal geändert (und evtl. schon gespeichert)? Dann ist der geladene Stand veraltet – beim nächsten Abgleich neu laden */
+ if(!USER||USER.id!==u||(PK&&PK.d)!==d0)return false;
  const before=JSON.stringify(PK&&PK.d);
  if(!PK||PK.u!==USER.id)PK={u:USER.id,d:null,b:null};const rem=fixPackT(mine);
  if(PK.dirty){if(rem&&!jeq(rem,PK.b)){CLASH=0;NOBASE=!PK.b;PK.d=fixPackT(merge3(PK.b||undefined,PK.d,rem))}}else{PK.d=rem;PK.b=rem;if(mig&&rem)PK.dirty=1}
