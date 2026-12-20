@@ -9,7 +9,7 @@ Radpack ist die Planungs-App einer kleinen Radreise-Gruppe (4 Personen): Etappen
 - **Version**: Bei jeder Änderung `VERSION` in `index.html` (unter Konto → „Über die App“) und `CACHE` in `sw.js` (`planer-X.Y`) gemeinsam hochzählen.
 - **Speicher im Browser**: `localStorage` unter `LS='bikepacking-planer-v2'` (Schlüssel nicht ändern, sonst sind die Daten weg); daneben `-base` (Abgleich-Basis), `-seen`, `-prof`, `-pack` (eigene Packliste-Vorlage `{u,d,b,dirty}`, beim Abmelden gelöscht), `-rad` (Radfoto, beim Abmelden gelöscht).
 - **Supabase**: Tabellen `trips` (id, data jsonb, version, owner), `trip_members` (trip_id, email, invited_by), `profiles` (id, email, fig, nick, pack), `trips_history` (8.27: Trigger sichert vor jeder Änderung/Löschung den alten Stand, gebündelt je Person und 10 Minuten, letzte 30 je Reise, lesen nur Mitglieder; App nutzt sie nicht, Wiederherstellen per SQL); Speicher (Storage) `rad` für Radfotos (8.29). Schema und RLS in `supabase/schema.sql`. Registrierung nur mit Einladung (Auth Hook „Before User Created“ → `hook_nur_eingeladene`, eingeschaltet).
-- **Mailversand** (Bestätigung, Passwort zurücksetzen): über iCloud-SMTP der Nutzerin, eingerichtet in Supabase (Authentication › SMTP). Das App-Passwort liegt nur dort; Änderungen daran macht die Nutzerin selbst.
+- **Mailversand** (Bestätigung, Passwort zurücksetzen): über iCloud-SMTP der Nutzerin, eingerichtet in Supabase (Authentication › SMTP). Das App-Passwort liegt nur dort; Änderungen daran macht die Nutzerin selbst (kein MCP-Werkzeug dafür, Passwort nie annehmen).
 
 ## Datenmodell (Kurzfassung)
 - Reise: `name, start, persons, rooms, tent, komoot, notes, fin, days[]` (`fin` = „Angekommen …“-Text je Person, Schlüssel wie bei `tix`) (`todos` gibt es nicht mehr; wird beim Laden geleert).
@@ -47,9 +47,13 @@ Radpack ist die Planungs-App einer kleinen Radreise-Gruppe (4 Personen): Etappen
 
 ## Sicherheit (verbindlich)
 - **Niemals** den Supabase Secret-/service_role-Schlüssel, das Datenbank-Passwort oder das iCloud-App-Passwort anfordern oder annehmen. Publishable Key und Projekt-URL sind öffentlich und in Ordnung.
-- **Kein SQL in Supabase über Werkzeuge** (auch nicht über ein Supabase-MCP): SQL-Skripte schreiben, die Nutzerin führt sie selbst aus.
+- **Supabase über das Supabase-MCP – nur mit Bestätigung**: Die Nutzerin geht nicht selbst zu Supabase; Claude erledigt das. Ablauf bei jeder ändernden oder datenlesenden Aktion (`execute_sql`, auch reine SELECTs auf echte Daten, `apply_migration`, Branches, Edge Functions, Secrets, Projekt pausieren/anlegen/wiederherstellen): erst im Chat in einfachen Worten sagen, was passiert, das vollständige SQL zeigen, Folgen und Rückweg nennen (bei Löschungen: was weg ist, ob `trips_history` es sichert) – dann auf ein ausdrückliches Ja warten. Ein Ja gilt nur für genau diese Aktion. Technisch abgesichert durch `ask`-Regeln in `.claude/settings.json`.
+  - Schemaänderungen als `apply_migration` (protokolliert), danach `supabase/schema.sql` im selben PR nachziehen.
+  - Vorher den Ist-Stand ansehen (`list_tables`, `get_advisors`); nach der Änderung `get_advisors` (Sicherheit) prüfen.
+  - Ohne Rückfrage erlaubt: nur Lesen von Struktur/Metadaten (`list_*`, `get_*` außer Daten, `search_docs`, `query_logs`, `get_advisors`).
+  - Keine Massenlöschungen oder RLS-Lockerungen „zum Testen“ an der echten Datenbank; Experimente gehören in die Tests (`fake-sb`).
 - Persönliche Daten (E-Mail-Adressen, Namen) nicht in Commits, Tests oder externe Anfragen; in Tests nur `@example.org`/`@x.de`.
-- Einstellungen in Supabase (Mail-Absender, Vorlagen, erlaubte Adressen) ändert die Nutzerin selbst.
+- Einstellungen im Supabase-Dashboard ohne SQL-Zugang (SMTP/Mail-Absender, Mail-Vorlagen, Passwortregeln, Auth Hook ein-/ausschalten, erlaubte Adressen) hat das MCP kein Werkzeug – dafür eine genaue Klick-Anleitung geben.
 
 ## Tests
 - `tests/run.sh` führt alle Tests aus (Node + Playwright + Chromium; in der Cloud-Umgebung vorhanden). Jeder Test startet einen eigenen Server und eine nachgebaute Supabase (`tests/lib/fake-sb.js`), keine echten Daten.
