@@ -1,5 +1,6 @@
 /* Radpack-Test: bildfilter – Aufruf: node tests/bildfilter.test.js (Playwright + Chromium nötig)
    8.33: Im Blatt „Ausschnitt wählen“ Filterreihe Original / Vintage / Schwarzweiß / Warm / Kalt mit Vorschaubildern.
+   8.34: Zoom-Regler nur mit Maus/Trackpad, am Handy ausgeblendet (zwei Finger reichen), kein Hinweistext; Mausrad/Trackpad zoomt sanft.
    Gerechnet per Pixel (ctx.filter fehlt in Safari am iPhone), fest ins gespeicherte Bild eingerechnet, kein zweites Bild. */
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..'),FAKE=fs.readFileSync(path.join(__dirname,'lib','fake-sb.js'),'utf8');
@@ -23,7 +24,7 @@ const stor=async s=>{const q=JSON.parse(s),out=(d,e=null)=>JSON.stringify({data:
  return out(null,{message:'?'})};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.join(root,u==='/'?'index.html':u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.end(d)})}).listen(8797,async()=>{
  const b=await chromium.launch();const errs=[];
- const mk=async(sess,ls,extra)=>{const pg=await (await b.newContext({viewport:{width:390,height:844}})).newPage();pg.on('pageerror',e=>errs.push(e.message));
+ const mk=async(sess,ls,extra,co)=>{const pg=await (await b.newContext({viewport:{width:390,height:844},...(co||{})})).newPage();pg.on('pageerror',e=>errs.push(e.message));
   await pg.exposeFunction('__sb',handler);await pg.exposeFunction('__stor',stor);await pg.exposeFunction('__auth',()=>JSON.stringify({user:me}));
   await pg.route('**/supabase.js',rt=>rt.fulfill({contentType:'application/javascript',body:FAKE}));await pg.route(/nominatim|amazonaws|komoot/,rt=>rt.abort());
   await pg.addInitScript(([l,s,t,x])=>{if(!localStorage.getItem('x')){localStorage.setItem('x',1);if(s)localStorage.setItem('fake-sb-session',JSON.stringify({user:l}));if(t)localStorage.setItem('bikepacking-planer-v2',JSON.stringify({v:2,active:t.id,trips:[t],sync:{}}));if(x)for(const k in x)localStorage.setItem(k,x[k])}},[me,sess,ls,extra||null]);
@@ -64,6 +65,19 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const before=db.files['u1/rad.jpg'].d;await pick(pg,png);await pg.click('#mAsk .radfx button[data-fx="kalt"]');await pg.click('#mAsk [data-act="rad-crop-x"]');
  chk('Abbrechen mit Filter: gespeichertes Foto unverändert',!(await pg.$('#mAsk'))&&db.files['u1/rad.jpg'].d===before);
  /* Pixel-Weg ohne ctx.filter */
+ /* 8.34: Regler und Hinweis je Gerät, Mausrad zoomt */
+ await pick(pg,png);
+ {const v=await pg.evaluate(()=>[getComputedStyle($('#cropZ')).display,!!$('#mAsk .crophint'),$('#mAsk .askb').innerText]);chk('Mit Maus: Zoom-Regler sichtbar, kein Hinweistext',v[0]!=='none'&&!v[1]&&!/zoomen|Verschieben/i.test(v[2]),v)}
+ {const fr=await pg.$('#cropF'),bx=await fr.boundingBox();await pg.mouse.move(bx.x+bx.width/2,bx.y+bx.height/2);await pg.mouse.wheel(0,-100);await pg.waitForFunction(()=>CROP&&CROP.z>1);const z1=await pg.evaluate(()=>CROP.z);
+  chk('Mausrad zoomt hinein, ein Raster etwa 10 %',z1>1.05&&z1<1.2,z1);
+  await pg.evaluate(()=>{const f=$('#cropF'),r=f.getBoundingClientRect();for(let i=0;i<5;i++)f.dispatchEvent(new WheelEvent('wheel',{deltaY:-4,ctrlKey:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,bubbles:true,cancelable:true}))});
+  const z2=await pg.evaluate(()=>CROP.z);chk('Trackpad-Zusammenziehen (Strg+Rad, kleine Schritte) zoomt sanft weiter',z2>z1&&z2<z1*1.4,[z1,z2])}
+ await pg.click('#mAsk [data-act="rad-crop-x"]');
+ {const pt=await mk(true,null,null,{hasTouch:true,isMobile:true,deviceScaleFactor:3});await pt.waitForFunction(()=>document.querySelector('#rail .day.pack'));await toPack(pt);
+  const [fc]=await Promise.all([pt.waitForEvent('filechooser'),pt.evaluate(()=>{const a=$('#radph .radadd');if(a)a.click();else{radMenu();$('#mAsk [data-act="rad-new"]').click()}})]);await fc.setFiles({name:'rad.png',mimeType:'image/png',buffer:png});await pt.waitForSelector('#cropF canvas');
+  const v=await pt.evaluate(()=>[getComputedStyle($('#cropZ')).display,$('#mAsk .askb').innerText]);
+  chk('Am Handy (Touch): kein Zoom-Regler, kein Hinweistext',v[0]==='none'&&!/zoomen|Verschieben/i.test(v[1]),v);
+  await pt.screenshot({path:'/tmp/v834-handy.png'});await pt.context().close()}
  chk('Kein ctx.filter genutzt (läuft auch in Safari am iPhone)',!/\.filter\s*=/.test(fs.readFileSync(path.join(root,'index.html'),'utf8').match(/function radFx[\s\S]*?\n\/\* Vorschaubild/)[0]));
  chk('Keine Skriptfehler',errs.length===0,errs);
  }catch(e){bad++;console.log('❌ Abbruch',e.message)}
