@@ -1,0 +1,49 @@
+/* Radpack-Test: startbild (8.38) – Logo beim Öffnen, blendet in den ersten Bildschirm über; iOS-Startbilder. Aufruf: node tests/startbild.test.js */
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const root=path.resolve(__dirname,'..');const seed=require('./lib/seed.js');
+const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.join(root,u==='/'?'index.html':u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.end(d)})}).listen(8797,async()=>{
+ const b=await chromium.launch();let ok=0,bad=0;const chk=(n,c,x)=>{if(c){ok++;console.log('✅',n)}else{bad++;console.log('❌',n,x===undefined?'':JSON.stringify(x))}};
+ const mk=async(o={})=>{const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,...o});const pg=await c.newPage();await pg.route(/nominatim|komoot|amazonaws|supabase\.co/,rt=>rt.abort());return pg};
+ // Mit Reise auf dem Gerät
+ let pg=await mk();await pg.goto('http://localhost:8797/');await pg.evaluate(s=>localStorage.setItem('bikepacking-planer-v2',JSON.stringify(s)),seed);
+ await pg.reload({waitUntil:'commit'});await pg.waitForSelector('#spl');
+ const st=await pg.evaluate(()=>{const o=document.getElementById('spl'),i=o.querySelector('img').getBoundingClientRect(),r=o.getBoundingClientRect(),cs=getComputedStyle(o);return {cx:i.left+i.width/2,cy:i.top+i.height/2,w:i.width,full:r.width===innerWidth&&r.height===innerHeight,z:+cs.zIndex,txt:o.textContent,bg:cs.backgroundColor,paper:getComputedStyle(document.body).backgroundColor}});
+ chk('Startbild beim Öffnen: ganzer Bildschirm, über allem',st.full&&st.z>=1000,st);
+ chk('Symbol genau in der Mitte (wie iOS-Startbild), 96 px',Math.abs(st.cx-195)<1&&Math.abs(st.cy-422)<1&&st.w===96,st);
+ chk('Schriftzug „Radpack“',st.txt.trim()==='Radpack');
+ chk('Hintergrund = Papierfarbe der App',st.bg===st.paper,st);
+ await pg.waitForSelector('.day.start');chk('Startkarte steht schon darunter, solange das Logo noch da ist',await pg.$('#spl:not(.out)')!==null||await pg.$('#spl')===null);
+ const t1=Date.now();await pg.waitForFunction(()=>!document.getElementById('spl'),null,{timeout:5000});
+ const left=await pg.evaluate(()=>performance.now());chk('Logo verschwindet von selbst, spätestens nach etwa 3 s',left<3500,left);
+ chk('danach die Startkarte, antippbar',await pg.isVisible('.day.start')&&await pg.evaluate(()=>{const e=document.querySelector('.day.start').getBoundingClientRect();return !!document.elementFromPoint(e.left+e.width/2,e.top+20)?.closest('.day.start')}));
+ // Überblendung (nicht hartes Verschwinden)
+ await pg.reload({waitUntil:'commit'});await pg.waitForSelector('#spl.out',{timeout:5000});
+ const mid=await pg.evaluate(()=>{const o=document.getElementById('spl');return {op:+getComputedStyle(o).opacity,tr:getComputedStyle(o).transitionDuration,pe:getComputedStyle(o).pointerEvents}});
+ chk('blendet über (Übergang ≈ 0,45 s) und lässt Tippen durch',mid.tr==='0.45s'&&mid.pe==='none',mid);
+ // Antippen beendet es sofort
+ await pg.reload({waitUntil:'commit'});await pg.waitForSelector('#spl');await pg.dispatchEvent('#spl','pointerdown');
+ chk('Antippen blendet sofort aus',await pg.$eval('#spl',o=>o.classList.contains('out')).catch(()=>true));
+ // Startbilder für iOS
+ const L=await pg.$$eval('link[rel=apple-touch-startup-image]',a=>a.map(l=>({h:l.getAttribute('href'),m:l.media})));
+ chk('iOS-Startbilder für 13 iPhone-Größen, hell und dunkel',L.length===26&&L.filter(l=>/dark/.test(l.m)).length===13,L.length);
+ const sz=f=>{const d=fs.readFileSync(path.join(root,f));return [d.readUInt32BE(16),d.readUInt32BE(20)]};
+ const wrong=L.filter(l=>{const m=l.m.match(/device-width:(\d+)px\) and \(device-height:(\d+)px\) and \(-webkit-device-pixel-ratio:(\d)/);if(!m||!fs.existsSync(path.join(root,l.h)))return true;const [w,h]=sz(l.h);return w!==m[1]*m[3]||h!==m[2]*m[3]});
+ chk('jede Datei vorhanden und exakt in Bildschirmgröße',wrong.length===0,wrong);
+ chk('iPhone 13/14 (390×844) und 16 Pro (402×874) dabei',L.some(l=>l.h==='start/1170x2532.png')&&L.some(l=>l.h==='start/1206x2622-dunkel.png'));
+ // Mitte des Startbilds: Symbol in der Mitte, Rand in Papierfarbe
+ const px=await pg.evaluate(async()=>{const i=new Image();i.src='start/1170x2532.png';await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);const g=(a,b)=>[...x.getImageData(a,b,1,1).data].slice(0,3);return {mid:g(585,1266),edge:g(20,20),off:g(585,1266-260)}});
+ chk('Startbild: Symbol mittig, Rand und darüber Papierfarbe',px.edge.join()==='243,239,230'&&px.off.join()==='243,239,230'&&px.mid.join()!=='243,239,230',px);
+ await pg.context().close();
+ // Dunkelmodus
+ pg=await mk({colorScheme:'dark'});await pg.goto('http://localhost:8797/',{waitUntil:'commit'});await pg.waitForSelector('#spl');
+ chk('Dunkelmodus: dunkler Grund',await pg.$eval('#spl',o=>getComputedStyle(o).backgroundColor)==='rgb(18, 23, 20)');
+ // Ohne Anmeldung, ohne Reise: Anmeldeseite danach
+ await pg.waitForFunction(()=>!document.getElementById('spl'),null,{timeout:5000});chk('ohne Reise: danach die Anmeldeseite',await pg.isVisible('#lpage #aEmail'));
+ await pg.context().close();
+ // Bewegung reduzieren: schlichtes Ausblenden, kein Zoom
+ pg=await mk({reducedMotion:'reduce'});await pg.goto('http://localhost:8797/',{waitUntil:'commit'});await pg.waitForSelector('#spl');
+ const rm=await pg.evaluate(()=>{const o=document.getElementById('spl');o.classList.add('out');return {tr:getComputedStyle(o).transitionDuration,img:getComputedStyle(o.querySelector('img')).transform}});
+ chk('Bewegung reduzieren: kurzes Ausblenden ohne Vergrößern',rm.tr==='0.25s'&&rm.img==='none',rm);
+ await pg.waitForFunction(()=>!document.getElementById('spl'),null,{timeout:5000});chk('Bewegung reduzieren: verschwindet trotzdem',true);
+ // Version
+ const v=await pg.evaluate(()=>VERSION),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/planer-([\d.]+)/)[1];chk('Version und Cache passen zusammen',v.includes('Version '+sw),[v,sw]);
+ await b.close();srv.close();console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`);process.exit(bad?1:0)});
