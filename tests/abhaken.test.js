@@ -1,4 +1,4 @@
-/* Radpack-Test: abhaken – gleichzeitiges Abhaken mehrerer Personen geht nicht verloren (8.44)
+/* Radpack-Test: abhaken – gleichzeitiges Abhaken mehrerer Personen geht nicht verloren (8.45)
    Aufruf: node tests/abhaken.test.js (Playwright + Chromium nötig). Das Hochladen wird im nachgebauten Supabase angehalten,
    damit „Häkchen während des Hochladens“ zuverlässig nachgestellt wird. */
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
