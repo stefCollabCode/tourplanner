@@ -1,6 +1,7 @@
 /* Radpack-Test: ueberblenden – Aufruf: node tests/ueberblenden.test.js (Playwright + Chromium nötig)
    8.35: Beim Wischen zwischen Packliste und Startkarte blenden Radfoto und Grat (samt Zeilen unter der großen Zahl), Überschrift und
    große Zahl mit dem Finger ineinander über, statt nach dem Stehenbleiben hart umzuschalten.
+   8.43: Karten neben der Mitte bleiben gleich groß (kein Hervorheben beim Einrasten).
    8.37: Überschrift und große Zahl blenden genauso zwischen allen Karten (Etappe ↔ Etappe, Start ↔ Etappe, Ziel). Foto bleibt geladen, Kartenleiste springt nicht. */
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..'),FAKE=fs.readFileSync(path.join(__dirname,'lib','fake-sb.js'),'utf8');
@@ -78,6 +79,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
   await pg.evaluate(()=>{const r=$('#rail'),c=r.querySelector('.day[data-k="2"]');r.scrollLeft=c.offsetLeft-(r.clientWidth-c.offsetWidth)/2;LOCK=0});await settle(2);
   {const r=await pg.evaluate(async()=>{railEnd(false);const o=[];for(let i=0;i<8;i++){await new Promise(q=>requestAnimationFrame(q));o.push([$('#rLbl').textContent,+getComputedStyle($('#tour .rhead')).getPropertyValue('--hg')])}return o});
    chk('« von Etappe 3 zur Startkarte: Kopf zeigt gleich „Gesamte Tour“, keine Überblendung beim Überspringen',r.every(x=>/Gesamte Tour/i.test(x[0]))&&r.slice(0,3).every(x=>x[1]===0),r)}
+  chk('Keine Karte wird verkleinert oder hervorgehoben (8.43)',await pg.evaluate(()=>[...document.querySelectorAll('#rail .day')].every(c=>getComputedStyle(c).transform==='none')));
   chk('Keine Skriptfehler',!errs.length,errs);
  }catch(e){bad++;console.log('❌ Abbruch',e.message)}
  console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`);await b.close();srv.close();process.exit(bad?1:0)});
