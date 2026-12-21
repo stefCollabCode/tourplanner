@@ -10,7 +10,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const trip=(start,n=12)=>{const days=[{id:'a',type:'travel',from:'Daheim',to:'Ort0'}];
   for(let i=0;i<n;i++){if(i===4)days.push({id:'ru',type:'rest',from:'Ort4',to:'Ort4'});days.push({id:'r'+i,type:'ride',from:'Ort'+i,to:'Ort'+(i+1),km:60,up:500,dn:500,min:240,country:'Italien',acc:{status:i<3?'gebucht':'offen'}})}
   days.push({id:'z',type:'travel',from:'Ort'+n,to:'Daheim'});return {id:'kl',name:'Lang',start,persons:4,rooms:2,notes:'',todos:[],days}};
- const load=async t=>{await pg.evaluate(t=>{localStorage.setItem('bikepacking-planer-v2',JSON.stringify({trips:[t],active:t.id}))},t);await pg.reload();await pg.waitForSelector('#rail .day.start')};
+ const load=async t=>{await pg.evaluate(t=>{localStorage.setItem('bikepacking-planer-v2',JSON.stringify({trips:[t],active:t.id}))},t);await pg.reload();await pg.waitForSelector('#rail .day.start');await pg.waitForFunction(()=>!document.getElementById('spl'))/* 8.38: Startbild fängt Berührungen ab, bis es weg ist */};
  const vis=s=>pg.$eval(s,e=>!e.hidden&&getComputedStyle(e).display!=='none');
  const on=()=>pg.$eval('#rail .day.on',c=>c.classList.contains('start')?'start':c.classList.contains('ziel')?'ziel':'k'+c.dataset.k);
  await pg.goto('http://localhost:8790/');
