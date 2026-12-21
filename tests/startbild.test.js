@@ -22,6 +22,13 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  // Antippen beendet es sofort
  await pg.reload({waitUntil:'commit'});await pg.waitForSelector('#spl');await pg.dispatchEvent('#spl','pointerdown');
  chk('Antippen blendet sofort aus',await pg.$eval('#spl',o=>o.classList.contains('out')).catch(()=>true));
+ // 8.40: Schriftzug erst nach dem Aufbau (vorher ruckelte er am iPhone)
+ await pg.context().addInitScript(()=>{window.__go=null;const f=()=>{const o=document.getElementById('spl');if(o&&o.classList.contains('go')){__go={app:document.getElementById('app').children.length,op:+getComputedStyle(o.querySelector('b')).opacity};return}if(!__go)requestAnimationFrame(f)};requestAnimationFrame(f)});
+ await pg.reload({waitUntil:'commit'});await pg.waitForFunction(()=>window.__go,null,{timeout:5000});const go=await pg.evaluate(()=>__go);
+ chk('Schriftzug startet erst, wenn die App aufgebaut ist (vorher unsichtbar)',go.app>0&&go.op<0.9,go);
+ await pg.waitForFunction(()=>{const b=document.querySelector('#spl b');return b&&+getComputedStyle(b).opacity===1},null,{timeout:5000}).catch(()=>{});
+ chk('… und ist danach ganz zu sehen, bevor ausgeblendet wird',await pg.evaluate(()=>{const o=document.getElementById('spl');return !o||o.classList.contains('out')||+getComputedStyle(o.querySelector('b')).opacity===1}));
+ chk('eigene Ebenen (will-change)',await pg.evaluate(()=>{const o=document.getElementById('spl');return !o||(getComputedStyle(o).willChange==='opacity'&&/opacity/.test(getComputedStyle(o.querySelector('b')).willChange))}));
  // Startbilder für iOS
  const L=await pg.$$eval('link[rel=apple-touch-startup-image]',a=>a.map(l=>({h:l.getAttribute('href'),m:l.media})));
  chk('iOS-Startbilder für 13 iPhone-Größen, hell und dunkel',L.length===26&&L.filter(l=>/dark/.test(l.m)).length===13,L.length);
@@ -41,9 +48,14 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await pg.context().close();
  // Bewegung reduzieren: schlichtes Ausblenden, kein Zoom
  pg=await mk({reducedMotion:'reduce'});await pg.goto('http://localhost:8797/',{waitUntil:'commit'});await pg.waitForSelector('#spl');
+ await pg.waitForSelector('#spl.go');chk('Bewegung reduzieren: Schriftzug sofort ganz sichtbar, ohne Bewegung',await pg.$eval('#spl b',b=>+getComputedStyle(b).opacity===1&&getComputedStyle(b).transform==='none'));
  const rm=await pg.evaluate(()=>{const o=document.getElementById('spl');o.classList.add('out');return {tr:getComputedStyle(o).transitionDuration,img:getComputedStyle(o.querySelector('img')).transform}});
  chk('Bewegung reduzieren: kurzes Ausblenden ohne Vergrößern',rm.tr==='0.4s'&&rm.img==='none',rm);
  await pg.waitForFunction(()=>!document.getElementById('spl'),null,{timeout:5000});chk('Bewegung reduzieren: verschwindet trotzdem',true);
  // Version
  const v=await pg.evaluate(()=>VERSION),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/planer-([\d.]+)/)[1];chk('Version und Cache passen zusammen',v.includes('Version '+sw),[v,sw]);
+ // Ohne Skript (z. B. Fehler beim Laden): Startbild verschwindet trotzdem
+ await pg.context().close();pg=await mk({javaScriptEnabled:false});await pg.goto('http://localhost:8797/');const vis=()=>pg.$eval('#spl',o=>getComputedStyle(o).visibility);
+ chk('ohne Skript: anfangs da',await vis()==='visible');
+ let gone=false;for(let i=0;i<80&&!gone;i++){gone=await vis()==='hidden';if(!gone)await new Promise(r=>setTimeout(r,100))}chk('ohne Skript: nach 5 s weg, Seite frei',gone);
  await b.close();srv.close();console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`);process.exit(bad?1:0)});
