@@ -313,12 +313,12 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  .top{padding-left:28px;padding-right:28px}
  .day{flex-basis:360px}
 }
-/* Startbild (8.38): Logo wie auf der Anmeldeseite, liegt beim Öffnen über allem und blendet in den ersten Bildschirm über, sobald er gezeichnet ist (frühestens SPLMIN ms, spätestens SPLMAX ms nach dem Laden). Symbol genau in der Bildschirmmitte wie im iOS-Startbild (start/), Schriftzug darunter kommt dazu (8.40: erst nach dem Aufbau, Klasse go). splSafe blendet es nach 5 s auch dann aus, wenn das Skript ausfällt. */
-#spl{position:fixed;inset:0;z-index:2000;background:var(--paper);transition:opacity .8s ease;will-change:opacity;animation:splSafe 0s 5s forwards}@keyframes splSafe{to{visibility:hidden;pointer-events:none}}
+/* Startbild (8.38): Logo wie auf der Anmeldeseite, liegt beim Öffnen über allem und blendet in den ersten Bildschirm über, sobald er gezeichnet ist (frühestens SPLMIN ms, spätestens SPLMAX ms nach dem Laden). Symbol genau in der Bildschirmmitte wie im iOS-Startbild (start/), Schriftzug darunter kommt dazu (8.40: erst nach dem Aufbau, Klasse go). splSafe blendet es nach 6 s auch dann aus, wenn das Skript ausfällt. */
+#spl{position:fixed;inset:0;z-index:2000;background:var(--paper);transition:opacity .8s ease;will-change:opacity;animation:splSafe 0s 6s forwards}@keyframes splSafe{to{visibility:hidden;pointer-events:none}}
 #spl img{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:22px;box-shadow:0 10px 28px -10px rgba(0,0,0,.4);transition:transform .8s ease;will-change:transform}
-#spl b{position:absolute;left:0;right:0;top:calc(50% + 62px);text-align:center;font-size:32px;font-weight:800;letter-spacing:-.03em;color:var(--ink);opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease;will-change:opacity,transform}#spl.go b{opacity:1;transform:none}
+#spl b{position:absolute;left:0;right:0;top:calc(50% + 62px);text-align:center;font-size:32px;font-weight:800;letter-spacing:-.03em;color:var(--ink);opacity:0;transform:translateY(10px);transition:opacity 1.2s cubic-bezier(.25,.1,.25,1),transform 1.4s cubic-bezier(.16,1,.3,1);will-change:opacity,transform}#spl.go b{opacity:1;transform:none}
 #spl.out{opacity:0;pointer-events:none}#spl.out img{transform:scale(1.08)}
-@media(prefers-reduced-motion:reduce){#spl{transition:opacity .4s linear!important;animation:splSafe 0s 5s forwards!important}#spl b{transform:none}#spl.out img{transform:none}}
+@media(prefers-reduced-motion:reduce){#spl{transition:opacity .4s linear!important;animation:splSafe 0s 6s forwards!important}#spl b{transform:none}#spl.out img{transform:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 /* Packliste (8.22): Karte vor der Startkarte, Blätter „Packliste“, „Meine Packliste“ (Vorlage), Gegenstand */
 .day.pack .svals{grid-template-columns:repeat(3,1fr)}
@@ -469,7 +469,7 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.40 „Startbild ohne Ruckeln“ · 21.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.41 „Schriftzug weicher“ · 21.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -2150,9 +2150,9 @@ addEventListener('scroll',()=>{clearTimeout(tabSpy.h);tabSpy.h=setTimeout(tabSpy
 let rzW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rzW)<40)return;rzW=innerWidth;clearTimeout(topo.h);topo.h=setTimeout(()=>{topo();if(cur()){mapFit();setSel(SEL)}layoutBadges();drawRelief()},200)});
 S.trips.forEach(syncBD);topo();render();
 /* Startbild (8.38) ausblenden, sobald der erste Bildschirm steht */
-(function(){const o=document.getElementById('spl');if(!o)return;const SPLMIN=1600,SPLMAX=3000,t0=performance.now();let done=false;
+(function(){const o=document.getElementById('spl');if(!o)return;const SPLMIN=1600,SPLMAX=4000,t0=performance.now();let done=false;
  const go=()=>{if(done)return;done=true;o.classList.add('out');setTimeout(()=>o.remove(),950)};
- let tg=1e9;/* Schriftzug soll nach dem Einblenden noch kurz stehen: frühestens 0,9 s danach ausblenden */const tick=()=>{if(done)return;const ms=performance.now(),ok=$('#app').children.length>0;if(ms>=SPLMAX||(ok&&ms>=Math.max(SPLMIN,tg+900)))go();else requestAnimationFrame(tick)};
+ let tg=1e9;/* Schriftzug soll nach dem Einblenden noch kurz stehen: frühestens 1,8 s danach ausblenden (1,2 s Einblenden + kurz stehen) */const tick=()=>{if(done)return;const ms=performance.now(),ok=$('#app').children.length>0;if(ms>=SPLMAX||(ok&&ms>=Math.max(SPLMIN,tg+1800)))go();else requestAnimationFrame(tick)};
  o.addEventListener('pointerdown',go);requestAnimationFrame(tick);requestAnimationFrame(()=>requestAnimationFrame(()=>{o.classList.add('go');tg=performance.now()}))/* 8.40: Schriftzug erst einblenden, wenn der Aufbau der App vorbei ist – vorher ruckelte es am iPhone */;setTimeout(go,SPLMAX+200)})();
 /* App am nächsten Tag wieder geöffnet: zur heutigen Etappe (nicht mitten in einer Bearbeitung) */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cur()&&!TODAYK.endsWith('|'+todayIso())&&!PG&&$('#mDay').hidden&&$('#mWiz').hidden)render()});
