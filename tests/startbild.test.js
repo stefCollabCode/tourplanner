@@ -6,9 +6,10 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  // Mit Reise auf dem Gerät
  let pg=await mk();await pg.goto('http://localhost:8797/');await pg.evaluate(s=>localStorage.setItem('bikepacking-planer-v2',JSON.stringify(s)),seed);
  await pg.reload({waitUntil:'commit'});await pg.waitForSelector('#spl');
- const st=await pg.evaluate(()=>{const o=document.getElementById('spl'),i=o.querySelector('img').getBoundingClientRect(),r=o.getBoundingClientRect(),cs=getComputedStyle(o);return {cx:i.left+i.width/2,cy:i.top+i.height/2,w:i.width,full:r.width===innerWidth&&r.height===innerHeight,z:+cs.zIndex,txt:o.textContent,bg:cs.backgroundColor,paper:getComputedStyle(document.body).backgroundColor}});
+ const st=await pg.evaluate(()=>{const o=document.getElementById('spl'),i=o.querySelector('.si').getBoundingClientRect(),r=o.getBoundingClientRect(),cs=getComputedStyle(o);return {cx:i.left+i.width/2,cy:i.top+i.height/2,w:i.width,full:r.width===innerWidth&&r.height===innerHeight,z:+cs.zIndex,txt:o.textContent,bg:cs.backgroundColor,paper:getComputedStyle(document.body).backgroundColor}});
  chk('Startbild beim Öffnen: ganzer Bildschirm, über allem',st.full&&st.z>=1000,st);
  chk('Symbol genau in der Mitte (wie iOS-Startbild), 96 px',Math.abs(st.cx-195)<1&&Math.abs(st.cy-422)<1&&st.w===96,st);
+ chk('8.42: Symbol steckt direkt im HTML (kein Bild aus dem Netz, springt nicht nach)',await pg.$eval('#spl',o=>!o.querySelector('img')&&!!o.querySelector('.si svg rect')));
  chk('Schriftzug „Radpack“',st.txt.trim()==='Radpack');
  chk('Hintergrund = Papierfarbe der App',st.bg===st.paper,st);
  await pg.waitForSelector('.day.start');chk('Startkarte steht schon darunter, solange das Logo noch da ist',await pg.$('#spl:not(.out)')!==null||await pg.$('#spl')===null);
@@ -50,7 +51,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  // Bewegung reduzieren: schlichtes Ausblenden, kein Zoom
  pg=await mk({reducedMotion:'reduce'});await pg.goto('http://localhost:8797/',{waitUntil:'commit'});await pg.waitForSelector('#spl');
  await pg.waitForSelector('#spl.go');chk('Bewegung reduzieren: Schriftzug sofort ganz sichtbar, ohne Bewegung',await pg.$eval('#spl b',b=>+getComputedStyle(b).opacity===1&&getComputedStyle(b).transform==='none'));
- const rm=await pg.evaluate(()=>{const o=document.getElementById('spl');o.classList.add('out');return {tr:getComputedStyle(o).transitionDuration,img:getComputedStyle(o.querySelector('img')).transform}});
+ const rm=await pg.evaluate(()=>{const o=document.getElementById('spl');o.classList.add('out');return {tr:getComputedStyle(o).transitionDuration,img:getComputedStyle(o.querySelector('.si')).transform}});
  chk('Bewegung reduzieren: kurzes Ausblenden ohne Vergrößern',rm.tr==='0.4s'&&rm.img==='none',rm);
  await pg.waitForFunction(()=>!document.getElementById('spl'),null,{timeout:7000});chk('Bewegung reduzieren: verschwindet trotzdem',true);
  // Version
