@@ -76,7 +76,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const wp=await pg.evaluate(async()=>{const c=$('#rail .day.pack');c.style.flexBasis='70%';dispatchEvent(new Event('resize'));await new Promise(r=>requestAnimationFrame(r));const w=[Math.round($('#radph img').getBoundingClientRect().width),Math.round(c.getBoundingClientRect().width)];c.style.flexBasis='';dispatchEvent(new Event('resize'));return w});
  {const a=await railTop(pg);await pg.evaluate(()=>railEnd(false));await pg.waitForFunction(()=>!PON);await pg.evaluate(()=>setSel(0));const e0=await railTop(pg);await toPack(pg);chk('Mit Foto: Kartenleiste springt nicht (gleiche Höhe wie bei der Etappe)',a===e0,[a,e0])}
  chk('Ändert sich die Kartenbreite, passt sich das Foto an',Math.abs(wp[0]-wp[1])<=1,wp);
- await pg.evaluate(()=>railEnd(false));await pg.waitForFunction(()=>!PON);chk('Zurück zur Startkarte: Grat wieder da, Foto ausgeblendet',await vis(pg,'#rwrap')&&!(await vis(pg,'#radph')));
+ await pg.evaluate(()=>railEnd(false));await pg.waitForFunction(()=>!PON&&+getComputedStyle($('#tour')).getPropertyValue('--pf')===0);chk('Zurück zur Startkarte: Grat wieder da, Foto ausgeblendet',await vis(pg,'#rwrap')&&!(await vis(pg,'#radph')));
  await toPack(pg);chk('Wieder zur Packliste: Foto erscheint ohne neues Laden',await vis(pg,'#radph .radimg img'));
 
  /* Antippen des Fotos: ändern / entfernen */
