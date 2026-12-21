@@ -31,6 +31,11 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('… und ist danach ganz zu sehen, bevor ausgeblendet wird',await pg.evaluate(()=>{const o=document.getElementById('spl');return !o||o.classList.contains('out')||+getComputedStyle(o.querySelector('b')).opacity===1}));
  chk('8.41: Schriftzug blendet weich in 1,2 s ein',await pg.$eval('#spl b',b=>getComputedStyle(b).transitionDuration.startsWith('1.2s')).catch(()=>false));
  chk('eigene Ebenen (will-change)',await pg.evaluate(()=>{const o=document.getElementById('spl');return !o||(getComputedStyle(o).willChange==='opacity'&&/opacity/.test(getComputedStyle(o.querySelector('b')).willChange))}));
+ // 8.44: iOS ändert beim Öffnen anfangs die Höhe – Symbol erst zeigen, wenn sie feststeht
+ await pg.context().addInitScript(()=>{const t0=performance.now();Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>performance.now()-t0<400?844+Math.round(performance.now()):844});window.__on=null;const f=()=>{const o=document.getElementById('spl');if(o&&window.__on0===undefined)window.__on0=+getComputedStyle(o.querySelector('.si')).opacity;if(o&&o.classList.contains('on')){__on=performance.now()-t0;return}requestAnimationFrame(f)};requestAnimationFrame(f)});
+ await pg.reload({waitUntil:'commit'});await pg.waitForFunction(()=>window.__on!=null,null,{timeout:7000});
+ const on=await pg.evaluate(()=>({t:__on,op0:__on0}));chk('Symbol erst sichtbar, wenn die Höhe 3 Bilder lang gleich bleibt',on.t>=400&&on.op0===0,on);
+ await pg.waitForFunction(()=>{const o=document.getElementById('spl');return !o||+getComputedStyle(o.querySelector('.si')).opacity===1},null,{timeout:7000});chk('… dann ganz zu sehen',true);
  // Startbilder für iOS
  const L=await pg.$$eval('link[rel=apple-touch-startup-image]',a=>a.map(l=>({h:l.getAttribute('href'),m:l.media})));
  chk('iOS-Startbilder für 13 iPhone-Größen, hell und dunkel',L.length===26&&L.filter(l=>/dark/.test(l.m)).length===13,L.length);
@@ -40,7 +45,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('iPhone 13/14 (390×844) und 16 Pro (402×874) dabei',L.some(l=>l.h==='start/1170x2532.png')&&L.some(l=>l.h==='start/1206x2622-dunkel.png'));
  // Mitte des Startbilds: Symbol in der Mitte, Rand in Papierfarbe
  const px=await pg.evaluate(async()=>{const i=new Image();i.src='start/1170x2532.png';await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);const g=(a,b)=>[...x.getImageData(a,b,1,1).data].slice(0,3);return {mid:g(585,1266),edge:g(20,20),off:g(585,1266-260)}});
- chk('Startbild: Symbol mittig, Rand und darüber Papierfarbe',px.edge.join()==='243,239,230'&&px.off.join()==='243,239,230'&&px.mid.join()!=='243,239,230',px);
+ chk('8.44: iOS-Startbild nur Papierfarbe (ohne Symbol, Lage passt sonst nicht)',[px.edge,px.off,px.mid].every(c=>c.join()==='243,239,230'),px);
  await pg.context().close();
  // Dunkelmodus
  pg=await mk({colorScheme:'dark'});await pg.goto('http://localhost:8797/',{waitUntil:'commit'});await pg.waitForSelector('#spl');
