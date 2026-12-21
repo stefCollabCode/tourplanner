@@ -469,7 +469,7 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.47 „Gemeinsame Gewichte folgen der Vorlage“ · 21.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.48 „Unterwegs ohne Netz“ · 22.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1395,8 +1395,20 @@ function importJSON(file){const r=new FileReader();r.onload=()=>{try{const j=JSO
    Die Reisen bleiben im Browser (auch ohne Netz nutzbar) und werden angemeldet mit der Cloud abgeglichen.
    URL und Schlüssel sind öffentlich; Zugriff regeln Anmeldung und Zugriffsregeln der Datenbank (supabase/schema.sql). */
 const SB_URL='https://xehbhzypwfehncuhzyin.supabase.co',SB_KEY='sb_publishable_9DwpFyqkgJ9wQeoCcQVynw_AcX03OcX',APP_URL='https://stefcollabcode.github.io/tourplanner/';
-const sb=(()=>{try{return window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storageKey:LS+'-auth'}})}catch(e){return null}})();
-let USER=null,CST='off',CMSG='',AUTHOK=false;
+/* 8.48: Anfragen an Supabase mit Zeitlimit (SBWAIT; hängendes Netz hielt sonst den ganzen Abgleich auf, Speicher/Fotos ausgenommen).
+   Und nie ohne Anmeldung: Scheitert das Erneuern des Zugangs (kein/wackeliges Netz), schickt supabase-js die Anfrage sonst mit dem
+   öffentlichen Schlüssel – die Datenbank (RLS) liefert dann leere Listen, und die Reisen verschwanden vom Gerät. Solche Anfragen gelten als „kein Netz“. */
+const SBWAIT=20000,SBAUTH=LS+'-auth';
+function sbFetch(u,o){const s=String(u&&u.url||u),h=new Headers((o&&o.headers)||(u instanceof Request?u.headers:undefined));
+ if(USER&&/\/(rest|storage)\/v1\//.test(s)&&h.get('authorization')==='Bearer '+SB_KEY)return Promise.reject(new TypeError('Anmeldung konnte ohne Netz nicht erneuert werden'));
+ if(!/\/(rest|auth)\/v1\//.test(s)||(o&&o.signal))return fetch(u,o);
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),SBWAIT);
+ return fetch(u,Object.assign({},o,{signal:c.signal})).catch(e=>{throw c.signal.aborted?new TypeError('Zeitüberschreitung – Netz zu langsam'):e}).finally(()=>clearTimeout(t))}
+const sb=(()=>{try{return window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storageKey:SBAUTH},global:{fetch:sbFetch}})}catch(e){return null}})();
+let USER=null,CST='off',CMSG='',AUTHOK=false,PROV=false;
+/* 8.48: Gespeicherte Anmeldung dieses Geräts (nur dieselbe Person wie beim letzten Abgleich). Damit bleibt man ohne Netz angemeldet,
+   auch wenn der Zugang (≈1 h) abgelaufen ist und sich erst mit Netz erneuern lässt. */
+function savedUser(){try{const x=JSON.parse(localStorage.getItem(SBAUTH)||'null'),u=x&&x.user;return u&&typeof u.id==='string'&&typeof u.email==='string'&&x.refresh_token&&u.id===S.syncUser?u:null}catch(e){return null}}
 /* Ohne Anmeldung (und ohne Reisen auf dem Gerät) nur die Anmeldung zeigen. Reisen auf dem Gerät werden nie versteckt. */
 const locked=()=>!!sb&&AUTHOK&&!USER&&!S.trips.length;
 const SM=id=>S.sync[id]||(S.sync[id]={});
@@ -1433,7 +1445,7 @@ const isMember=t=>!!t&&!!USER&&!!S.sync[t.id]?.remote&&S.sync[t.id].owner!==USER
 function cloudWant(t){if(USER){const m=SM(t.id);m.want=true;m.local=false}}
 function setSt(st,msg){CST=st;CMSG=msg||'';const d=$('#cDot');if(d)d.className='cd '+st;if(PG==='acct')acctRender()}
 function cloudErr(e){console.error(e);const m=String(e&&(e.message||e)||'');
- if(!navigator.onLine||e instanceof TypeError||/fetch|network|load failed/i.test(m))setSt('net','Offline – Änderungen werden abgeglichen, sobald Internet da ist.');else setSt('err','Abgleich fehlgeschlagen: '+m)}
+ if(!navigator.onLine||e instanceof TypeError||/fetch|network|load failed|ohne Netz|Netz zu langsam/i.test(m))setSt('net','Offline – Änderungen werden abgeglichen, sobald Internet da ist.');else setSt('err','Abgleich fehlgeschlagen: '+m)}
 let CQ=Promise.resolve(),PUSHT=null;
 const cq=f=>CQ=CQ.then(f).catch(cloudErr);
 function cloudSoon(){if(!USER||!sb)return;clearTimeout(PUSHT);PUSHT=setTimeout(()=>cq(cloudPush),1500)}
@@ -1489,7 +1501,14 @@ async function delTrip(t){if(!t)return;const m=S.sync[t.id],remote=USER&&m&&m.re
 function cloudInit(){if(!sb){setSt('off');return}
  {const h=new URLSearchParams(location.hash.slice(1));if(h.get('error_code')||h.get('error')){const c=h.get('error_code');setTimeout(()=>toast(c==='otp_expired'?'Der Link aus der Mail ist abgelaufen oder wurde schon benutzt. Bitte neu anfordern.':'Link aus der Mail ungültig: '+(h.get('error_description')||c||''),8000),600)}}
  const signupLink=/type=signup/.test(location.hash),clean=()=>{if(/access_token|error|type=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)};setTimeout(clean,1500);
- sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?.user||null,was=USER?.id,first=!AUTHOK;USER=u;AUTHOK=true;
+ /* Vorläufig angemeldet (PROV) mit der gespeicherten Anmeldung, bis Supabase sich meldet: Packliste und Radfoto gleich da, auch ohne Netz.
+    Meldet Supabase beim Start keine Sitzung, die gespeicherte liegt aber noch da (Erneuern scheiterte am Netz), bleibt es dabei;
+    sobald das Erneuern klappt, wird abgeglichen. Echte Abmeldung (SIGNED_OUT, Anmeldung gelöscht) beendet es. */
+ {const u=savedUser();if(u){USER=u;PROV=true;AUTHOK=true;setSt('busy');render()}}
+ sb.auth.onAuthStateChange((ev,ses)=>{let u=ses?.user||null;const was=USER?.id,first=!AUTHOK;
+  if(PROV){if(u){PROV=false;if(u.id===USER.id){USER=u;AUTHOK=true;setTimeout(()=>cq(cloudLogin),0);return}}
+   else if(ev!=='SIGNED_OUT'&&savedUser()){setSt('net','Offline – Änderungen werden abgeglichen, sobald Internet da ist.');return}else PROV=false}
+  USER=u;AUTHOK=true;
   if(ev==='PASSWORD_RECOVERY'){setTimeout(()=>{authRender('newpw');openM('mAuth')},0)}else if(ev==='SIGNED_IN'&&signupLink)setTimeout(()=>toast('E-Mail bestätigt – du bist angemeldet. In anderen Browsern bzw. der iPhone-App einfach mit E-Mail und Passwort anmelden.',8000),300);
   if(u&&u.id!==was){setSt('busy');render();setTimeout(()=>cq(cloudLogin),0)}else if(!u&&was){setSt('off');render()}else if(!u){setSt('off');if(first)render()}});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudNow();else if(PUSHT){clearTimeout(PUSHT);PUSHT=null;cq(cloudPush)}});
