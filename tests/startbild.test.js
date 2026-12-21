@@ -41,8 +41,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await pg.goto('http://localhost:8797/?sa=1',{waitUntil:'commit'});await pg.waitForSelector('#spl.on',{timeout:7000});
  const sy=await pg.$eval('#spl',o=>({sy:o.style.getPropertyValue('--sy'),c:(()=>{const r=o.querySelector('.si').getBoundingClientRect();return r.top+r.height/2})()}));
  chk('iPhone-App unter der Statusleiste: Symbol 30 pt höher, genau auf der Bildschirmmitte',sy.sy==='391px'&&Math.abs(sy.c-391)<1,sy);
- // 8.50: Lage gemerkt → beim nächsten Öffnen steht das Symbol schon im ersten Bild (ohne Einblenden), deckungsgleich mit dem iOS-Symbol
- const mem=await pg.evaluate(()=>({...JSON.parse(localStorage.getItem('bikepacking-planer-v2-spl')||'{}'),sw:screen.width}));chk('8.50: App merkt sich die Lage des Symbols',mem.sy===391&&mem.h===906&&mem.w===mem.sw,mem);
+ // 8.48: Lage gemerkt → beim nächsten Öffnen steht das Symbol schon im ersten Bild (ohne Einblenden), deckungsgleich mit dem iOS-Symbol
+ const mem=await pg.evaluate(()=>({...JSON.parse(localStorage.getItem('bikepacking-planer-v2-spl')||'{}'),sw:screen.width}));chk('8.48: App merkt sich die Lage des Symbols',mem.sy===391&&mem.h===906&&mem.w===mem.sw,mem);
  await pg.context().addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{const o=document.getElementById('spl');window.__pre=o&&{c:o.className,sy:o.style.getPropertyValue('--sy'),clip:getComputedStyle(o.querySelector('.si')).clipPath,top:o.querySelector('.si').getBoundingClientRect().top+48}})});
  await pg.goto('http://localhost:8797/?sa=1',{waitUntil:'commit'});await pg.waitForFunction(()=>window.__pre!==undefined,null,{timeout:7000});
  const pre=await pg.evaluate(()=>window.__pre);chk('… Symbol schon beim Laden sichtbar an der gemerkten Stelle',pre&&/\bon\b/.test(pre.c)&&/\bpre\b/.test(pre.c)&&pre.clip==='none'&&pre.sy==='391px'&&Math.abs(pre.top-391)<1,pre);
@@ -62,7 +62,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('iPhone 13/14 (390×844) und 16 Pro (402×874) dabei',L.some(l=>l.h==='start2/1170x2532.png')&&L.some(l=>l.h==='start2/1206x2622-dunkel.png'));
  // Mitte des Startbilds: Symbol in der Mitte, Rand in Papierfarbe
  const px=await pg.evaluate(async()=>{const i=new Image();i.src='start2/1170x2532.png';await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);const g=(a,b)=>[...x.getImageData(a,b,1,1).data].slice(0,3);return {mid:g(585,1266),edge:g(20,20),off:g(585,1266-260)}});
- chk('8.50: iOS-Startbild mit Symbol genau in der Bildschirmmitte, Rand in Papierfarbe',[px.edge,px.off].every(c=>c.join()==='243,239,230')&&px.mid[1]<140&&px.mid[1]>px.mid[0],px);
+ chk('8.48: iOS-Startbild mit Symbol genau in der Bildschirmmitte, Rand in Papierfarbe',[px.edge,px.off].every(c=>c.join()==='243,239,230')&&px.mid[1]<140&&px.mid[1]>px.mid[0],px);
  await pg.context().close();
  // Dunkelmodus
  pg=await mk({colorScheme:'dark'});await pg.goto('http://localhost:8797/',{waitUntil:'commit'});await pg.waitForSelector('#spl');

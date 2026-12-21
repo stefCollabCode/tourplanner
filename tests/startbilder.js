@@ -1,4 +1,4 @@
-// Erzeugt die iOS-Startbilder in start2/ (8.38; 8.44: nur Papierfarbe; 8.50: wieder mit Symbol, genau wie #spl .si in der Bildschirmmitte – dort zeigt iOS beim Öffnen sein eigenes Symbol, und dort steht es auch in der App). Aufruf: node tests/startbilder.js – danach die ausgegebenen <link>-Zeilen mit index.html vergleichen.
+// Erzeugt die iOS-Startbilder in start2/ (8.38; 8.44: nur Papierfarbe; 8.48: wieder mit Symbol, genau wie #spl .si in der Bildschirmmitte – dort zeigt iOS beim Öffnen sein eigenes Symbol, und dort steht es auch in der App). Aufruf: node tests/startbilder.js – danach die ausgegebenen <link>-Zeilen mit index.html vergleichen.
 const {chromium}=require('playwright');const fs=require('fs');const root=require('path').join(__dirname,'..');
 const html=fs.readFileSync(root+'/index.html','utf8');const si=html.match(/<i class="si">[\s\S]*?<\/svg><\/i>/)[0];
 // iPhones hochkant: CSS-Breite, -Höhe, Pixeldichte
