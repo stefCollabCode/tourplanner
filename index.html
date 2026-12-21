@@ -469,7 +469,7 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.43 „Karten springen beim Wischen nicht mehr nach vorn“ · 21.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.44 „Gleichzeitiges Abhaken geht nicht mehr verloren“ · 21.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1440,11 +1440,13 @@ function cloudSoon(){if(!USER||!sb)return;clearTimeout(PUSHT);PUSHT=setTimeout((
 /* Hochladen: geänderte Reisen; Aktualisieren nur, wenn die Cloud noch die zuletzt gesehene Version hat (sonst Konflikt → Abgleich) */
 async function cloudPush(){if(!USER||editOpen())return;const list=S.trips.filter(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h);if(!list.length){if(CST!=='ok')setSt('ok');return}
  setSt('busy');let conflict=false,newly=false;
- for(const t of list){const m=SM(t.id),h=cloudHash(t);
-  if(m.remote){const {data:r,error}=await sb.from('trips').update({data:cloudData(t)}).eq('id',t.id).eq('version',m.v).select('version');if(error)throw error;if(!r.length){conflict=true;continue}m.v=r[0].version;m.h=h;setBase(t.id,t)}
-  else{let {data:r,error}=await sb.from('trips').insert({id:t.id,data:cloudData(t)}).select('version,owner').single();
-   if(error&&error.code==='23505'){const old=t.id;t.id=uid();S.sync[t.id]=m;delete S.sync[old];if(S.active===old)S.active=t.id;({data:r,error}=await sb.from('trips').insert({id:t.id,data:cloudData(t)}).select('version,owner').single())}
-   if(error)throw error;Object.assign(m,{remote:true,want:false,local:false,v:r.version,owner:r.owner,h:cloudHash(t)});setBase(t.id,t);newly=true}}
+ for(const t of list){const m=SM(t.id);let h=cloudHash(t),d=cloudData(t);
+  /* Basis = genau der hochgeladene Stand (d), nicht t nach dem await: Häkchen, die während des Hochladens dazukommen, gehören noch nicht zur Cloud
+     und würden sonst beim nächsten Zusammenführen als „von der anderen Seite gelöscht“ gelten (8.44) */
+  if(m.remote){const {data:r,error}=await sb.from('trips').update({data:d}).eq('id',t.id).eq('version',m.v).select('version');if(error)throw error;if(!r.length){conflict=true;continue}m.v=r[0].version;m.h=h;setBase(t.id,d)}
+  else{let {data:r,error}=await sb.from('trips').insert({id:t.id,data:d}).select('version,owner').single();
+   if(error&&error.code==='23505'){const old=t.id;t.id=uid();S.sync[t.id]=m;delete S.sync[old];if(S.active===old)S.active=t.id;h=cloudHash(t);d=cloudData(t);({data:r,error}=await sb.from('trips').insert({id:t.id,data:d}).select('version,owner').single())}
+   if(error)throw error;Object.assign(m,{remote:true,want:false,local:false,v:r.version,owner:r.owner,h});setBase(t.id,d);newly=true}}
  saveLocal();if(conflict)await cloudPull(true);else{setSt('ok');if(newly)render()}}
 /* Herunterladen: neue und geänderte Reisen übernehmen; bei gleichzeitiger Änderung bleibt die eigene Fassung als Kopie erhalten */
 async function cloudPull(fromPush){if(!USER||editOpen())return;setSt('busy');
