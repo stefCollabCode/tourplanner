@@ -1,9 +1,10 @@
-/* Service Worker Radpack – Version 8.48.
+/* Service Worker Radpack – Version 8.49.
    App-Dateien: zuerst Netz (neue Version kommt beim nächsten Öffnen), ohne Netz aus dem Speicher.
    8.48: Antwortet das Netz nicht binnen NETWAIT (hängendes Netz unterwegs), kommt die gespeicherte Fassung; die Antwort aus dem Netz
-   wird trotzdem noch gespeichert, sobald sie kommt. Ohne gespeicherte Fassung wird weiter auf das Netz gewartet.
+   wird trotzdem noch gespeichert, sobald sie kommt. War das Netz eben zu langsam (SLOW, 15 s), kommen die übrigen Dateien gleich aus dem Speicher. Ohne gespeicherte Fassung wird weiter auf das Netz gewartet.
    Fremde Dienste (Komoot, OpenStreetMap, Höhendaten, Supabase) werden nicht abgefangen. */
-const CACHE = 'planer-8.48', NETWAIT = 3000;
+const CACHE = 'planer-8.49', NETWAIT = 3000;
+let SLOW = 0; /* Zeitpunkt, zu dem das Netz zuletzt zu langsam war: kurz danach warten die übrigen Dateien nicht erneut 3 s */
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'supabase.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
@@ -14,7 +15,7 @@ self.addEventListener('fetch', e => {
   e.waitUntil(net.catch(() => {}));
   e.respondWith(new Promise(done => {
     let fin = false; const go = v => { if (!fin && v) { fin = true; done(v); } };
-    const t = setTimeout(() => saved().then(go), NETWAIT);
+    const t = setTimeout(() => saved().then(m => { if (m) SLOW = Date.now(); go(m); }), Date.now() - SLOW < 15000 ? 0 : NETWAIT);
     net.then(res => { clearTimeout(t); go(res); }, () => { clearTimeout(t); saved().then(m => { go(m || Response.error()); }); });
   }));
 });
