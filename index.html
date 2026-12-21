@@ -469,7 +469,7 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.45 „Gleichzeitiges Abhaken geht nicht mehr verloren“ · 21.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.47 „Gemeinsame Gewichte folgen der Vorlage“ · 21.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -555,10 +555,10 @@ function fixPackT(o){if(!pObj(o))return null;const ids=new Set(),items=(Array.is
  if(pObj(o.ta)){const ta={};let n=0;for(const [k,v] of Object.entries(o.ta)){if(!ID_RE.test(k)||!Array.isArray(v)||n>=200)continue;const L=v.slice(0,300).map(fixPI).filter(Boolean).map(x=>{delete x.v;delete x.sh;return x});if(L.length){ta[k]=L;n++}}if(n)r.ta=ta}
  return r}
 const pFlags=o=>{if(!pObj(o))return null;const r={};let n=0;for(const k of Object.keys(o))if(ID_RE.test(k)&&o[k]&&n<3000){r[k]=1;n++}return n?r:null};
-function fixSH(x){if(!pObj(x))return null;const t=sStr(x.t,80).trim();if(!t)return null;const o={id:sId(x.id),t},g=gIn(x.g);if(g!=null)o.g=g;const w=sStr(x.who,200).trim().toLowerCase();if(w)o.who=w;if(x.ok)o.ok=1;return o}
+function fixSH(x){if(!pObj(x))return null;const t=sStr(x.t,80).trim();if(!t)return null;const o={id:sId(x.id),t},g=gIn(x.g);if(g!=null)o.g=g;const w=sStr(x.who,200).trim().toLowerCase();if(w)o.who=w;if(x.ok)o.ok=1;const sr=sStr(x.src,200).trim().toLowerCase();if(sr)o.src=sr;return o}
 function fixTP(o){const r={};if(!pObj(o))return r;for(const [k,v] of Object.entries(o)){if(!k||k.length>200||!pObj(v))continue;
  if(k==='*'){const s={},it=(Array.isArray(v.items)?v.items:[]).slice(0,300).map(fixSH).filter(Boolean);if(it.length)s.items=it;if(v.seed)s.seed=1;
-  const tn=(Array.isArray(v.tents)?v.tents:[]).slice(0,20).map(z=>{if(!pObj(z)||!/^z\d{1,2}$/.test(String(z.id)))return null;const t=sStr(z.t,60).trim();if(!t)return null;return {id:String(z.id),t,p:(Array.isArray(z.p)?z.p:[]).slice(0,30).map(fixSH).filter(Boolean)}}).filter(Boolean);
+  const tn=(Array.isArray(v.tents)?v.tents:[]).slice(0,20).map(z=>{if(!pObj(z)||!/^z\d{1,2}$/.test(String(z.id)))return null;const t=sStr(z.t,60).trim();if(!t)return null;const o={id:String(z.id),t,p:(Array.isArray(z.p)?z.p:[]).slice(0,30).map(fixSH).filter(Boolean)},sr=sStr(z.src,200).trim().toLowerCase();if(sr)o.src=sr;return o}).filter(Boolean);
   if(tn.length)s.tents=tn;if(Object.keys(s).length)r['*']=s;continue}
  const e={};if(v.mode==='c'||v.mode==='u')e.mode=v.mode;const ok=pFlags(v.ok);if(ok)e.ok=ok;
  if(pObj(v.var)){const va={};for(const [a,b] of Object.entries(v.var))if(ID_RE.test(a)&&ID_RE.test(String(b)))va[a]=String(b);if(Object.keys(va).length)e.var=va}
@@ -1121,7 +1121,7 @@ function drawRelief(){const cv=$('#route canvas.relief');if(!cv)return;const key
 function paintRelief(cv,img){if(img.zf){cv.dataset.zf=img.zf.toFixed(2);cv.dataset.iv=img.iv}cv.width=img.width;cv.height=img.height;cv.getContext('2d').putImageData(img,0,0);cv.classList.add('on')}
 function mapHi(k){document.querySelectorAll('#route [data-rk]').forEach(e=>{const r=+e.dataset.rk;e.classList.toggle('hi',k===r);e.classList.toggle('dim',k!=null&&k!==r)});const m=$('#route .tmap');if(m)layoutMap(m,k)}
 const EMPTYSVG=`<svg viewBox="0 0 240 110" aria-hidden="true"><path d="M0 100 L40 70 L60 82 L100 30 L130 62 L150 50 L190 88 L240 60 L240 110 L0 110Z" fill="#3a6b52" opacity=".15"/><path d="M0 100 L40 70 L60 82 L100 30 L130 62 L150 50 L190 88 L240 60" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="30" r="5" fill="var(--acc)"/></svg>`;
-function render(){renderSel();const t=cur(),A=$('#app');if(!USER||!t)['mPack','mPackAdd','mPackT','mPackI'].forEach(id=>{const m=document.getElementById(id);if(m&&!m.hidden&&(!USER||id==='mPack'||id==='mPackAdd'))m.hidden=true});else{if(!$('#mPack').hidden)packRender();if(!$('#mPackT').hidden&&$('#mPackI').hidden)ptRender()}if(IO){IO.disconnect();IO=null}
+function render(){renderSel();const t=cur(),A=$('#app');if(t&&USER)pSumSync(t);if(!USER||!t)['mPack','mPackAdd','mPackT','mPackI'].forEach(id=>{const m=document.getElementById(id);if(m&&!m.hidden&&(!USER||id==='mPack'||id==='mPackAdd'))m.hidden=true});else{if(!$('#mPack').hidden)packRender();if(!$('#mPackT').hidden&&$('#mPackI').hidden)ptRender()}if(IO){IO.disconnect();IO=null}
  const lk=locked();document.documentElement.classList.toggle('locked',lk);
  const F=$('#fAuth');
  if(lk){if(PG)pgOpen(null);$('#tDates').textContent='';if(F.parentElement.id==='lpage')return;
@@ -1695,13 +1695,24 @@ function pStat(t,mail,T){const e=(t.pack||{})[mail]||{},S=!T&&e.s?e.s:null,L=S?[
  return {e,L,n:S?S.n:L.length+(bike?1:0),ok:n,w,sw,pw,psw,nog,open,mineSh,bike,bok,bw:bok?bike:0,has:!!(T||S)}}
 /* Stand für die Mitfahrenden (8.32): Die Vorlage bleibt privat; in der Reise steht unter dem eigenen Schlüssel nur s = {n Gegenstände, k abgehakt, w Gewicht der Liste, p davon gepackt} (Gramm, ohne gemeinsame Sachen) */
 function pSumOf(t){const st=pStat(t,meKey(),myT());return {n:st.n,k:st.ok,w:Math.round(st.w),p:Math.round(st.pw-st.psw)}}
-function pSumSync(t){if(!t||!USER||!myT())return;const A=pE(t).add;if(A){taSet(t,L=>L.concat(A.filter(x=>!L.some(y=>y.id===x.id))));pEdit(t,e=>{delete e.add})}const v=pSumOf(t);if(!jeq(pE(t).s,v))pEdit(t,e=>{e.s=v})}
+function pSumSync(t){if(!t||!USER||!myT())return;pShSync(t);const A=pE(t).add;if(A){taSet(t,L=>L.concat(A.filter(x=>!L.some(y=>y.id===x.id))));pEdit(t,e=>{delete e.add})}const v=pSumOf(t);if(!jeq(pE(t).s,v))pEdit(t,e=>{e.s=v})}
 function pEdit(t,f){t.pack=t.pack||{};const k=meKey(),e=t.pack[k]||(t.pack[k]={});f(e);
  for(const x of ['ok','var'])if(e[x]&&!Object.keys(e[x]).length)delete e[x];if(e.add&&!e.add.length)delete e.add;if(!Object.keys(e).length)delete t.pack[k];if(!Object.keys(t.pack).length)delete t.pack;save()}
 function pShared(t,f){t.pack=t.pack||{};const s=t.pack['*']||(t.pack['*']={});f(s);if(s.items&&!s.items.length)delete s.items;if(s.tents&&!s.tents.length)delete s.tents;if(!Object.keys(s).length)delete t.pack['*'];if(!Object.keys(t.pack).length)delete t.pack;save()}
+/* 8.47: Gemeinsame Sachen und Zeltteile tragen eine Kopie des Gewichts aus der Vorlage der Person, die sie eingebracht hat (src = E-Mail).
+   Nur diese Person kann ihre Vorlage lesen (8.32) – ändert sie dort Gewicht, Anzahl oder Zeltteile, zieht ihr Gerät die Kopie in der Reise nach.
+   Ältere Einträge ohne src übernimmt, wessen Vorlage die Sache als gemeinsam bzw. das Zelt enthält. Von Hand eingetragene Sachen (src ohne Treffer in der Vorlage) bleiben, wie sie sind.
+   Wer trägt und Häkchen bleiben erhalten; Teile, die aus der Vorlage verschwunden sind, fallen weg. */
+function pShSync(t){const T=myT(),s=pSh(t);if(!T||!USER||(!s.items&&!s.tents))return;const me=meKey(),N=new Map();
+ T.items.forEach(x=>{const k=x.t.trim().toLowerCase();if(!N.has(k)||(x.sh&&!N.get(k).sh))N.set(k,x)});
+ const O=new Map(pTentOpts().map(v=>[v.t,v])),S=JSON.parse(JSON.stringify(s));
+ (S.items||[]).forEach(x=>{const y=N.get(x.t.trim().toLowerCase());if(!y||(x.src?x.src!==me:!y.sh||pTent(y)))return;x.src=me;const g=iW(y,{});if(g)x.g=g;else delete x.g});
+ (S.tents||[]).forEach(z=>{const v=O.get(z.t);if(!v||(z.src&&z.src!==me))return;z.src=me;const pre=z.id+pHash(z.t),old=new Map(z.p.map(p=>[p.id,p]));
+  z.p=v.p.map((p,j)=>{const o={id:pre+j,t:p.t},q=old.get(o.id);if(p.g)o.g=p.g;if(q&&q.who)o.who=q.who;if(q&&q.ok)o.ok=1;return o})});
+ if(!jeq(S,s))pShared(t,x=>{if(S.items)x.items=S.items;if(S.tents)x.tents=S.tents})}
 /* Gemeinsame Sachen einmal aus der eigenen Vorlage übernehmen; feste Kennungen aus dem Namen, damit gleichzeitiges Übernehmen nichts verdoppelt */
 function pSeed(t){const T=myT(),s=pSh(t);if(!T||s.seed)return;const m=pMode(t,pE(t)),L=T.items.filter(x=>x.sh&&!pTent(x)&&(x.m==='b'||x.m===m));
- pShared(t,s=>{s.seed=1;s.items=s.items||[];L.forEach(x=>{const id=pHash(x.t.toLowerCase());if(s.items.some(y=>y.id===id))return;const o={id,t:x.t},g=iW(x,{});if(g)o.g=g;s.items.push(o)})})}
+ pShared(t,s=>{s.seed=1;s.items=s.items||[];L.forEach(x=>{const id=pHash(x.t.toLowerCase());if(s.items.some(y=>y.id===id))return;const o={id,t:x.t,src:meKey()},g=iW(x,{});if(g)o.g=g;s.items.push(o)})})}
 /* Zelte zur Auswahl: Varianten mit Teilen aus allen Vorlagen der Gruppe */
 function pTentOpts(){const m=new Map();[myT()].filter(Boolean).forEach(T=>T.items.filter(pTent).forEach(x=>x.v.filter(v=>v.p).forEach(v=>{if(!m.has(v.t))m.set(v.t,v)})));return [...m.values()]}
 /* Karte vor der Startkarte */
@@ -1858,7 +1869,7 @@ function paRender(){const T=myT(),C=[...new Set(PCAT.concat(T?T.items.map(x=>x.c
  <label class="chk" style="margin-top:14px"><input type="checkbox" id="paTpl"${PA.tpl?' checked':''}> Auch in meine Vorlage aufnehmen</label>
  <p class="lbl" style="margin:10px 2px 6px">Gilt dort für</p>${pkSeg([['b','Beide'],['c','Camping'],['u','Unterkunft']],PA.m,'pa-m')}<p class="pk-hint">Ohne Häkchen nur für diese Reise.</p>`)}
 function paSave(){const t=cur();if(!t||!PA)return;const n=$('#paT'),v=n.value.trim();if(!v){n.classList.add('bad');n.focus();return}const g=gIn($('#paG').value);
- if(PA.sh){pShared(t,s=>{s.items=s.items||[];const o={id:uid(),t:v.slice(0,80)};if(g)o.g=g;s.items.push(o)})}
+ if(PA.sh){pShared(t,s=>{s.items=s.items||[];const o={id:uid(),t:v.slice(0,80),src:meKey()};if(g)o.g=g;s.items.push(o)})}
  else{const x=fixPI({id:uid(),t:v,c:$('#paC').value,n:$('#paN').value,g,m:PA.m});if($('#paTpl').checked){const T=myT()||{items:[]};tplSet(Object.assign({},T,{items:T.items.concat([x])}))}else taSet(t,L=>L.concat([x]))}
  closeM('mPackAdd');PA=null;packRender();packRefresh();toast(`„${v}“ hinzugefügt.`)}
 /* Vorlage bearbeiten */
@@ -1914,7 +1925,7 @@ function pKeepIds(o,d){const nk=s=>String(s).trim().toLowerCase(),take=(A,B)=>{c
 const zP=z=>{const pre=z.id+pHash(z.t);return z.p.filter(p=>p.id.indexOf(pre)===0)};
 function packSel(t,el){const d=el.dataset;
  if(d.pkvar){const v=el.value;pEdit(t,e=>{e.var=e.var||{};e.var[d.pkvar]=v})}
- else{const id=d.pktent,v=pTentOpts().find(x=>x.t===el.value);pShared(t,s=>{s.tents=(s.tents||[]).filter(z=>z.id!==id);if(v){const pre=id+pHash(v.t);s.tents.push({id,t:v.t,p:v.p.map((p,j)=>{const o={id:pre+j,t:p.t};if(p.g)o.g=p.g;return o})});s.tents.sort((a,b)=>a.id.localeCompare(b.id))}})}
+ else{const id=d.pktent,v=pTentOpts().find(x=>x.t===el.value);pShared(t,s=>{s.tents=(s.tents||[]).filter(z=>z.id!==id);if(v){const pre=id+pHash(v.t);s.tents.push({id,t:v.t,src:meKey(),p:v.p.map((p,j)=>{const o={id:pre+j,t:p.t};if(p.g)o.g=p.g;return o})});s.tents.sort((a,b)=>a.id.localeCompare(b.id))}})}
  packRender();packRefresh()}
 function packAct(a,el,t){switch(a){
  case 'pack':packOpen();return true;case 'pk-close':closeM('mPack');return true;case 'pk-tab':PV.tab=el.dataset.v;packRender();$('#pkBody').scrollTop=0;return true;
