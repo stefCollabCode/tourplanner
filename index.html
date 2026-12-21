@@ -313,12 +313,12 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  .top{padding-left:28px;padding-right:28px}
  .day{flex-basis:360px}
 }
-/* Startbild (8.38): Logo wie auf der Anmeldeseite, liegt beim Öffnen über allem und blendet in den ersten Bildschirm über, sobald er gezeichnet ist (frühestens SPLMIN ms, spätestens SPLMAX ms nach dem Laden). Symbol genau in der Bildschirmmitte wie im iOS-Startbild (start/), Schriftzug darunter kommt dazu (8.40: erst nach dem Aufbau, Klasse go). splSafe blendet es nach 6 s auch dann aus, wenn das Skript ausfällt. */
+/* Startbild (8.38): Logo wie auf der Anmeldeseite, liegt beim Öffnen über allem und blendet in den ersten Bildschirm über, sobald er gezeichnet ist (frühestens SPLMIN ms, spätestens SPLMAX ms nach dem Laden). Symbol (8.42: als SVG direkt im HTML, damit es nicht erst aus dem Netz nachkommt und ins Bild springt) genau in der Bildschirmmitte wie im iOS-Startbild (start/), Schriftzug darunter kommt dazu (8.40: erst nach dem Aufbau, Klasse go). splSafe blendet es nach 6 s auch dann aus, wenn das Skript ausfällt. */
 #spl{position:fixed;inset:0;z-index:2000;background:var(--paper);transition:opacity .8s ease;will-change:opacity;animation:splSafe 0s 6s forwards}@keyframes splSafe{to{visibility:hidden;pointer-events:none}}
-#spl img{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:22px;box-shadow:0 10px 28px -10px rgba(0,0,0,.4);transition:transform .8s ease;will-change:transform}
+#spl .si{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:22px;overflow:hidden;box-shadow:0 10px 28px -10px rgba(0,0,0,.4);transition:transform .8s ease;will-change:transform}
 #spl b{position:absolute;left:0;right:0;top:calc(50% + 62px);text-align:center;font-size:32px;font-weight:800;letter-spacing:-.03em;color:var(--ink);opacity:0;transform:translateY(10px);transition:opacity 1.2s cubic-bezier(.25,.1,.25,1),transform 1.4s cubic-bezier(.16,1,.3,1);will-change:opacity,transform}#spl.go b{opacity:1;transform:none}
-#spl.out{opacity:0;pointer-events:none}#spl.out img{transform:scale(1.08)}
-@media(prefers-reduced-motion:reduce){#spl{transition:opacity .4s linear!important;animation:splSafe 0s 6s forwards!important}#spl b{transform:none}#spl.out img{transform:none}}
+#spl.out{opacity:0;pointer-events:none}#spl .si svg{display:block}#spl.out .si{transform:scale(1.08)}
+@media(prefers-reduced-motion:reduce){#spl{transition:opacity .4s linear!important;animation:splSafe 0s 6s forwards!important}#spl b{transform:none}#spl.out .si{transform:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 /* Packliste (8.22): Karte vor der Startkarte, Blätter „Packliste“, „Meine Packliste“ (Vorlage), Gegenstand */
 .day.pack .svals{grid-template-columns:repeat(3,1fr)}
@@ -382,7 +382,7 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 </style>
 </head>
 <body>
-<div id="spl" aria-hidden="true"><img src="icon-512.png" alt=""><b>Radpack</b></div>
+<div id="spl" aria-hidden="true"><i class="si"><svg viewBox="0 0 512 512" width="96" height="96" aria-hidden="true"><rect width="512" height="512" fill="#25553d"/><path d="M0 262 L118 140 L186 204 L262 112 L396 246 L512 168 L512 512 L0 512z" fill="#2f6a4c"/><g transform="translate(256 256) scale(0.94) translate(-256 -256)"><g fill="none" stroke="#fffdf8" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"> <circle cx="148" cy="310" r="74"/><circle cx="364" cy="310" r="74"/> <path d="M148 310 L246 310 L214 198 Z M214 198 L332 192 L341 226 L246 310 M341 226 L364 310 M214 198 L208 174"/> <path d="M332 192 L330 180 L362 178 Q386 178 386 200 Q386 218 368 220"/></g><path d="M182 172 L232 172" stroke="#fffdf8" stroke-width="22" stroke-linecap="round"/><circle cx="246" cy="310" r="20" fill="#fffdf8"/><g transform="translate(404 112) scale(1.25)"><path d="M0 -46 a30 30 0 0 1 30 30 c0 24 -30 52 -30 52 c0 0 -30 -28 -30 -52 a30 30 0 0 1 30 -30z" fill="#e8572a"/><circle cx="0" cy="-16" r="11" fill="#fff"/></g></g></svg></i><b>Radpack</b></div>
 <svg id="topo" aria-hidden="true"></svg>
 <header class="top">
  <div class="tt"><button type="button" class="tsel" id="tName" data-act="tmenu" aria-haspopup="menu" aria-expanded="false" aria-label="Reise wechseln">Keine Reise</button><small id="tDates"></small></div>
@@ -469,7 +469,7 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.41 „Schriftzug weicher“ · 21.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.42 „Logo sofort da“ · 21.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
