@@ -32,10 +32,17 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('8.41: Schriftzug blendet weich in 1,2 s ein',await pg.$eval('#spl b',b=>getComputedStyle(b).transitionDuration.startsWith('1.2s')).catch(()=>false));
  chk('eigene Ebenen (will-change)',await pg.evaluate(()=>{const o=document.getElementById('spl');return !o||(getComputedStyle(o).willChange==='opacity'&&/opacity/.test(getComputedStyle(o.querySelector('b')).willChange))}));
  // 8.44: iOS ändert beim Öffnen anfangs die Höhe – Symbol erst zeigen, wenn sie feststeht
- await pg.context().addInitScript(()=>{const t0=performance.now();Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>performance.now()-t0<400?844+Math.round(performance.now()):844});window.__on=null;const f=()=>{const o=document.getElementById('spl');if(o&&window.__on0===undefined)window.__on0=+getComputedStyle(o.querySelector('.si')).opacity;if(o&&o.classList.contains('on')){__on=performance.now()-t0;return}requestAnimationFrame(f)};requestAnimationFrame(f)});
+ await pg.context().addInitScript(()=>{const t0=performance.now();Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>performance.now()-t0<400?844+Math.round(performance.now()):844});window.__on=null;const f=()=>{const o=document.getElementById('spl');if(o&&window.__on0===undefined)window.__on0=getComputedStyle(o.querySelector('.si')).clipPath==='none'?1:0;if(o&&o.classList.contains('on')){__on=performance.now()-t0;return}requestAnimationFrame(f)};requestAnimationFrame(f)});
  await pg.reload({waitUntil:'commit'});await pg.waitForFunction(()=>window.__on!=null,null,{timeout:7000});
  const on=await pg.evaluate(()=>({t:__on,op0:__on0}));chk('Symbol erst sichtbar, wenn die Höhe 3 Bilder lang gleich bleibt',on.t>=400&&on.op0===0,on);
- await pg.waitForFunction(()=>{const o=document.getElementById('spl');return !o||+getComputedStyle(o.querySelector('.si')).opacity===1},null,{timeout:7000});chk('… dann ganz zu sehen',true);
+ await pg.waitForFunction(()=>{const o=document.getElementById('spl');return !o||(getComputedStyle(o.querySelector('.si')).clipPath==='none'&&+getComputedStyle(o.querySelector('.si')).opacity===1)},null,{timeout:7000});chk('… dann ganz zu sehen (ohne Statusleisten-Abstand mit sanftem Einblenden)',await pg.evaluate(()=>{const o=document.getElementById('spl');return !o||o.classList.contains('fade')}));
+ // 8.46: In der iPhone-App, wenn die Seite unter der Statusleiste beginnt: Symbol auf die Bildschirmmitte (dort liegt das Symbol von iOS)
+ await pg.context().addInitScript(()=>{if(!/sa=1/.test(location.search))return;const mm=matchMedia.bind(window);window.matchMedia=q=>/standalone/.test(q)?{matches:true,addEventListener(){},addListener(){}}:mm(q);Object.defineProperty(screen,'height',{get:()=>906})});
+ await pg.goto('http://localhost:8797/?sa=1',{waitUntil:'commit'});await pg.waitForSelector('#spl.on',{timeout:7000});
+ const sy=await pg.$eval('#spl',o=>({sy:o.style.getPropertyValue('--sy'),c:(()=>{const r=o.querySelector('.si').getBoundingClientRect();return r.top+r.height/2})()}));
+ chk('iPhone-App unter der Statusleiste: Symbol 30 pt höher, genau auf der Bildschirmmitte',sy.sy==='391px'&&Math.abs(sy.c-391)<1,sy);
+ await pg.goto('http://localhost:8797/',{waitUntil:'commit'});await pg.waitForSelector('#spl.on',{timeout:7000});chk('im Browser bleibt die Mitte der Seite',await pg.$eval('#spl',o=>!o.style.getPropertyValue('--sy')));
+ chk('8.46: keine Zeile apple-mobile-web-app-capable mehr',!/name="apple-mobile-web-app-capable"/.test(fs.readFileSync(path.join(root,'index.html'),'utf8')));
  // Startbilder für iOS
  const L=await pg.$$eval('link[rel=apple-touch-startup-image]',a=>a.map(l=>({h:l.getAttribute('href'),m:l.media})));
  chk('iOS-Startbilder für 13 iPhone-Größen, hell und dunkel',L.length===26&&L.filter(l=>/dark/.test(l.m)).length===13,L.length);
