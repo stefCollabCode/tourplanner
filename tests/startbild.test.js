@@ -12,11 +12,11 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Schriftzug „Radpack“',st.txt.trim()==='Radpack');
  chk('Hintergrund = Papierfarbe der App',st.bg===st.paper,st);
  await pg.waitForSelector('.day.start');chk('Startkarte steht schon darunter, solange das Logo noch da ist',await pg.$('#spl:not(.out)')!==null||await pg.$('#spl')===null);
- const t1=Date.now();await pg.waitForFunction(()=>!document.getElementById('spl'),null,{timeout:5000});
- const left=await pg.evaluate(()=>performance.now());chk('Logo verschwindet von selbst, spätestens nach etwa 4 s',left<4500,left);
+ const t1=Date.now();await pg.waitForFunction(()=>!document.getElementById('spl'),null,{timeout:7000});
+ const left=await pg.evaluate(()=>performance.now());chk('Logo verschwindet von selbst, spätestens nach etwa 5 s',left<5500,left);
  chk('danach die Startkarte, antippbar',await pg.isVisible('.day.start')&&await pg.evaluate(()=>{const e=document.querySelector('.day.start').getBoundingClientRect();return !!document.elementFromPoint(e.left+e.width/2,e.top+20)?.closest('.day.start')}));
  // Überblendung (nicht hartes Verschwinden)
- await pg.reload({waitUntil:'commit'});await pg.waitForSelector('#spl.out',{timeout:5000});const tout=await pg.evaluate(()=>performance.now());chk('Logo steht mindestens 1,6 s',tout>=1600,tout);
+ await pg.reload({waitUntil:'commit'});await pg.waitForSelector('#spl.out',{timeout:7000});const tout=await pg.evaluate(()=>performance.now());chk('Logo steht mindestens 1,6 s',tout>=1600,tout);
  const mid=await pg.evaluate(()=>{const o=document.getElementById('spl');return {op:+getComputedStyle(o).opacity,tr:getComputedStyle(o).transitionDuration,pe:getComputedStyle(o).pointerEvents}});
  chk('blendet über (Übergang 0,8 s) und lässt Tippen durch',mid.tr==='0.8s'&&mid.pe==='none',mid);
  // Antippen beendet es sofort
@@ -24,10 +24,11 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Antippen blendet sofort aus',await pg.$eval('#spl',o=>o.classList.contains('out')).catch(()=>true));
  // 8.40: Schriftzug erst nach dem Aufbau (vorher ruckelte er am iPhone)
  await pg.context().addInitScript(()=>{window.__go=null;const f=()=>{const o=document.getElementById('spl');if(o&&o.classList.contains('go')){__go={app:document.getElementById('app').children.length,op:+getComputedStyle(o.querySelector('b')).opacity};return}if(!__go)requestAnimationFrame(f)};requestAnimationFrame(f)});
- await pg.reload({waitUntil:'commit'});await pg.waitForFunction(()=>window.__go,null,{timeout:5000});const go=await pg.evaluate(()=>__go);
+ await pg.reload({waitUntil:'commit'});await pg.waitForFunction(()=>window.__go,null,{timeout:7000});const go=await pg.evaluate(()=>__go);
  chk('Schriftzug startet erst, wenn die App aufgebaut ist (vorher unsichtbar)',go.app>0&&go.op<0.9,go);
- await pg.waitForFunction(()=>{const b=document.querySelector('#spl b');return b&&+getComputedStyle(b).opacity===1},null,{timeout:5000}).catch(()=>{});
+ await pg.waitForFunction(()=>{const b=document.querySelector('#spl b');return b&&+getComputedStyle(b).opacity===1},null,{timeout:7000}).catch(()=>{});
  chk('… und ist danach ganz zu sehen, bevor ausgeblendet wird',await pg.evaluate(()=>{const o=document.getElementById('spl');return !o||o.classList.contains('out')||+getComputedStyle(o.querySelector('b')).opacity===1}));
+ chk('8.41: Schriftzug blendet weich in 1,2 s ein',await pg.$eval('#spl b',b=>getComputedStyle(b).transitionDuration.startsWith('1.2s')).catch(()=>false));
  chk('eigene Ebenen (will-change)',await pg.evaluate(()=>{const o=document.getElementById('spl');return !o||(getComputedStyle(o).willChange==='opacity'&&/opacity/.test(getComputedStyle(o.querySelector('b')).willChange))}));
  // Startbilder für iOS
  const L=await pg.$$eval('link[rel=apple-touch-startup-image]',a=>a.map(l=>({h:l.getAttribute('href'),m:l.media})));
@@ -44,18 +45,18 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  pg=await mk({colorScheme:'dark'});await pg.goto('http://localhost:8797/',{waitUntil:'commit'});await pg.waitForSelector('#spl');
  chk('Dunkelmodus: dunkler Grund',await pg.$eval('#spl',o=>getComputedStyle(o).backgroundColor)==='rgb(18, 23, 20)');
  // Ohne Anmeldung, ohne Reise: Anmeldeseite danach
- await pg.waitForFunction(()=>!document.getElementById('spl'),null,{timeout:5000});chk('ohne Reise: danach die Anmeldeseite',await pg.isVisible('#lpage #aEmail'));
+ await pg.waitForFunction(()=>!document.getElementById('spl'),null,{timeout:7000});chk('ohne Reise: danach die Anmeldeseite',await pg.isVisible('#lpage #aEmail'));
  await pg.context().close();
  // Bewegung reduzieren: schlichtes Ausblenden, kein Zoom
  pg=await mk({reducedMotion:'reduce'});await pg.goto('http://localhost:8797/',{waitUntil:'commit'});await pg.waitForSelector('#spl');
  await pg.waitForSelector('#spl.go');chk('Bewegung reduzieren: Schriftzug sofort ganz sichtbar, ohne Bewegung',await pg.$eval('#spl b',b=>+getComputedStyle(b).opacity===1&&getComputedStyle(b).transform==='none'));
  const rm=await pg.evaluate(()=>{const o=document.getElementById('spl');o.classList.add('out');return {tr:getComputedStyle(o).transitionDuration,img:getComputedStyle(o.querySelector('img')).transform}});
  chk('Bewegung reduzieren: kurzes Ausblenden ohne Vergrößern',rm.tr==='0.4s'&&rm.img==='none',rm);
- await pg.waitForFunction(()=>!document.getElementById('spl'),null,{timeout:5000});chk('Bewegung reduzieren: verschwindet trotzdem',true);
+ await pg.waitForFunction(()=>!document.getElementById('spl'),null,{timeout:7000});chk('Bewegung reduzieren: verschwindet trotzdem',true);
  // Version
  const v=await pg.evaluate(()=>VERSION),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/planer-([\d.]+)/)[1];chk('Version und Cache passen zusammen',v.includes('Version '+sw),[v,sw]);
  // Ohne Skript (z. B. Fehler beim Laden): Startbild verschwindet trotzdem
  await pg.context().close();pg=await mk({javaScriptEnabled:false});await pg.goto('http://localhost:8797/');const vis=()=>pg.$eval('#spl',o=>getComputedStyle(o).visibility);
  chk('ohne Skript: anfangs da',await vis()==='visible');
- let gone=false;for(let i=0;i<80&&!gone;i++){gone=await vis()==='hidden';if(!gone)await new Promise(r=>setTimeout(r,100))}chk('ohne Skript: nach 5 s weg, Seite frei',gone);
+ let gone=false;for(let i=0;i<100&&!gone;i++){gone=await vis()==='hidden';if(!gone)await new Promise(r=>setTimeout(r,100))}chk('ohne Skript: nach 6 s weg, Seite frei',gone);
  await b.close();srv.close();console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`);process.exit(bad?1:0)});
