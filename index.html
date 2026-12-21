@@ -360,6 +360,17 @@ details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:
 .pi-v{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--card2)}.pi-v .pi-vh{display:flex;gap:8px;align-items:end}.pi-v .pi-vh label{flex:1}
 .pi-p{display:flex;gap:6px;align-items:center;margin-top:6px}.pi-p input{flex:1;min-width:0;height:42px;box-sizing:border-box;padding:8px 11px;border:1px solid var(--fbd);border-radius:10px;background:var(--field);color:var(--ink);font:inherit;font-size:16px}.pi-p input.g{flex:0 0 74px}.pi-sum{font-size:12.5px;color:var(--mut);font-weight:700;margin:8px 2px 0}
 @media print{.rnav{display:none!important}.rwrap{overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}#ridge{width:100%!important}.tabs,.top .round,.addtodo,.actgrid,#topo,.acts{display:none}body{padding:0}.rail{flex-wrap:wrap;overflow:visible}.day{flex:1 1 300px;transform:none!important;opacity:1!important;break-inside:avoid}}
+/* 8.36 Apple HIG: Tippflächen mind. 44 pt (unsichtbar vergrößert, wo die Optik bleiben soll), Text mind. 11 pt, Hinweistext mit genug Kontrast */
+.rnav::after,.btn.sm::after,.trow .more::after,.round::after{content:"";position:absolute}
+.tsel{padding-top:10px;padding-bottom:10px;margin-top:-10px;margin-bottom:-10px}
+.rnav::after{left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%}
+.btn.sm{position:relative}.btn.sm::after{left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+.trow .more{position:relative}.trow .more::after,.round::after{left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%}
+.btn:not(.xbtn),.upb{min-height:44px}
+tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
+.pk-x{min-width:44px;min-height:44px;display:grid;place-items:center}.pk-sel{min-height:34px}
+.ph,.arr p.ph{color:var(--phc)}
+.tabs a,.sunk,.sunz,.minil,.attr,.jw small,.stpick small,.radfx button,.pk-pill{font-size:11px}
 </style>
 </head>
 <body>
@@ -449,7 +460,7 @@ details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.35 „Foto und Profil blenden beim Wischen über“ · 21.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.36 „Größere Tippflächen, besser lesbare Kleintexte (Apple-Richtlinien)“ · 21.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -758,7 +769,7 @@ function setSel(k){const t=cur();if(!t)return;SEL=k;if(k!=null){ZON=false;PON=fa
 function ridgeEdge(){const w=$('#rwrap');if(!w)return;const m=w.scrollWidth-w.clientWidth;w.classList.toggle('rs',m>1);w.classList.toggle('fl',w.scrollLeft>1);w.classList.toggle('fr',w.scrollLeft<m-1)}
 function ridgeShow(k,smooth){const w=$('#rwrap'),s=$('#ridge');if(!w||!s||k==null||w.scrollWidth-w.clientWidth<=1){ridgeEdge();return}const r=s.querySelector(`[data-rk="${k}"] rect`);if(!r)return;
  const u=s.clientWidth/s.viewBox.baseVal.width,x=(+r.getAttribute('x')+ +r.getAttribute('width')/2)*u,left=Math.max(0,Math.min(w.scrollWidth-w.clientWidth,x-w.clientWidth/2));
- if(smooth)w.scrollTo({left,behavior:'smooth'});else w.scrollLeft=left;ridgeEdge()}
+ if(smooth)w.scrollTo({left,behavior:SMB()});else w.scrollLeft=left;ridgeEdge()}
 /* Grat mit der Maus ziehen (Touch und Trackpad verschieben von selbst) */
 let RDR=null;
 document.addEventListener('mousedown',e=>{const w=e.target.closest&&e.target.closest('#rwrap.rs');if(!w||e.button!==0)return;RDR={w,x:e.clientX,sl:w.scrollLeft,mv:false};e.preventDefault()});
@@ -1069,6 +1080,7 @@ function compactBadges(m,box,pins,near,ov){const placed=[];const hard=[...m.quer
    const cost=(hitB?1e8:0)+(out>0?1e7:0)+(hitP?5e6:0)+pins.reduce((s,p)=>s+ov(r,p,4),0)*40+placed.reduce((s,p)=>s+ov(r,p,6),0)*40+near(r,1)*900+near(r,5)*60+out*400+rad*6;
    if(!best||cost<best.cost)best={dx:cx-w/2-r0.left,dy:cy-ay,cost}}
   e.style.marginLeft=best.dx+'px';e.style.marginTop=best.dy+'px';placed.push(e.getBoundingClientRect())});}
+function SMB(){return matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}// 8.36: sanftes Scrollen nur ohne „Bewegung reduzieren“
 const RELIEF={};const DARK=matchMedia('(prefers-color-scheme: dark)');
 function drawRelief(){const cv=$('#route canvas.relief');if(!cv)return;const key=cv.dataset.key+(DARK.matches?'|d':'');if(RELIEF[key]){paintRelief(cv,RELIEF[key]);return}if(RELIEF[key+'-busy'])return;RELIEF[key+'-busy']=1;
  const z=+cv.dataset.z,X0=+cv.dataset.x0,Y0=+cv.dataset.y0,W=Math.round(+cv.dataset.w),Hh=Math.round(+cv.dataset.h),n=2**z;
@@ -1136,7 +1148,7 @@ radFit();if(!$('#rail')){markOn();return}
 function railNav(){const r=$('#rail');if(!r)return;const w=r.parentElement,m=r.scrollWidth-r.clientWidth;w.querySelector('.rnav.l').hidden=r.scrollLeft<=railS(r)+2;w.querySelector('.rnav.r').hidden=m<=2||r.scrollLeft>=m-2}
 /* Scroll-Stelle, an der die Startkarte in der Mitte steht (davor liegt nur noch die Packliste) */
 const railS=r=>{const s=r.querySelector('.day.start');return s?Math.max(0,s.offsetLeft-(r.clientWidth-s.offsetWidth)/2):0};
-function railEnd(z){const r=$('#rail');if(!r)return;const c=z?r.querySelector('.day.ziel'):r.querySelector('.day.start');LOCK=Date.now()+1500;ZON=z;PON=false;setSel(null);r.querySelectorAll('.day').forEach(x=>x.classList.toggle('on',x===c));r.scrollTo({left:z?r.scrollWidth:railS(r),behavior:'smooth'});const w=$('#rwrap');if(w)w.scrollTo({left:z?w.scrollWidth:0,behavior:'smooth'})}
+function railEnd(z){const r=$('#rail');if(!r)return;const c=z?r.querySelector('.day.ziel'):r.querySelector('.day.start');LOCK=Date.now()+1500;ZON=z;PON=false;setSel(null);r.querySelectorAll('.day').forEach(x=>x.classList.toggle('on',x===c));r.scrollTo({left:z?r.scrollWidth:railS(r),behavior:SMB()});const w=$('#rwrap');if(w)w.scrollTo({left:z?w.scrollWidth:0,behavior:SMB()})}
 /* Unterwegs: beim Öffnen einer Reise (einmal je Reise und Tag) die heutige Etappe zeigen, an Ruhe-/Reisetagen die nächste */
 let TODAYK='';
 function todayK(t){const td=todayIso(),n=t.days.length;if(!t.start||!n||td<dayDate(t,0)||td>dayDate(t,n-1))return null;const k=rideList(t).findIndex(r=>dayDate(t,r.i)>=td);return k>=0?k:null}
@@ -2058,9 +2070,9 @@ function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.t
  case 'acct':authOpen();break;case 'a-cancel':closeM('mAuth');break;case 'a-mode':authRender(el.dataset.mode);break;case 'a-go':authGo(el.dataset.mode);break;case 'a-resend':authResend();break;
  case 'a-sync':cloudNow(true);break;case 'a-out':cloudLogout();break;
  case 'm-cancel':closeM('mMem');break;case 'm-add':memAdd();break;case 'm-del':memDel(el.dataset.email);break;case 'm-leave':closeM('mMem');delTrip(t);break;case 'm-share':memShare(el.dataset.email);break;}}
-document.addEventListener('click',e=>{const g=e.target.closest('#ridge [data-rk],#route [data-rk]');if(g){const k=+g.dataset.rk;if(g.closest('#route')&&MAPSEL!==k){MAPSEL=k;mapHi(k);return}const c=document.querySelector(`#rail .day[data-k="${k}"]`);if(g.closest('#route'))scrollTo({top:0,behavior:'smooth'});LOCK=Date.now()+900;setSel(k);if(c){const r=$('#rail');r.scrollTo({left:c.offsetLeft-(r.clientWidth-c.clientWidth)/2,behavior:'smooth'})}markOn();return}
+document.addEventListener('click',e=>{const g=e.target.closest('#ridge [data-rk],#route [data-rk]');if(g){const k=+g.dataset.rk;if(g.closest('#route')&&MAPSEL!==k){MAPSEL=k;mapHi(k);return}const c=document.querySelector(`#rail .day[data-k="${k}"]`);if(g.closest('#route'))scrollTo({top:0,behavior:SMB()});LOCK=Date.now()+900;setSel(k);if(c){const r=$('#rail');r.scrollTo({left:c.offsetLeft-(r.clientWidth-c.clientWidth)/2,behavior:SMB()})}markOn();return}
  const tp=e.target.closest('.tabs a[data-pg]');if(tp){e.preventDefault();pgOpen(tp.dataset.pg);return}
- const tb=e.target.closest('.tabs a[data-go]');if(tb){e.preventDefault();if(PG)pgOpen(null);TABCUR=tb.dataset.go;tabMark();const sec=document.getElementById(tb.dataset.go);if(sec)scrollTo({top:tb.dataset.go==='tour'?0:sec.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});return}
+ const tb=e.target.closest('.tabs a[data-go]');if(tb){e.preventDefault();if(PG)pgOpen(null);TABCUR=tb.dataset.go;tabMark();const sec=document.getElementById(tb.dataset.go);if(sec)scrollTo({top:tb.dataset.go==='tour'?0:sec.getBoundingClientRect().top+scrollY-70,behavior:SMB()});return}
  const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='A')return;if(e.target.closest('a')&&el.classList.contains('day'))return;
  if(e.target.closest('a,input[type=checkbox]')&&el.dataset.act==='day')return;e.preventDefault();try{act(el.dataset.act,el)}catch(err){console.error(err);toast('Fehler: '+err.message,6000)}});
 document.addEventListener('change',e=>{if(e.target.id==='fileImp'&&e.target.files[0]){importJSON(e.target.files[0]);e.target.value=''}

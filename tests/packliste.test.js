@@ -80,9 +80,9 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const w1=await pg.evaluate(()=>pStat(cur(),meKey(),myT()).w);chk('Variante wählen ändert das Gewicht (Leyzine 79 g → Sigma 25 g)',w0-w1===54,[w0,w1]);
 
  /* Fehlt was? */
- await pg.click('#pkBody [data-act="pk-add"]');await pg.waitForSelector('#mPackAdd:not([hidden])');await pg.fill('#paT','Kabelbinder');await pg.fill('#paG','12');await pg.click('#mPackAdd [data-act="pa-save"]');
+ await pg.click('#pkBody [data-act="pk-add"]');await pg.waitForSelector('#mPackAdd:not([hidden])');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='paT');await pg.fill('#paT','Kabelbinder');await pg.fill('#paG','12');await pg.click('#mPackAdd [data-act="pa-save"]');
  await pg.waitForFunction(()=>myT().items.some(x=>x.t==='Kabelbinder'));chk('„Fehlt was?“ mit Häkchen landet in der Vorlage',true);
- await pg.click('#pkBody [data-act="pk-add"]');await pg.fill('#paT','Sonnencreme extra');await pg.uncheck('#paTpl');await pg.click('#mPackAdd [data-act="pa-save"]');
+ await pg.click('#pkBody [data-act="pk-add"]');await pg.waitForSelector('#mPackAdd:not([hidden])');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='paT');await pg.fill('#paT','Sonnencreme extra');await pg.uncheck('#paTpl');await pg.click('#mPackAdd [data-act="pa-save"]');
  await pg.waitForFunction(()=>pTA(cur(),myT()).some(x=>x.t==='Sonnencreme extra'));
  await pg.waitForFunction(()=>!PK.dirty);
  chk('Ergänzung „nur diese Reise“ privat (in packs, nicht in der Reise)',db.packs.u1.pack.ta&&db.packs.u1.pack.ta.p1.some(x=>x.t==='Sonnencreme extra')&&!JSON.stringify(db.trip.pack||{}).includes('Sonnencreme'));
