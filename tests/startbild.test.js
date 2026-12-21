@@ -13,12 +13,12 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Hintergrund = Papierfarbe der App',st.bg===st.paper,st);
  await pg.waitForSelector('.day.start');chk('Startkarte steht schon darunter, solange das Logo noch da ist',await pg.$('#spl:not(.out)')!==null||await pg.$('#spl')===null);
  const t1=Date.now();await pg.waitForFunction(()=>!document.getElementById('spl'),null,{timeout:5000});
- const left=await pg.evaluate(()=>performance.now());chk('Logo verschwindet von selbst, spätestens nach etwa 3 s',left<3500,left);
+ const left=await pg.evaluate(()=>performance.now());chk('Logo verschwindet von selbst, spätestens nach etwa 4 s',left<4500,left);
  chk('danach die Startkarte, antippbar',await pg.isVisible('.day.start')&&await pg.evaluate(()=>{const e=document.querySelector('.day.start').getBoundingClientRect();return !!document.elementFromPoint(e.left+e.width/2,e.top+20)?.closest('.day.start')}));
  // Überblendung (nicht hartes Verschwinden)
- await pg.reload({waitUntil:'commit'});await pg.waitForSelector('#spl.out',{timeout:5000});
+ await pg.reload({waitUntil:'commit'});await pg.waitForSelector('#spl.out',{timeout:5000});const tout=await pg.evaluate(()=>performance.now());chk('Logo steht mindestens 1,6 s',tout>=1600,tout);
  const mid=await pg.evaluate(()=>{const o=document.getElementById('spl');return {op:+getComputedStyle(o).opacity,tr:getComputedStyle(o).transitionDuration,pe:getComputedStyle(o).pointerEvents}});
- chk('blendet über (Übergang ≈ 0,45 s) und lässt Tippen durch',mid.tr==='0.45s'&&mid.pe==='none',mid);
+ chk('blendet über (Übergang 0,8 s) und lässt Tippen durch',mid.tr==='0.8s'&&mid.pe==='none',mid);
  // Antippen beendet es sofort
  await pg.reload({waitUntil:'commit'});await pg.waitForSelector('#spl');await pg.dispatchEvent('#spl','pointerdown');
  chk('Antippen blendet sofort aus',await pg.$eval('#spl',o=>o.classList.contains('out')).catch(()=>true));
@@ -42,7 +42,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  // Bewegung reduzieren: schlichtes Ausblenden, kein Zoom
  pg=await mk({reducedMotion:'reduce'});await pg.goto('http://localhost:8797/',{waitUntil:'commit'});await pg.waitForSelector('#spl');
  const rm=await pg.evaluate(()=>{const o=document.getElementById('spl');o.classList.add('out');return {tr:getComputedStyle(o).transitionDuration,img:getComputedStyle(o.querySelector('img')).transform}});
- chk('Bewegung reduzieren: kurzes Ausblenden ohne Vergrößern',rm.tr==='0.25s'&&rm.img==='none',rm);
+ chk('Bewegung reduzieren: kurzes Ausblenden ohne Vergrößern',rm.tr==='0.4s'&&rm.img==='none',rm);
  await pg.waitForFunction(()=>!document.getElementById('spl'),null,{timeout:5000});chk('Bewegung reduzieren: verschwindet trotzdem',true);
  // Version
  const v=await pg.evaluate(()=>VERSION),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/planer-([\d.]+)/)[1];chk('Version und Cache passen zusammen',v.includes('Version '+sw),[v,sw]);
