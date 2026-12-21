@@ -319,8 +319,8 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 .pk-bar{height:6px;border-radius:3px;background:var(--paper2);overflow:hidden;margin:8px 0 2px}.pk-bar i{display:block;height:100%;background:var(--ok);border-radius:3px}
 .day.pack .svals{margin-top:12px}.pk-warn{color:var(--acc-tx);font-weight:700}
 /* 8.31: Foto liegt genau über dem Grat (gleiche Höhe), damit die Kartenleiste beim Wechsel zur Packliste nicht springt */
-/* 8.35: Beim Wischen zwischen Packliste und Startkarte blenden Foto und Grat (samt Zeilen darunter) mit dem Finger ineinander über; --pf = Anteil Packliste (0…1, radBlend); Überschrift/Zahl/Zeilen der jeweils anderen Karte liegen in .rpk darüber und wechseln nacheinander (alt aus bis 60 %, neu ab 40 %), damit sich die Zahlen nicht wild überlagern; pmix = mittendrin oder Leiste schon da, Auswahl noch nicht */
-.rgraph{position:relative}.ridgebox{--pf:0}.ridgebox.pon{--pf:1}.ridgebox .rwrap,.ridgebox .legend{opacity:calc(1 - var(--pf))}.rhead{position:relative;--ko:clamp(0,1 - var(--pf)/.6,1);--ki:clamp(0,(var(--pf) - .4)/.6,1)}.rhead>.rbase{opacity:var(--ko)}.ridgebox.pon .rhead>.rbase{opacity:var(--ki)}.rpk{position:absolute;inset:0 0 auto 0;pointer-events:none;visibility:hidden;opacity:var(--ki)}.ridgebox.pon .rpk{opacity:var(--ko)}.ridgebox.pmix .rpk{visibility:visible}.ridgebox.pon:not(.pmix) .rwrap,.ridgebox.pon:not(.pmix) .legend{visibility:hidden}
+/* 8.35: Beim Wischen zwischen Packliste und Startkarte blenden Foto und Grat (samt Zeilen darunter) mit dem Finger ineinander über; --pf = Anteil Packliste (0…1, radBlend); 8.37: Überschrift/Zahl/Zeilen der Nachbarkarte, zu der gewischt wird, liegen in .rpk darüber (headBlend, --hg) und wechseln nacheinander (alt aus bis 60 %, neu ab 40 %), damit sich die Zahlen nicht wild überlagern; pmix = mittendrin oder Leiste schon da, Auswahl noch nicht */
+.rgraph{position:relative}.ridgebox{--pf:0}.ridgebox.pon{--pf:1}.ridgebox .rwrap,.ridgebox .legend{opacity:calc(1 - var(--pf))}.rhead{position:relative;--hg:0;--ko:clamp(0,1 - var(--hg)/.6,1);--ki:clamp(0,(var(--hg) - .4)/.6,1)}.rhead>.rbase{opacity:var(--ko)}.rpk{position:absolute;inset:0 0 auto 0;pointer-events:none;visibility:hidden;opacity:var(--ki)}.ridgebox.hmix .rpk{visibility:visible}.ridgebox.pon:not(.pmix) .rwrap,.ridgebox.pon:not(.pmix) .legend{visibility:hidden}
 .radph{visibility:hidden;pointer-events:none;opacity:var(--pf);position:absolute;left:0;top:calc(-1*var(--radt,0px));bottom:0;z-index:2}.ridgebox.pon .radph,.ridgebox.pmix .radph{visibility:visible}.ridgebox.pon .radph{pointer-events:auto}
 .radph{width:var(--radw,100%);max-width:100%}.radimg,.radadd{display:flex;width:100%;height:100%;border-radius:var(--r);align-items:center;justify-content:center;cursor:pointer;font:inherit}
 .radimg{border:0;padding:0;background:none}.radimg img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:var(--r)}
@@ -460,7 +460,7 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.36 „Größere Tippflächen, besser lesbare Kleintexte (Apple-Richtlinien)“ · 21.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.37 „Große Zahlen blenden beim Wischen über“ · 21.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -765,7 +765,7 @@ function readout(t,k){if(PON&&k==null&&USER)return packReadout(t);const T=totals
  if(r){const d=r.d,dt=dayDate(t,r.i);return {lbl:`Etappe ${k+1} · geplant`+(d.from||d.to?' · '+esc(d.from||'?')+' → '+esc(d.to||'?'):''),big:(d.km!=null?nf(d.km,1):'–')+'<sup>km</sup>',
   side:`<b>${IC.up} ${nf(d.up)} hm</b> · ${IC.dn} ${nf(d.dn)} hm<br>${[d.min?hm(d.min)+' h':'',dt?wdOf(dt).slice(0,2)+' '+dShort(dt):''].filter(Boolean).join(' · ')||'&nbsp;'}`}}
  return {lbl:ZON?'Gesamte Tour · geplant':'Gesamte Tour',big:nf(T.km,1)+'<sup>km</sup>',side:`<b>${IC.up} ${nf(T.up)} hm</b> · ${IC.dn} ${nf(T.dn)} hm<br>${T.rides} Etappe${T.rides===1?'':'n'} · ${T.nights} ${T.nights===1?'Nacht':'Nächte'}`};}
-function setSel(k){const t=cur();if(!t)return;SEL=k;if(k!=null){ZON=false;PON=false}const tb=$('#tour');if(tb)tb.classList.toggle('pon',PON&&k==null);const o=readout(t,k);$('#rLbl').innerHTML=o.lbl;$('#rKm').innerHTML=o.big;$('#rSide').innerHTML=o.side;const rp=$('#rPk');if(rp)rp.innerHTML=rOther(t);const s=$('#ridge');if(s){s.innerHTML=ridgeSVG(t,k);ridgeShow(k,true)}MAPSEL=k;mapHi(k);if(PON&&k==null)radFit();radBlend()}
+function setSel(k){const t=cur();if(!t)return;SEL=k;if(k!=null){ZON=false;PON=false}const tb=$('#tour');if(tb)tb.classList.toggle('pon',PON&&k==null);const o=readout(t,k);$('#rLbl').innerHTML=o.lbl;$('#rKm').innerHTML=o.big;$('#rSide').innerHTML=o.side;headBlend.k=null;const s=$('#ridge');if(s){s.innerHTML=ridgeSVG(t,k);ridgeShow(k,true)}MAPSEL=k;mapHi(k);if(PON&&k==null)radFit();radBlend();headBlend()}
 function ridgeEdge(){const w=$('#rwrap');if(!w)return;const m=w.scrollWidth-w.clientWidth;w.classList.toggle('rs',m>1);w.classList.toggle('fl',w.scrollLeft>1);w.classList.toggle('fr',w.scrollLeft<m-1)}
 function ridgeShow(k,smooth){const w=$('#rwrap'),s=$('#ridge');if(!w||!s||k==null||w.scrollWidth-w.clientWidth<=1){ridgeEdge();return}const r=s.querySelector(`[data-rk="${k}"] rect`);if(!r)return;
  const u=s.clientWidth/s.viewBox.baseVal.width,x=(+r.getAttribute('x')+ +r.getAttribute('width')/2)*u,left=Math.max(0,Math.min(w.scrollWidth-w.clientWidth,x-w.clientWidth/2));
@@ -1127,7 +1127,7 @@ function render(){renderSel();const t=cur(),A=$('#app');if(!USER||!t)['mPack','m
  if(TODAYK!==t.id+'|'+todayIso()){TODAYK=t.id+'|'+todayIso();const k=todayK(t);if(k!=null){SEL=k;ZON=false}}
  if(SEL!=null&&SEL>=R.length)SEL=null;if(!USER)PON=false;const o=readout(t,SEL);const countries=[...new Set(R.map(r=>r.d.country).filter(Boolean))];
  const N=t.days.map((d,i)=>({d,i})).filter(x=>hasNight(t,x.i));
- A.innerHTML=`<div class="ridgebox${PON&&SEL==null?' pon':''}" id="tour"><div class="rhead"><div class="rbase"><p class="lbl" id="rLbl">${o.lbl}</p><div class="readout"><div class="big num" id="rKm">${o.big}</div><div class="side num" id="rSide">${o.side}</div></div></div>${USER?`<div class="rpk" id="rPk" aria-hidden="true">${rOther(t)}</div>`:''}</div>
+ A.innerHTML=`<div class="ridgebox${PON&&SEL==null?' pon':''}" id="tour"><div class="rhead"><div class="rbase"><p class="lbl" id="rLbl">${o.lbl}</p><div class="readout"><div class="big num" id="rKm">${o.big}</div><div class="side num" id="rSide">${o.side}</div></div></div><div class="rpk" id="rPk" aria-hidden="true"></div></div>
  ${R.length?`<div class="rgraph"><div class="rwrap" id="rwrap"><svg id="ridge" viewBox="0 0 ${Math.round(1000*ridgeZ(R.length))} 250" style="--rz:${ridgeZ(R.length)}" role="img" aria-label="Höhenprofil der Tour, Etappe antippen"></svg></div><div class="legend">${countries.map(c=>`<span><i style="background:${cColor(c)}"></i>${esc(c)}</span>`).join('')}${R.some(r=>!(r.d.alt&&r.d.alt.length))?'<span>- - - geschätzt</span>':''}</div>${USER?`<div class="radph" id="radph">${radHTML()}</div>`:''}</div>`
   :`<div class="hint">Noch keine Etappen. ${parseKomoot(t.komoot)?'<button type="button" class="btn sm primary" data-act="sync">⟳ Aus Komoot übernehmen</button>':'<button type="button" class="btn sm primary" data-act="edit">Komoot-Link eintragen</button>'}</div>`}
  ${!R.length&&t.notes?`<p class="hint">${esc(t.notes)}</p>`:''}</div>
@@ -1142,8 +1142,8 @@ function render(){renderSel();const t=cur(),A=$('#app');if(!USER||!t)['mPack','m
 radFit();if(!$('#rail')){markOn();return}
  const rail=$('#rail');const pick=()=>{if(Date.now()<LOCK)return;const best=railPick(rail);
   if(!best)return;rail.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===best));const k=+best.dataset.k,nk=k>=0?k:null,z=k===-2,pk=k===-3;if(nk!==SEL||z!==ZON||pk!==PON){ZON=z;PON=pk;setSel(nk)}};
- rail.addEventListener('scroll',()=>{railNav();if(!radBlend.f)radBlend.f=requestAnimationFrame(()=>{radBlend.f=0;radBlend()});clearTimeout(pick.h);pick.h=setTimeout(pick,90)},{passive:true});
- const sc=SEL!=null?rail.querySelector(`.day[data-k="${SEL}"]`):ZON?rail.querySelector('.day.ziel'):PON?rail.querySelector('.day.pack'):rail.querySelector('.day.start');if(sc)rail.scrollLeft=sc.offsetLeft-(rail.clientWidth-sc.clientWidth)/2;markOn();railNav();radBlend()}
+ rail.addEventListener('scroll',()=>{railNav();if(!radBlend.f)radBlend.f=requestAnimationFrame(()=>{radBlend.f=0;radBlend();headBlend()});clearTimeout(pick.h);pick.h=setTimeout(pick,90)},{passive:true});
+ const sc=SEL!=null?rail.querySelector(`.day[data-k="${SEL}"]`):ZON?rail.querySelector('.day.ziel'):PON?rail.querySelector('.day.pack'):rail.querySelector('.day.start');if(sc)rail.scrollLeft=sc.offsetLeft-(rail.clientWidth-sc.clientWidth)/2;markOn();railNav();radBlend();headBlend.k=null;headBlend()}
 /* Knöpfe « » am Rand der Kartenleiste: nur sichtbar, wenn es in diese Richtung noch Karten gibt */
 function railNav(){const r=$('#rail');if(!r)return;const w=r.parentElement,m=r.scrollWidth-r.clientWidth;w.querySelector('.rnav.l').hidden=r.scrollLeft<=railS(r)+2;w.querySelector('.rnav.r').hidden=m<=2||r.scrollLeft>=m-2}
 /* Scroll-Stelle, an der die Startkarte in der Mitte steht (davor liegt nur noch die Packliste) */
@@ -1703,8 +1703,18 @@ function packCard(t){const T=myT(),st=pStat(t,meKey(),T),m=pMode(t,st.e),s=pSh(t
   <div class="brief"><small>${open.length?'Noch offen':'Alles gepackt'}</small><p>${open.length?esc(open.slice(0,8).join(', '))+(open.length>8?' …':''):'Gute Fahrt!'}</p></div>`}
  return `<article class="day pack" data-act="pack" data-k="-3" tabindex="0" role="button" aria-label="Packliste öffnen"><div class="meta"><span>Packliste</span></div>${b}</article>`}
 /* Anzeige oben: nur Überschrift und gepacktes Gewicht (8.28); Stand, „mit Rad“ und Liste stehen auf der Karte bzw. im Blatt */
-/* 8.35: Kopf der jeweils anderen Seite (Packliste ↔ Startkarte) zum Überblenden beim Wischen */
-function rOther(t){let o;if(PON&&SEL==null){PON=false;try{o=readout(t,null)}finally{PON=true}}else o=packReadout(t);return `<p class="lbl">${o.lbl}</p><div class="readout"><div class="big num">${o.big}</div><div class="side num">${o.side}</div></div>`}
+/* 8.37: Kopf (Überschrift, große Zahl, Zeilen) für eine Karte der Leiste: -3 Packliste, -2 Ziel, -1 Start/Ruhe-/Reisetag, ≥0 Etappe */
+function readFor(t,k){const p=PON,z=ZON;PON=k===-3;ZON=k===-2;try{return readout(t,k>=0?k:null)}finally{PON=p;ZON=z}}
+const headHTML=o=>`<p class="lbl">${o.lbl}</p><div class="readout"><div class="big num">${o.big}</div><div class="side num">${o.side}</div></div>`;
+/* 8.37: Beim Wischen blendet der Kopf der gewählten Karte zum Kopf der Nachbarkarte über, zu der hin gewischt wird (--hg 0…1 aus der Scroll-Stelle).
+   Gleicher Inhalt (z. B. Start ↔ Ruhetag) → keine Überblendung; Mitte schon jenseits der Nachbarkarte (Sprung mit « ») oder Verschieben → fest. */
+function headBlend(){const b=$('#tour'),h=b&&b.querySelector('.rhead'),rp=$('#rPk'),r=$('#rail'),t=cur();if(!h||!rp||!t)return;let g=0,nb=null;
+ if(r&&!r.classList.contains('dragging')){const C=[...r.querySelectorAll('.day')],c=r.querySelector('.day.on')||railPick(r),i=C.indexOf(c),m=r.scrollWidth-r.clientWidth,
+   sp=x=>Math.min(m,Math.max(0,x.offsetLeft-(r.clientWidth-x.offsetWidth)/2));
+  if(i>=0){const s0=sp(c),d=r.scrollLeft-s0,n=C[i+(d>0?1:-1)];if(n&&Math.abs(d)>.5){const s1=sp(n);const q=d/(s1-s0);if(Math.abs(s1-s0)>1&&q<=1.05){g=Math.min(1,Math.max(0,q));nb=n}}}}
+ if(nb){const k=+nb.dataset.k;if(headBlend.k!==k){headBlend.k=k;headBlend.h=headHTML(readFor(t,k));rp.innerHTML=headBlend.h}
+  const own=headHTML({lbl:$('#rLbl').innerHTML,big:$('#rKm').innerHTML,side:$('#rSide').innerHTML});if(rp.innerHTML===own)g=0}
+ if(g>.98)g=1;if(g<.02)g=0;h.style.setProperty('--hg',g.toFixed(3));b.classList.toggle('hmix',g>0)}
 function packReadout(t){const st=pStat(t,meKey(),myT());return {lbl:'Packliste · Dein Gepäck',big:nf(st.pw/1000,1)+'<sup>kg</sup>',side:''}}
 /* Karte und Anzeige oben nach einer Änderung auffrischen, ohne die Seite neu zu zeichnen */
 function packRefresh(){const t=cur(),c=$('#rail .day.pack');pSumSync(t);if(t&&c){const on=c.classList.contains('on');c.outerHTML=packCard(t);if(on)$('#rail .day.pack').classList.add('on')}if(t&&PON&&SEL==null)setSel(null);if(PG==='acct')acctRender()}
