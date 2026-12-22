@@ -1228,7 +1228,7 @@ document.querySelectorAll('.modal>form').forEach(f=>{const m=f.parentElement,g=d
  m.addEventListener('click',e=>{if(e.target===m)sheetClose(m)})});
 /* Tag bearbeiten: Fokus auf die Überschrift statt ins erste Feld – sonst geht am Handy sofort die Tastatur auf */
 const openM=id=>{const m=document.getElementById(id);m.hidden=false;setTimeout(()=>{const f=['mDay','mDone','mPack','mPackT','mPackI'].includes(id)?m.querySelector('h3'):m.querySelector('input,select,textarea');if(f)f.focus({preventScroll:true})},30)};
-const closeM=id=>{document.getElementById(id).hidden=true;if(!editOpen())cloudSoon()};
+const closeM=id=>{document.getElementById(id).hidden=true;if(id==='mDay')draftDel();if(!editOpen())cloudSoon()};
 /* Bearbeitung offen? Dann keinen Abgleich einspielen, der die Daten darunter austauscht */
 const editOpen=()=>['mWiz','mDay'].some(id=>!document.getElementById(id).hidden);
 
@@ -1312,6 +1312,20 @@ function wizSave(){wizRead();const t=W.t;if(W.step===1&&!t.name){toast('Bitte ei
 
 /* ---------- Tag bearbeiten ---------- */
 let D=null;
+/* 8.51: Entwurf im Tag-Blatt laufend auf dem Gerät sichern (DRAFTK). Beendet iOS die App im Hintergrund (z. B. beim Nachsehen in Booking),
+   öffnet sie beim nächsten Start dasselbe Blatt mit den Eingaben wieder. Gelöscht beim Schließen des Blatts (Speichern/Verwerfen), nach 7 Tagen,
+   beim Abmelden und wenn Reise oder Tag nicht mehr da sind. */
+const DRAFTK=LS+'-draft',DRAFTMAX=7*864e5;
+function draftDel(){clearTimeout(draftSoon.h);try{localStorage.removeItem(DRAFTK)}catch(e){}}
+function draftPut(){clearTimeout(draftSoon.h);const t=cur();if(!D||!D.dirty||!t||$('#mDay').hidden)return;try{dayRead()}catch(e){return}
+ const de=document.getElementById('dDate');try{localStorage.setItem(DRAFTK,JSON.stringify({u:S.syncUser||'',trip:t.id,day:D.d.id,d:D.d,dt:de?de.value:'',at:Date.now()}))}catch(e){}}
+function draftSoon(){clearTimeout(draftSoon.h);draftSoon.h=setTimeout(draftPut,400)}
+function draftRestore(){let x=null;try{x=JSON.parse(localStorage.getItem(DRAFTK)||'null')}catch(e){}if(!x)return;
+ const t=pObj(x)&&S.trips.find(y=>y.id===x.trip),i=t?t.days.findIndex(d=>d.id===x.day):-1;
+ if(!t||i<0||!pObj(x.d)||x.d.id!==x.day||(x.u||'')!==(S.syncUser||'')||!(Date.now()-x.at<DRAFTMAX)){draftDel();return}
+ if(S.active!==t.id){S.active=t.id;render()}dayOpen(i);D.d=Object.assign(fixDay(x.d),{id:x.day});D.dirty=1;dayRender();
+ const de=document.getElementById('dDate');if(de&&typeof x.dt==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.dt))de.value=x.dt;
+ const tt=()=>toast('Nicht gespeicherte Eingaben an diesem Tag wiederhergestellt.',6000);document.getElementById('spl')?setTimeout(tt,3200):tt()}/* erst nach dem Startbild, sonst verdeckt */
 function dayOpen(i){const t=cur();D={i,d:clone(t.days[i])};{const x=D.d.tix,k=meKey();if(USER&&x&&x.ich){if(!x[k])x[k]=x.ich;delete x.ich}}$('#dTitle').textContent=`${t.days[i].type==='ride'?'Etappe '+rideNo(t,i):dayName(t,i)} · ${dayLabel(t,i)}`;dayRender();{const n=t.days.length;$('#mDay [data-act=d-up]').disabled=i<=0;$('#mDay [data-act=d-down]').disabled=i>=n-1}openM('mDay')}
 function dayRender(){const t=cur(),d=D.d,a=d.acc,i=D.i,night=i<t.days.length-1;
  $('#dBody').innerHTML=`<div class="fgrid">${d.type==='travel'?tixHTML(t,d)+'<div class="fsec">Reisetag</div>':''}<div class="s4 place"><label class="f">Start<input id="dFrom" value="${esc(d.from)}"></label>
@@ -1494,7 +1508,7 @@ async function cloudLogout(){if(!sb)return;const b=$('#aBody .btn.danger');if(b)
  await CQ;try{await cloudPush()}catch(e){cloudErr(e)}
  const open=S.trips.filter(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h);
  if(open.length&&!confirm(`${open.length} Reise(n) mit Änderungen sind noch nicht in der Cloud (keine Verbindung?). Beim Abmelden gehen diese Änderungen verloren. Trotzdem abmelden?`)){if(b)b.disabled=false;return}
- S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};NEU={};newDot();BASE={};try{localStorage.removeItem(BASEK)}catch(e){}PK=null;PON=false;pkSave();RAD=null;RADPULLED='';radSave();delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
+ S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};NEU={};newDot();BASE={};try{localStorage.removeItem(BASEK)}catch(e){}PK=null;PON=false;pkSave();draftDel();RAD=null;RADPULLED='';radSave();delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
  await sb.auth.signOut().catch(()=>{});USER=null;setSt('off');closeM('mAuth');render();toast('Abgemeldet. Reisen aus der Cloud wurden von diesem Gerät entfernt.',5000)}
 async function delTrip(t){if(!t)return;const m=S.sync[t.id],remote=USER&&m&&m.remote,member=isMember(t);
  if(!confirm(member?`Reise „${t.name}“ verlassen? Du siehst sie danach nicht mehr; die anderen behalten sie.`:remote?`Reise „${t.name}“ für alle löschen? Auch Mitfahrende verlieren den Zugriff.`:`Reise „${t.name}“ wirklich löschen?\n\nTipp: Vorher unter Konto › Sicherung alle Reisen als Datei sichern.`))return;
@@ -2098,7 +2112,7 @@ function figSave(){if(!USER||!FE)return;const i=$('#fNick');PROF[USER.id]={e:USE
 /* ---------- Ereignisse ---------- */
 /* Ungespeicherte Eingaben in Assistent und Tag-Fenster: beim Schließen nachfragen */
 const DIRTY_W=/^w-(add|del|up|down|import|gpx)$/,DIRTY_D=/^(c-(add|del|take)|d-rebook|addr-take|d-load|tx)$/;
-function markDirty(el){if(!el||!el.closest)return;if(GD&&el.closest('#mDone')&&el.id!=='gdAt')GD.dirty=true;if(W&&el.closest('#mWiz'))W.dirty=1;if(D&&el.closest('#mDay'))D.dirty=1;if(PI&&el.closest('#mPackI'))PI.dirty=1}
+function markDirty(el){if(!el||!el.closest)return;if(GD&&el.closest('#mDone')&&el.id!=='gdAt')GD.dirty=true;if(W&&el.closest('#mWiz'))W.dirty=1;if(D&&el.closest('#mDay')){D.dirty=1;draftSoon()}if(PI&&el.closest('#mPackI'))PI.dirty=1}
 document.addEventListener('input',e=>markDirty(e.target),true);document.addEventListener('change',e=>markDirty(e.target),true);
 /* Rückfrage bei ungespeicherten Änderungen: Speichern, Verwerfen oder weiter bearbeiten */
 let ASK=null;
@@ -2108,7 +2122,7 @@ function askSave(title){return new Promise(res=>{askEnd('back');const o=document
 function askEnd(v){const o=$('#mAsk');if(o)o.remove();CROP=null;const r=ASK;ASK=null;if(r)r(v)}
 async function wizCancel(){if(W&&W.dirty){const v=await askSave('Änderungen an der Reise speichern?');if(v==='save'){wizSave();return}if(v!=='drop')return}closeM('mWiz');W=null}
 async function dayCancel(){if(D&&D.dirty){const v=await askSave('Änderungen an diesem Tag speichern?');if(v==='save'){daySave();return}if(v!=='drop')return}closeM('mDay');D=null}
-function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.test(a))D.dirty=1;
+function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.test(a)){D.dirty=1;setTimeout(draftSoon,0)}
  if(/^(pack|pk-|pa-|pt-|pi-)/.test(a)&&packAct(a,el,t))return;
  switch(a){
  case 'new':wizOpen('new');break;case 'edit':if(t)wizOpen('edit');break;case 'done':{const i=+el.dataset.i,dt=t&&dayDate(t,i);if(dt&&dt>todayIso()&&!t.days[i].done){toast(`Hochladen geht erst ab dem Etappentag (${wdOf(dt).slice(0,2)} ${dShort(dt)}).`);break}gdOpen(i);break}case 'gd-cancel':gdCancel();break;case 'gd-who':GD.who=el.dataset.v;gdStInit();gdRender();break;case 'gd-st':GD.st=el.dataset.v==='auto'?'':el.dataset.v;gdStamp();break;case 'gd-komoot':GD.mode=GD.mode==='komoot'?null:'komoot';gdRender();if(GD.mode)$('#gdLink').focus();break;case 'gd-hand':GD.mode=GD.mode==='hand'?null:'hand';GD.dirty=false;gdRender();if(GD.mode)$('#gdKm').focus();break;case 'gd-save':gdHand();break;case 'gd-kload':gdKomoot();break;case 'gd-gpx':$('#fileDone').click();break;case 'gd-del':gdDel();break;case 'fin':finOpen();break;case 'fin-save':finSave();break;case 'fin-cancel':finCancel();break;case 'start':if(t){wizOpen('edit');setTimeout(()=>{const n=$('#wNotes');if(n){n.focus({preventScroll:true});n.scrollIntoView({block:'center'})}},60)}break;
@@ -2221,6 +2235,8 @@ S.trips.forEach(syncBD);topo();render();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cur()&&!TODAYK.endsWith('|'+todayIso())&&!PG&&$('#mDay').hidden&&$('#mWiz').hidden)render()});
 DARK.addEventListener('change',()=>{if(cur())setSel(SEL);drawRelief()});
 cloudInit();
+try{draftRestore()}catch(e){console.error(e);draftDel()}
+addEventListener('pagehide',draftPut);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')draftPut()});
 /* App-Fassung (mit Manifest): Service Worker für Start ohne Netz, dauerhaften Speicher anfragen */
 if(document.querySelector('link[rel="manifest"]')&&'serviceWorker' in navigator&&isSecureContext){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
 </script>

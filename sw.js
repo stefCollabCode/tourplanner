@@ -1,4 +1,4 @@
-/* Service Worker Radpack – Version 8.49.
+/* Service Worker Radpack – Version 8.51.
    App-Dateien: zuerst Netz (neue Version kommt beim nächsten Öffnen), ohne Netz aus dem Speicher.
    8.49: Antwortet das Netz nicht binnen NETWAIT (hängendes Netz unterwegs), kommt die gespeicherte Fassung; die Antwort aus dem Netz
    wird trotzdem noch gespeichert, sobald sie kommt. War das Netz eben zu langsam (SLOW, 15 s), kommen die übrigen Dateien gleich aus dem Speicher. Ohne gespeicherte Fassung wird weiter auf das Netz gewartet.
