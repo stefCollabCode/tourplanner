@@ -1,0 +1,67 @@
+/* Radpack-Test: breit – Aufruf: node tests/breit.test.js (Playwright + Chromium nötig)
+   8.59 Mac-Ansicht (ab 900 px): Radfoto links über der Packlistenkarte, so breit wie sie, 16:9, unten bündig;
+   flacheres Höhenprofil (viewBox-Höhe 180); Kartenleiste über die ganze Fensterbreite, erste Karte bündig mit dem Inhalt;
+   kein waagerechtes Scrollen der Seite; Kartenleiste springt nicht; iPhone (390 px) unverändert. */
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+const root=path.resolve(__dirname,'..'),FAKE=fs.readFileSync(path.join(__dirname,'lib','fake-sb.js'),'utf8');
+const me={id:'u1',email:'anna@example.org'};let ok=0,bad=0;const chk=(n,c,x)=>{if(c){ok++;console.log('✅',n)}else{bad++;console.log('❌',n,x===undefined?'':JSON.stringify(x))}};
+const iso=d=>new Date(Date.now()+d*864e5).toISOString().slice(0,10);
+const st=[['A','B',83,637,390],['B','C',83,700,800],['C','D',82,500,300],['D','E',58,1100,300],['E','F',85,400,1500],['F','G',95,300,500],['G','H',112,200,300]];
+const trip={id:'r1',name:'Radtour',start:iso(30),persons:2,days:st.map((s,i)=>({id:'d'+i,type:'ride',from:s[0],to:s[1],km:s[2],up:s[3],dn:s[4]}))};
+/* kleines 16:9-Bild als Gerätekopie des Radfotos */
+const handler=async s=>{const q=JSON.parse(s),out=(d,e=null)=>JSON.stringify({data:d,error:e});
+ if(q.table==='trips'&&q.op==='select')return out([{id:'r1',data:trip,version:1,owner:'u1'}]);
+ if(q.table==='trips'&&q.op==='update')return out([{version:2}]);
+ if(q.table==='trip_members')return out([]);
+ if(q.table==='profiles'&&q.op==='select')return out([{id:'u1',email:me.email,fig:null,nick:'Speiche',pack:null}]);
+ return out(null)};
+const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.join(root,u==='/'?'index.html':u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.end(d)})}).listen(8831,async()=>{
+ const b=await chromium.launch();const errs=[];let jpg='';
+ const mk=async(w,h)=>{const pg=await (await b.newContext({viewport:{width:w,height:h}})).newPage();pg.on('pageerror',e=>errs.push(e.message));
+  const stor=async s=>{const q=JSON.parse(s);return JSON.stringify(q.op==='download'?{data:{d:jpg,ct:'image/jpeg'},error:null}:{data:null,error:null})};
+  await pg.exposeFunction('__sb',handler);await pg.exposeFunction('__stor',stor);await pg.exposeFunction('__auth',()=>JSON.stringify({user:me}));
+  await pg.route('**/supabase.js',rt=>rt.fulfill({contentType:'application/javascript',body:FAKE}));await pg.route(/nominatim|amazonaws|komoot/,rt=>rt.abort());
+  await pg.addInitScript(([l,t])=>{if(!localStorage.getItem('x')){localStorage.setItem('x',1);localStorage.setItem('fake-sb-session',JSON.stringify({user:l}));localStorage.setItem('bikepacking-planer-v2',JSON.stringify({v:2,active:t.id,trips:[t],sync:{}}))}},[me,trip]);
+  await pg.goto('http://localhost:8831/');await pg.waitForFunction(()=>document.querySelector('#rail .day.pack')&&document.querySelector('#rail .day.start')&&AUTHOK&&Date.now()>LOCK);
+  if(!jpg){jpg=await pg.evaluate(()=>{const c=document.createElement('canvas');c.width=1200;c.height=675;const x=c.getContext('2d');x.fillStyle='#38a';x.fillRect(0,0,1200,675);return c.toDataURL('image/jpeg',.8).split(',')[1]});
+   await pg.evaluate(d=>{RAD={u:USER.id,d:'data:image/jpeg;base64,'+d};radShow()},jpg)}
+  else await pg.waitForSelector('#radph img');
+  return pg};
+ const toPack=pg=>pg.waitForFunction(()=>{const r=$('#rail');if(r.scrollLeft>0)r.scrollTo({left:0,behavior:'instant'});else r.dispatchEvent(new Event('scroll'));return PON&&$('#tour').classList.contains('pon')},null,{polling:300});
+ const box=(pg,s)=>pg.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return {l:Math.round(r.left),t:Math.round(r.top),r:Math.round(r.right),b:Math.round(r.bottom),w:Math.round(r.width),h:Math.round(r.height)}},s);
+ try{
+ /* ---- Mac, breites Fenster ---- */
+ let pg=await mk(1663,1000);await toPack(pg);await pg.waitForSelector('#radph img');
+ {const f=await box(pg,'#radph'),c=await box(pg,'#rail .day.pack'),g=await box(pg,'#tour .rgraph');
+  chk('Mac: Foto links bündig über der Packlistenkarte (nicht mehr mittig)',Math.abs(f.l-c.l)<=1,[f,c]);
+  chk('Mac: Foto so breit wie die Karte',Math.abs(f.w-c.w)<=1,[f.w,c.w]);
+  chk('Mac: Foto im Format 16:9',Math.abs(f.w/f.h-16/9)<.03,f);
+  chk('Mac: Foto unten bündig mit dem Platz des Höhenprofils',Math.abs(f.b-g.b)<=1,[f,g])}
+ {const v=await pg.evaluate(()=>$('#ridge').getAttribute('viewBox'));chk('Mac: Höhenprofil flacher (viewBox-Höhe 180)',/ 180$/.test(v),v)}
+ {const h=await box(pg,'#rwrap');chk('Mac: Profil höchstens ~1/5 so hoch wie breit',h.h<=h.w/5+2,h)}
+ {const r=await box(pg,'#rail'),c=await box(pg,'#rail .day.pack'),k=await box(pg,'#rKm');
+  chk('Mac: Kartenleiste über die ganze Fensterbreite',r.l===0&&r.w===1663,r);
+  chk('Mac: erste Karte bündig mit dem Inhalt (große Zahl)',Math.abs(c.l-k.l)<=1,[c.l,k.l])}
+ {const s=await pg.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);chk('Mac: Seite scrollt nicht waagerecht',s[0]<=s[1],s)}
+ {const a=(await box(pg,'#rail')).t;await pg.evaluate(()=>railEnd(false));await pg.waitForFunction(()=>!PON);const s0=(await box(pg,'#rail')).t;await pg.evaluate(()=>setSel(2));const e=(await box(pg,'#rail')).t;
+  chk('Mac: Kartenleiste bei Packliste, Start und Etappe auf gleicher Höhe',a===s0&&s0===e,[a,s0,e])}
+ /* Fenster verkleinern: unter 900 px wieder wie am iPhone (Profil 250) */
+ await pg.setViewportSize({width:700,height:900});await pg.waitForFunction(()=>/ 250$/.test($('#ridge').getAttribute('viewBox')),null,{timeout:5000}).catch(()=>{});
+ chk('Fenster unter 900 px: Profil wieder in alter Höhe (250)',/ 250$/.test(await pg.evaluate(()=>$('#ridge').getAttribute('viewBox'))));
+ await pg.context().close();
+ /* ---- mittlere Breite 1024: Foto passt in den Platz ---- */
+ pg=await mk(1024,800);await toPack(pg);
+ {const f=await box(pg,'#radph'),k=await box(pg,'#rKm'),c=await box(pg,'#rail .day.pack');chk('1024 px: Foto ragt nicht in die große Zahl, steht über der Karte',f.t>=k.b&&Math.abs(f.l-c.l)<=1&&f.b<=c.t,[f,k,c])}
+ {const s=await pg.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);chk('1024 px: Seite scrollt nicht waagerecht',s[0]<=s[1],s)}
+ await pg.context().close();
+ /* ---- iPhone: unverändert ---- */
+ pg=await mk(390,844);await toPack(pg);
+ {const f=await box(pg,'#radph'),c=await box(pg,'#rail .day.pack'),r=await box(pg,'#rwrap'),v=await pg.evaluate(()=>$('#ridge').getAttribute('viewBox'));
+  chk('iPhone: Profil wie bisher (viewBox-Höhe 250)',/ 250$/.test(v),v);
+  chk('iPhone: Foto wie bisher mittig über der Karte, so breit wie sie',Math.abs(f.l-c.l)<=1&&Math.abs(f.w-c.w)<=1&&Math.abs(c.l-(390-c.r))<=2,[f,c]);
+  chk('iPhone: Profil 354 × 89 wie in 8.56',r.w===354&&r.h===89,r);
+  chk('iPhone: Kartenleiste wie bisher (ganze Breite, ab 0)',(await box(pg,'#rail')).l===0&&(await box(pg,'#rail')).w===390)}
+ await pg.context().close();
+ chk('Keine Skriptfehler',errs.length===0,errs);
+ }catch(e){bad++;console.log('❌ Abbruch',e.message)}
+ await b.close();srv.close();console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`);process.exit(bad?1:0)});
