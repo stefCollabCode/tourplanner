@@ -1,4 +1,5 @@
 /* Radpack-Test: breit – Aufruf: node tests/breit.test.js (Playwright + Chromium nötig)
+   8.61: beim Öffnen am Mac (Leiste ganz links) gleich Packliste mit Foto, nicht nur der Rahmen.
    8.60: Profil ab 900 px (angemeldet) rechts neben dem Foto, immer sichtbar, springt nicht.
    8.59 Mac-Ansicht (ab 900 px): Radfoto links über der Packlistenkarte, so breit wie sie, 16:9, unten bündig;
    flacheres Höhenprofil (viewBox-Höhe 180); Kartenleiste über die ganze Fensterbreite, erste Karte bündig mit dem Inhalt;
@@ -32,7 +33,11 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const box=(pg,s)=>pg.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return {l:Math.round(r.left),t:Math.round(r.top),r:Math.round(r.right),b:Math.round(r.bottom),w:Math.round(r.width),h:Math.round(r.height)}},s);
  try{
  /* ---- Mac, breites Fenster ---- */
- let pg=await mk(1663,1000);await toPack(pg);await pg.waitForSelector('#radph img');
+ let pg=await mk(1663,1000);
+ /* 8.61: gleich nach dem Öffnen (ohne Wischen) ist die Packliste ganz links aktiv – Rahmen, Kopf und Foto passen zusammen */
+ await pg.waitForSelector('#radph img');
+ {const st=await pg.evaluate(()=>({PON,on:$('#rail .day.on')?.classList.contains('pack'),lbl:$('#rLbl').textContent,vis:getComputedStyle($('#radph')).visibility,sl:$('#rail').scrollLeft}));
+  chk('Mac (8.61): beim Öffnen Packliste aktiv, Foto sofort sichtbar, Kopf „Packliste“',st.PON&&st.on&&/Packliste/.test(st.lbl)&&st.vis==='visible'&&st.sl<=2,st)}await toPack(pg);await pg.waitForSelector('#radph img');
  {const f=await box(pg,'#radph'),c=await box(pg,'#rail .day.pack'),g=await box(pg,'#tour .rgraph');
   chk('Mac: Foto links bündig über der Packlistenkarte (nicht mehr mittig)',Math.abs(f.l-c.l)<=1,[f,c]);
   chk('Mac: Foto so breit wie die Karte',Math.abs(f.w-c.w)<=1,[f.w,c.w]);
