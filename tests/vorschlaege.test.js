@@ -42,7 +42,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Kein Hinweis „steht noch nichts“ bei der Liste mit Überschriften',!(await pg.textContent('#pkBody')).includes('steht noch nichts'));
 
  /* Radkleidung: mehrere antippen */
- await pg.click('#pkBody .pk-e [data-c="Radkleidung"]');await pg.waitForSelector('#mPackAdd:not([hidden]) #paS .pk-sg');
+ await pg.click('#pkBody .pk-e [data-c="Radkleidung"]');await pg.waitForSelector('#mPackAdd:not([hidden]) #paS .pk-sg');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='paT');
  chk('Blatt trägt den Namen der Überschrift',(await pg.textContent('#paTitle'))==='Radkleidung');
  let c=await chips(pg);chk('Vorschläge der Überschrift sichtbar (Helm, Radhose kurz)',c.includes('Helm')&&c.includes('Radhose kurz')&&!c.includes('Zahnbürste'),c);
  chk('Keine Gewichte im Blatt',!/\d\s?g\b|kg/.test(await pg.textContent('#paS')));
@@ -57,7 +57,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Liste zeigt Radkleidung mit den Sachen, andere Überschriften weiter leer',await pg.evaluate(()=>{const g=[...document.querySelectorAll('#pkBody .pk-grp')].find(x=>/Radkleidung/.test(x.textContent));return g&&!g.classList.contains('pk-e')&&/Helm/.test(g.textContent)&&document.querySelectorAll('#pkBody .pk-e').length===PCAT.length-1}));
 
  /* Schon vorhandenes wird nicht mehr vorgeschlagen */
- await pg.click('#pkBody [data-act="pk-add"][data-c="Radkleidung"]');await pg.waitForSelector('#mPackAdd:not([hidden]) #paS .pk-sg');c=await chips(pg);
+ await pg.click('#pkBody [data-act="pk-add"][data-c="Radkleidung"]');await pg.waitForSelector('#mPackAdd:not([hidden]) #paS .pk-sg');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='paT');c=await chips(pg);
  chk('Schon auf der Liste: nicht mehr vorgeschlagen',!c.includes('Helm')&&c.includes('Windjacke'),c);
  /* Suche über alle Überschriften + eigenes */
  await pg.fill('#paT','schuh');await pg.waitForFunction(()=>/Unter anderen/.test($('#paS').textContent));
@@ -70,28 +70,28 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await pg.waitForFunction(()=>myT().items.length===4);it=await pg.evaluate(()=>myT().items.slice(2).map(x=>[x.t,x.c,x.g]));
  chk('Suchtreffer kommt unter seine Überschrift, Eigenes mit Gewicht',JSON.stringify(it)===JSON.stringify([['Überschuhe','Regensachen',null],['Schuhbeutel','Radkleidung',40]]).replace('null','"x"').replace('"x"','null')||it[0][0]==='Überschuhe'&&it[0][1]==='Regensachen'&&it[1][0]==='Schuhbeutel'&&it[1][2]===40,it);
  /* Genau getippter Vorschlag ohne Antippen */
- await pg.click('#pkBody [data-act="pk-add"][data-c="Hygiene"]');await pg.waitForSelector('#mPackAdd:not([hidden])');await pg.fill('#paT','zahnbürste');await pg.click('#mPackAdd [data-act="pa-save"]');
+ await pg.click('#pkBody [data-act="pk-add"][data-c="Hygiene"]');await pg.waitForSelector('#mPackAdd:not([hidden])');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='paT');await pg.fill('#paT','zahnbürste');await pg.click('#mPackAdd [data-act="pa-save"]');
  await pg.waitForFunction(()=>myT().items.some(x=>x.t==='Zahnbürste'));chk('Getippter Name eines Vorschlags wird zum Vorschlag (eine Schreibweise)',await pg.evaluate(()=>myT().items.filter(x=>pNorm(x.t)==='zahnbürste').length===1));
- await pg.click('#pkBody [data-act="pk-add"][data-c="Hygiene"]');await pg.waitForSelector('#mPackAdd:not([hidden])');await pg.fill('#paT','Zahnbürste');
+ await pg.click('#pkBody [data-act="pk-add"][data-c="Hygiene"]');await pg.waitForSelector('#mPackAdd:not([hidden])');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='paT');await pg.fill('#paT','Zahnbürste');
  chk('Schon vorhanden: Hinweis statt doppelt',(await pg.textContent('#paS')).includes('steht schon auf deiner Liste')&&await pg.$eval('#paOwn',e=>e.hidden));
  await pg.click('#mPackAdd [data-act="pa-save"]');chk('… und Hinzufügen fügt nichts doppelt ein',await pg.evaluate(()=>myT().items.filter(x=>pNorm(x.t)==='zahnbürste').length===1&&!$('#mPackAdd').hidden));
  await pg.evaluate(()=>{closeM('mPackAdd');PA=null});
  /* Camping-Sachen und gemeinsame */
- await pg.click('#pkBody [data-act="pk-add"][data-c="Ausrüstung"]');await pg.waitForSelector('#mPackAdd:not([hidden]) #paS .pk-sg');c=await chips(pg);
+ await pg.click('#pkBody [data-act="pk-add"][data-c="Ausrüstung"]');await pg.waitForSelector('#mPackAdd:not([hidden]) #paS .pk-sg');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='paT');c=await chips(pg);
  chk('Camping-Reise: Schlafsack und Zelt vorgeschlagen',c.includes('Schlafsack')&&c.includes('Zelt'),c);
  await pg.click('#paS button:text-is("Schlafsack")');await pg.click('#paS button:text-is("Hammer")');await pg.click('#mPackAdd [data-act="pa-save"]');
  await pg.waitForFunction(()=>myT().items.some(x=>x.t==='Hammer'));it=await pg.evaluate(()=>myT().items.filter(x=>x.c==='Ausrüstung').map(x=>[x.t,x.m,!!x.sh]));
  chk('Camping-Vorschläge behalten „nur Camping“, gemeinsame bleiben gemeinsam',JSON.stringify(it)===JSON.stringify([['Schlafsack','c',false],['Hammer','c',true]]),it);
  await pg.click('#pkBody .pk-mode [data-v="u"]');await pg.waitForFunction(()=>pE(cur()).mode==='u');
- await pg.click('#pkBody [data-act="pk-add"][data-c="Ausrüstung"]');await pg.waitForSelector('#mPackAdd:not([hidden])');c=await chips(pg);
+ await pg.click('#pkBody [data-act="pk-add"][data-c="Ausrüstung"]');await pg.waitForSelector('#mPackAdd:not([hidden])');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='paT');c=await chips(pg);
  chk('Unterkunft: keine Camping-Vorschläge (Isomatte)',!c.includes('Isomatte')&&c.includes('Fahrradschloss'),c);
  /* nur diese Reise */
  await pg.click('#paS button:text-is("Fahrradschloss")');await pg.uncheck('#paTpl');await pg.click('#mPackAdd [data-act="pa-save"]');
  await pg.waitForFunction(()=>pTA(cur(),myT()).some(x=>x.t==='Fahrradschloss'));chk('Ohne Häkchen: Vorschlag nur für diese Reise',!(await pg.evaluate(()=>myT().items.some(x=>x.t==='Fahrradschloss'))));
- await pg.click('#pkBody [data-act="pk-add"][data-c="Ausrüstung"]');await pg.waitForSelector('#mPackAdd:not([hidden])');c=await chips(pg);
+ await pg.click('#pkBody [data-act="pk-add"][data-c="Ausrüstung"]');await pg.waitForSelector('#mPackAdd:not([hidden])');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='paT');c=await chips(pg);
  chk('Reise-Ergänzung wird auch nicht mehr vorgeschlagen',!c.includes('Fahrradschloss'),c);await pg.evaluate(()=>{closeM('mPackAdd');PA=null});
  /* Sicherheit: Eingabe nur als Text */
- await pg.click('#pkBody [data-act="pk-add"][data-c="Werkzeug"]');await pg.waitForSelector('#mPackAdd:not([hidden])');await pg.fill('#paT','<img src=x onerror="window.__x=1">');
+ await pg.click('#pkBody [data-act="pk-add"][data-c="Werkzeug"]');await pg.waitForSelector('#mPackAdd:not([hidden])');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='paT');await pg.fill('#paT','<img src=x onerror="window.__x=1">');
  chk('Suche zeigt Eingabe nur als Text',await pg.evaluate(()=>!document.querySelector('#paS img')&&!window.__x));await pg.evaluate(()=>{closeM('mPackAdd');PA=null});
  await pg.context().close();
 
@@ -99,13 +99,13 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  db.packs.u1={id:'u1',pack:{items:[{id:'a1',t:'Helm',c:'Radfahrkleidung',m:'b',n:1,g:300},{id:'a2',t:'Handy',c:'Elektroausrüstung',m:'b',n:1,g:200}]}};
  pg=await mk();await pg.waitForFunction(()=>myT()&&myT().items.length===2);await pg.click('#rail .day.pack');await pg.waitForSelector('#mPack:not([hidden]) .pk-list');
  chk('Eigene Überschriften: keine leeren Standard-Überschriften',!(await pg.$('#pkBody .pk-e')));
- await pg.click('#pkBody [data-act="pk-add"][data-c="Radfahrkleidung"]');await pg.waitForSelector('#mPackAdd:not([hidden]) #paS .pk-sg');c=await chips(pg);
+ await pg.click('#pkBody [data-act="pk-add"][data-c="Radfahrkleidung"]');await pg.waitForSelector('#mPackAdd:not([hidden]) #paS .pk-sg');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='paT');c=await chips(pg);
  chk('Eigene Überschrift „Radfahrkleidung“ bekommt Radkleidung-Vorschläge (ohne Helm)',c.includes('Windjacke')&&!c.includes('Helm'),c);
  await pg.click('#paS button:text-is("Windjacke")');await pg.fill('#paT','powerb');await pg.waitForSelector('#paS button:text-is("Powerbank")');await pg.click('#paS button:text-is("Powerbank")');await pg.click('#mPackAdd [data-act="pa-save"]');
  await pg.waitForFunction(()=>myT().items.length===4);it=await pg.evaluate(()=>myT().items.slice(2).map(x=>[x.t,x.c]));
  chk('Zuordnung zu eigenen Überschriften (Windjacke → Radfahrkleidung, Powerbank → Elektroausrüstung)',JSON.stringify(it)===JSON.stringify([['Windjacke','Radfahrkleidung'],['Powerbank','Elektroausrüstung']]),it);
  /* Gemeinsame Sache unverändert */
- await pg.click('#pkBody [data-act="pk-tab"][data-v="sh"]');await pg.click('#pkBody [data-act="pk-add-sh"]');await pg.waitForSelector('#mPackAdd:not([hidden]) #paG');
+ await pg.click('#pkBody [data-act="pk-tab"][data-v="sh"]');await pg.click('#pkBody [data-act="pk-add-sh"]');await pg.waitForSelector('#mPackAdd:not([hidden]) #paG');await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='paT');
  chk('„+ Gemeinsame Sache“ weiter mit Name und Gewicht, ohne Vorschläge',!(await pg.$('#paS'))&&(await pg.textContent('#paTitle'))==='Gemeinsame Sache');
  await pg.fill('#paT','Kettenpeitsche');await pg.fill('#paG','150');await pg.click('#mPackAdd [data-act="pa-save"]');
  await pg.waitForFunction(()=>(pSh(cur()).items||[]).some(x=>x.t==='Kettenpeitsche'&&x.g===150));chk('Gemeinsame Sache gespeichert',true);
