@@ -108,16 +108,16 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Gewicht je Person: Balken für beide',(await pg.$$eval('#pkBody .pk-bal li',x=>x.length))===2);
  chk('Gewicht je Person zeigt die ganze Liste (auch ohne Häkchen)',await pg.evaluate(()=>{const st=pStat(cur(),meKey(),myT());return $('#pkBody .pk-bal li .pk-w').textContent===kgTxt(st.w+st.sw)&&st.w>0}));
 
- /* Andere */
- await pg.click('#pkBody [data-act="pk-tab"][data-v="ot"]');await pg.waitForSelector('#pkBody .pk-ppl li');
- {const tx=await pg.textContent('#pkBody .pk-ppl');chk('Andere: Mitfahrende nur mit Stand aus der Reise (4 von 10 · 1,2 kg)',tx.includes('Ben')&&tx.includes('4 von 10 gepackt')&&tx.includes('1,2 kg'),tx);}
+ /* 8.52: Reiter „Andere“ entfernt, nur noch Meine / Gemeinsam */
+ chk('Reiter nur Meine und Gemeinsam (kein „Andere“)',JSON.stringify(await pg.$$eval('#pkBody [data-act="pk-tab"]',b=>b.map(x=>x.dataset.v+':'+x.textContent)))===JSON.stringify(['me:Meine','sh:Gemeinsam']));
+ chk('Stand der Mitfahrenden fließt weiter in „Gewicht je Person“',await pg.evaluate(()=>{const st=pStat(cur(),'ben@example.org',null);return st.has&&st.ok===4&&st.n===10}));
  {const s=await pg.evaluate(()=>{const t=cur(),e=t.pack[meKey()],st=pStat(t,meKey(),myT());return {s:e.s,want:{n:st.n,k:st.ok,w:st.w,p:st.pw-st.psw},keys:Object.keys(e)}});
   chk('Eigener Stand für die Mitfahrenden in der Reise (nur Zahlen)',JSON.stringify(s.s)===JSON.stringify(s.want)&&s.s.n>50,s);
   const tp=await pg.evaluate(()=>JSON.stringify(cur().pack[meKey()]));chk('In der Reise stehen keine Gegenstände aus der Vorlage',!/Schlafsack|Zahnbürste|Radhose/.test(tp),tp.slice(0,300));}
- /* Blatt springt nicht: gleiche Höhe und Lage in Meine / Gemeinsam / Andere, Wechsel beginnt oben */
+ /* Blatt springt nicht: gleiche Höhe und Lage in Meine / Gemeinsam, Wechsel beginnt oben */
  const geo=async v=>{await pg.click(`#pkBody [data-act="pk-tab"][data-v="${v}"]`);await pg.waitForSelector(`#pkBody [data-act="pk-tab"][data-v="${v}"][aria-pressed="true"]`);return pg.evaluate(()=>{const r=$('#mPack>form').getBoundingClientRect();return [Math.round(r.top),Math.round(r.height),$('#pkBody').scrollTop]})};
  await pg.click('#pkBody [data-act="pk-tab"][data-v="me"]');await pg.evaluate(()=>{$('#pkBody').scrollTop=400});
- const G=[await geo('ot'),await geo('me'),await geo('sh'),await geo('ot')];
+ const G=[await geo('sh'),await geo('me'),await geo('sh'),await geo('me')];
  chk('Packliste bleibt beim Wechsel der Reiter an derselben Stelle',G.every(g=>g[0]===G[0][0]&&g[1]===G[0][1]),G);
  chk('Reiterwechsel beginnt oben in der Liste',G.every(g=>g[2]===0),G);
 
