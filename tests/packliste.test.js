@@ -53,8 +53,13 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const n=await pg.evaluate(()=>myT().items.length);chk('Vorschlag geladen (156 Gegenstände)',n===156,n);
  await pg.waitForFunction(()=>!PK.dirty);chk('Vorlage in der privaten Tabelle packs gespeichert, nicht im Profil',db.packs.u1&&db.packs.u1.pack.items.length===156&&!db.prof.u1.pack&&!db.profPackUps,{p:!!db.prof.u1.pack,u:db.profPackUps});
  chk('Fremde Vorlage wird nicht geladen',await pg.evaluate(()=>typeof PACKS==='undefined'&&!JSON.stringify(localStorage).includes('Hilleberg')));
- const zelt=await pg.evaluate(()=>{const z=myT().items.find(x=>x.t==='Zelt');return z&&z.v.map(v=>[v.t,vW(v)])});
- chk('Zelt mit beiden Varianten und Teilgewichten',JSON.stringify(zelt)===JSON.stringify([['MSR',1955],['Durston X-Dome 2',1672]]),zelt);
+ const zelt=await pg.evaluate(()=>{const z=myT().items.find(x=>x.t==='Zelt');return z&&z.v.map(v=>[v.t,vW(v),v.p.length])});
+ chk('8.50: Vorschlag ohne Gewichte und Marken – Zelt als „Mein Zelt“ mit Teilen ohne Gewicht',JSON.stringify(zelt)===JSON.stringify([['Mein Zelt',0,6]])&&await pg.evaluate(()=>!myT().items.some(x=>x.g||x.v&&x.t!=='Zelt')),zelt);
+ /* Für die weiteren Prüfungen trägt die Person eigene Zelte und Rücklichter mit Gewichten in die Vorlage ein (wie bis 8.47 im Vorschlag) */
+ await pg.evaluate(()=>{const T=myT(),P=L=>L.map(([t,g])=>({id:uid(),t,g}));tplSet(Object.assign({},T,{items:T.items.map(x=>x.t==='Zelt'?Object.assign({},x,{v:[{id:uid(),t:'MSR',p:P([['Außenzelt inkl. Sack',582],['Innenzelt inkl. Sack',551],['Zeltstangen inkl. Sack',390],['Zeltplane (Unterlage)',287],['Heringe inkl. Sack',145]])},{id:uid(),t:'Durston X-Dome 2',p:P([['Außenzelt',500],['Außenzelt-Sack',15],['Innenzelt',420],['Innenzelt-Sack',32],['Zeltstangen inkl. Sack',337],['Abspannseile inkl. Sack',35],['Heringe inkl. Sack',188],['Unterlegplane',145]])}]}):x.t==='Rücklicht'?Object.assign({},x,{v:[{id:uid(),t:'Leyzine',g:79},{id:uid(),t:'Sigma',g:25},{id:uid(),t:'B’TWIN',g:12}]}):x)}));packRender()});
+ await pg.waitForFunction(()=>!PK.dirty);
+ const zelt2=await pg.evaluate(()=>{const z=myT().items.find(x=>x.t==='Zelt');return z&&z.v.map(v=>[v.t,vW(v)])});
+ chk('Zelt mit beiden Varianten und Teilgewichten',JSON.stringify(zelt2)===JSON.stringify([['MSR',1955],['Durston X-Dome 2',1672]]),zelt2);
 
  /* Camping / Unterkunft */
  let c=await pg.evaluate(()=>{const t=cur();return {c:pMine(t,myT(),{}).length,u:pMine(t,myT(),{mode:'u'}).length}});
