@@ -321,6 +321,8 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  .rail::before,.rail::after{display:none}
  /* 8.59: Foto links über der Packlistenkarte, so breit wie sie, 16:9, unten bündig (8.53 hatte es versehentlich auch hier mittig gesetzt) */
  .ridgebox .radph{left:0;top:auto;aspect-ratio:16/9;max-height:calc(100% + var(--radt,0px))}
+ /* 8.60: Profil (angemeldet) rechts neben dem Foto statt darunter, immer sichtbar – bei Packliste, Start und Etappe an derselben Stelle (Wunsch der Nutzerin); das Foto blendet wie bisher nur bei der Packliste ein */
+ #tour.hasrad .rwrap,#tour.hasrad .legend{margin-left:calc(var(--radw,360px) + 12px);opacity:1;visibility:visible}
  /* 8.59: Kartenleiste über die ganze Fensterbreite (statt an der Inhaltsbreite 1280 px abgeschnitten), erste Karte bündig mit dem Inhalt; --vw = Fensterbreite ohne Rollbalken (radFit) */
  .railw{margin-left:calc(50% - var(--vw,100vw)/2);margin-right:calc(50% - var(--vw,100vw)/2)}
  .rail{margin:0;padding-left:max(28px,calc(var(--vw,100vw)/2 - 612px));padding-right:max(28px,calc(var(--vw,100vw)/2 - 612px));scroll-padding:0 max(28px,calc(var(--vw,100vw)/2 - 612px))}
@@ -484,7 +486,7 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.59 „Mac-Ansicht aufgeräumt“ · 22.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.60 „Profil am Mac neben dem Foto“ · 22.12.2026';
 /* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
 const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;
@@ -765,8 +767,9 @@ function profOf(d){if(Array.isArray(d.alt)&&d.alt.length>2)return {alt:d.alt,rea
 function rideList(t){return t.days.map((d,i)=>({d,i})).filter(x=>x.d.type==='ride')}
 /* Grat ab 9 Etappen breiter als der Bildschirm: etwa 7 Etappen sichtbar, seitlich verschiebbar */
 const RVIS=7,RMAX=8,ridgeZ=n=>n>RMAX?n/RVIS:1;
-/* 8.59: ab 900 px flacheres Höhenprofil (viewBox-Höhe 180 statt 250), sonst schob es die Karten am Mac unter die Leiste; iPhone unverändert */
-const ridgeH=()=>innerWidth>=900?180:250,ridgeVB=n=>`0 0 ${Math.round(1000*ridgeZ(n))} ${ridgeH()}`;
+/* 8.59: ab 900 px flacheres Höhenprofil (viewBox-Höhe 180 statt 250), sonst schob es die Karten am Mac unter die Leiste; iPhone unverändert.
+   8.60: ab 900 px steht das Profil (angemeldet) rechts neben dem Radfoto und ist damit schmaler – Höhe dann so, dass es etwa 190 px hoch bleibt (180…300) */
+const ridgeH=()=>{if(innerWidth<900)return 250;const w=$('#rwrap')?.clientWidth;return w?Math.max(180,Math.min(300,Math.round(1000*190/w))):180},ridgeVB=n=>`0 0 ${Math.round(1000*ridgeZ(n))} ${ridgeH()}`;
 function ridgeSVG(t,sel){const R=rideList(t);if(!R.length)return '';const RW=1000*ridgeZ(R.length),RH=ridgeH(),TOP=26,BOT=36;
  const F=1000/Math.max(300,($('#rwrap')?.clientWidth)||Math.min(innerWidth-36,1224)),sm=F>1.6;
  const kmT=R.reduce((a,r)=>a+(num(r.d.km)||1),0);const P=R.map(r=>profOf(r.d));
@@ -1155,7 +1158,7 @@ function render(){renderSel();const t=cur(),A=$('#app');if(t&&USER)pSumSync(t);i
  if(TODAYK!==t.id+'|'+todayIso()){TODAYK=t.id+'|'+todayIso();const k=todayK(t);if(k!=null){SEL=k;ZON=false}}
  if(SEL!=null&&SEL>=R.length)SEL=null;if(!USER)PON=false;const o=readout(t,SEL);const countries=[...new Set(R.map(r=>r.d.country).filter(Boolean))];
  const N=t.days.map((d,i)=>({d,i})).filter(x=>hasNight(t,x.i));
- A.innerHTML=`<div class="ridgebox${PON&&SEL==null?' pon':''}" id="tour"><div class="rhead"><div class="rbase"><p class="lbl" id="rLbl">${o.lbl}</p><div class="readout"><div class="big num" id="rKm">${o.big}</div><div class="side num" id="rSide">${o.side}</div></div></div><div class="rpk" id="rPk" aria-hidden="true"></div></div>
+ A.innerHTML=`<div class="ridgebox${PON&&SEL==null?' pon':''}${USER?' hasrad':''}" id="tour"><div class="rhead"><div class="rbase"><p class="lbl" id="rLbl">${o.lbl}</p><div class="readout"><div class="big num" id="rKm">${o.big}</div><div class="side num" id="rSide">${o.side}</div></div></div><div class="rpk" id="rPk" aria-hidden="true"></div></div>
  ${R.length?`<div class="rgraph"><div class="rwrap" id="rwrap"><svg id="ridge" viewBox="${ridgeVB(R.length)}" style="--rz:${ridgeZ(R.length)}" role="img" aria-label="Höhenprofil der Tour, Etappe antippen"></svg></div><div class="legend">${countries.map(c=>`<span><i style="background:${cColor(c)}"></i>${esc(c)}</span>`).join('')}${R.some(r=>!(r.d.alt&&r.d.alt.length))?'<span>- - - geschätzt</span>':''}</div>${USER?`<div class="radph" id="radph">${radHTML()}</div>`:''}</div>`
   :`<div class="hint">Noch keine Etappen. ${parseKomoot(t.komoot)?'<button type="button" class="btn sm primary" data-act="sync">⟳ Aus Komoot übernehmen</button>':'<button type="button" class="btn sm primary" data-act="edit">Komoot-Link eintragen</button>'}</div>`}
  ${!R.length&&t.notes?`<p class="hint">${esc(t.notes)}</p>`:''}</div>
@@ -1167,7 +1170,7 @@ function render(){renderSel();const t=cur(),A=$('#app');if(t&&USER)pSumSync(t);i
 `;
  MAPSEL=SEL;if(R.length){$('#ridge').innerHTML=ridgeSVG(t,SEL);ridgeShow(SEL,false);$('#rwrap').addEventListener('scroll',ridgeEdge,{passive:true})}
  mapFit();layoutBadges();drawRelief();pagesRender();
-radFit();if(!$('#rail')){markOn();return}
+radFit();ridgeSync();if(!$('#rail')){markOn();return}
  const rail=$('#rail');const pick=()=>{if(Date.now()<LOCK)return;const best=railPick(rail);
   if(!best)return;rail.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===best));const k=+best.dataset.k,nk=k>=0?k:null,z=k===-2,pk=k===-3;if(nk!==SEL||z!==ZON||pk!==PON){ZON=z;PON=pk;setSel(nk)}};
  rail.addEventListener('scroll',()=>{railNav();if(!radBlend.f)radBlend.f=requestAnimationFrame(()=>{radBlend.f=0;radBlend();headBlend()});clearTimeout(pick.h);pick.h=setTimeout(pick,90)},{passive:true});
@@ -1831,6 +1834,8 @@ function radHTML(){if(RADBUSY)return '<div class="radadd busy" role="status">Fot
   :'<button type="button" class="radadd" data-act="rad-add"><span class="radplus" aria-hidden="true">+</span>Foto von deinem Rad hinzufügen</button>'}
 function radShow(){const b=$('#radph');if(b)b.innerHTML=radHTML();radFit()}
 /* 8.30: Foto so breit wie die Packlistenkarte darunter (Breite hängt von der Bildschirmbreite ab) */
+/* 8.60: viewBox-Höhe nachziehen, sobald die Breite des Profils feststeht (Platz neben dem Foto erst nach radFit bekannt) */
+function ridgeSync(){const s=$('#ridge'),t=cur();if(!s||!t)return;const v=ridgeVB(rideList(t).length);if(s.getAttribute('viewBox')!==v){s.setAttribute('viewBox',v);s.innerHTML=ridgeSVG(t,SEL);ridgeShow(SEL,false);radFit()}}
 function radFit(){document.documentElement.style.setProperty('--vw',document.documentElement.clientWidth+'px');const c=$('#rail .day.pack'),b=$('#tour');if(c&&b&&c.offsetWidth)b.style.setProperty('--radw',c.offsetWidth+'px');
  /* 8.31: Foto reicht von knapp unter der großen Zahl bis zum Ende des Grats (Platz der fehlenden Zeile darunter mitnutzen) */
  const g=$('#tour .rgraph'),k=$('#rKm');if(b&&g&&k&&g.offsetHeight){const d=Math.round(g.getBoundingClientRect().top-k.getBoundingClientRect().bottom-12);b.style.setProperty('--radt',Math.max(0,d)+'px')}radBlend()}

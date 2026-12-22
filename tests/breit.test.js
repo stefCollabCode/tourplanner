@@ -1,4 +1,5 @@
 /* Radpack-Test: breit – Aufruf: node tests/breit.test.js (Playwright + Chromium nötig)
+   8.60: Profil ab 900 px (angemeldet) rechts neben dem Foto, immer sichtbar, springt nicht.
    8.59 Mac-Ansicht (ab 900 px): Radfoto links über der Packlistenkarte, so breit wie sie, 16:9, unten bündig;
    flacheres Höhenprofil (viewBox-Höhe 180); Kartenleiste über die ganze Fensterbreite, erste Karte bündig mit dem Inhalt;
    kein waagerechtes Scrollen der Seite; Kartenleiste springt nicht; iPhone (390 px) unverändert. */
@@ -37,16 +38,27 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
   chk('Mac: Foto so breit wie die Karte',Math.abs(f.w-c.w)<=1,[f.w,c.w]);
   chk('Mac: Foto im Format 16:9',Math.abs(f.w/f.h-16/9)<.03,f);
   chk('Mac: Foto unten bündig mit dem Platz des Höhenprofils',Math.abs(f.b-g.b)<=1,[f,g])}
- {const v=await pg.evaluate(()=>$('#ridge').getAttribute('viewBox'));chk('Mac: Höhenprofil flacher (viewBox-Höhe 180)',/ 180$/.test(v),v)}
- {const h=await box(pg,'#rwrap');chk('Mac: Profil höchstens ~1/5 so hoch wie breit',h.h<=h.w/5+2,h)}
+ {const h=await box(pg,'#rwrap');chk('Mac: Profil flach (etwa 190 px hoch, 8.59/8.60)',h.h>=170&&h.h<=200,h)}
+ /* 8.60: Profil auch bei aktiver Packliste sichtbar, rechts neben dem Foto über den übrigen Karten */
+ {const v=await pg.evaluate(()=>{const e=$('#rwrap'),c=getComputedStyle(e);return [c.visibility,+c.opacity]});chk('Mac (8.60): Profil bei aktiver Packliste sichtbar',v[0]==='visible'&&v[1]===1,v)}
+ {const w=await box(pg,'#rwrap'),f=await box(pg,'#radph'),s=await box(pg,'#rail .day.start'),k=await box(pg,'#rKm');
+  chk('Mac (8.60): Profil rechts neben dem Foto, bündig mit der Startkarte, nicht überdeckt',w.l>=f.r&&Math.abs(w.l-s.l)<=1,[w,f,s]);
+  chk('Mac (8.60): Profil endet am rechten Inhaltsrand',Math.abs(w.r-(k.l+1224))<=2,[w.r,k.l])}
+ const pr0=await box(pg,'#rwrap');
  {const r=await box(pg,'#rail'),c=await box(pg,'#rail .day.pack'),k=await box(pg,'#rKm');
   chk('Mac: Kartenleiste über die ganze Fensterbreite',r.l===0&&r.w===1663,r);
   chk('Mac: erste Karte bündig mit dem Inhalt (große Zahl)',Math.abs(c.l-k.l)<=1,[c.l,k.l])}
  {const s=await pg.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);chk('Mac: Seite scrollt nicht waagerecht',s[0]<=s[1],s)}
  {const a=(await box(pg,'#rail')).t;await pg.evaluate(()=>railEnd(false));await pg.waitForFunction(()=>!PON);const s0=(await box(pg,'#rail')).t;await pg.evaluate(()=>setSel(2));const e=(await box(pg,'#rail')).t;
-  chk('Mac: Kartenleiste bei Packliste, Start und Etappe auf gleicher Höhe',a===s0&&s0===e,[a,s0,e])}
+  chk('Mac: Kartenleiste bei Packliste, Start und Etappe auf gleicher Höhe',a===s0&&s0===e,[a,s0,e]);
+  const pr1=await box(pg,'#rwrap');chk('Mac (8.60): Profil springt nicht (Packliste und Etappe gleiche Lage und Größe)',JSON.stringify(pr0)===JSON.stringify(pr1),[pr0,pr1]);
+  chk('Mac (8.60): bei der Etappe ist das Foto ausgeblendet',await pg.evaluate(()=>getComputedStyle($('#radph')).visibility==='hidden'));
+  await pg.evaluate(()=>{PON=true;setSel(null);const t=$('#tour');t.classList.add('pmix');t.style.setProperty('--pf','.5')});const pm=await box(pg,'#rwrap');
+  chk('Mac (8.60): beim Wischen bleibt das Profil voll sichtbar an seiner Stelle',JSON.stringify(pm)===JSON.stringify(pr0)&&await pg.evaluate(()=>+getComputedStyle($('#rwrap')).opacity===1),[pm,pr0]);
+  await pg.evaluate(()=>{const t=$('#tour');t.classList.remove('pmix');t.style.removeProperty('--pf');railEnd(false)});await pg.waitForFunction(()=>!PON)}
  /* Fenster verkleinern: unter 900 px wieder wie am iPhone (Profil 250) */
  await pg.setViewportSize({width:700,height:900});await pg.waitForFunction(()=>/ 250$/.test($('#ridge').getAttribute('viewBox')),null,{timeout:5000}).catch(()=>{});
+ chk('Fenster unter 900 px: Profil wieder in alter Höhe (250), unter dem Foto statt daneben',await pg.evaluate(()=>parseFloat(getComputedStyle($('#rwrap')).marginLeft)===0));
  chk('Fenster unter 900 px: Profil wieder in alter Höhe (250)',/ 250$/.test(await pg.evaluate(()=>$('#ridge').getAttribute('viewBox'))));
  await pg.context().close();
  /* ---- mittlere Breite 1024: Foto passt in den Platz ---- */
@@ -54,6 +66,14 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  {const f=await box(pg,'#radph'),k=await box(pg,'#rKm'),c=await box(pg,'#rail .day.pack');chk('1024 px: Foto ragt nicht in die große Zahl, steht über der Karte',f.t>=k.b&&Math.abs(f.l-c.l)<=1&&f.b<=c.t,[f,k,c])}
  {const s=await pg.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);chk('1024 px: Seite scrollt nicht waagerecht',s[0]<=s[1],s)}
  await pg.context().close();
+ /* ---- Mac ohne Anmeldung: kein Foto, Profil über die ganze Breite wie in 8.59 ---- */
+ {const c=await b.newContext({viewport:{width:1663,height:1000}});const p2=await c.newPage();p2.on('pageerror',e=>errs.push(e.message));
+  await p2.route('**/supabase.js',rt=>rt.fulfill({contentType:'application/javascript',body:FAKE}));await p2.route(/nominatim|amazonaws|komoot/,rt=>rt.abort());
+  await p2.exposeFunction('__sb',handler);await p2.exposeFunction('__stor',async()=>'{"data":null,"error":null}');await p2.exposeFunction('__auth',()=>JSON.stringify({user:null}));
+  await p2.addInitScript(t=>{localStorage.setItem('bikepacking-planer-v2',JSON.stringify({v:2,active:t.id,trips:[t],sync:{}}))},trip);
+  await p2.goto('http://localhost:8831/');await p2.waitForFunction(()=>document.querySelector('#rail .day.start')&&AUTHOK);
+  const w=await box(p2,'#rwrap'),k=await box(p2,'#rKm'),v=await p2.evaluate(()=>$('#ridge').getAttribute('viewBox'));
+  chk('Mac ohne Anmeldung: Profil über die ganze Breite (viewBox-Höhe 180)',!(await p2.$('#radph'))&&Math.abs(w.l-k.l)<=1&&w.w===1224&&/ 180$/.test(v),[w,v]);await c.close()}
  /* ---- iPhone: unverändert ---- */
  pg=await mk(390,844);await toPack(pg);
  {const f=await box(pg,'#radph'),c=await box(pg,'#rail .day.pack'),r=await box(pg,'#rwrap'),v=await pg.evaluate(()=>$('#ridge').getAttribute('viewBox'));
