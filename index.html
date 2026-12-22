@@ -1887,8 +1887,8 @@ function paState(){const q=pNorm(($('#paT')||{}).value),L=paCands(),T=myT(),have
  const ex=q?L.find(x=>pNorm(x.t)===q):null,dup=q&&have.has(q),ownOn=!!q&&!ex&&!dup&&(PA.own===null?!PA.sel.size:PA.own);return {q,L,ex,dup,ownOn}}
 function paSug(){const B=$('#paS');if(!B||!PA)return;const {q,L,ex,dup,ownOn}=paState(),base=PCATA[PA.c]||PA.c,raw=($('#paT').value||'').trim();
  const chip=x=>{const k=pNorm(x.t),on=PA.sel.has(k);return `<button type="button" data-act="pa-sug" data-k="${esc(k)}" aria-pressed="${on}">${on?IK.check:''}${esc(x.t)}</button>`};
- const hit=x=>!q||pNorm(x.t).includes(q)||PA.sel.has(pNorm(x.t)),sec=(h,I)=>I.length?`<p class="pk-sgh">${h}</p><div class="pk-sg">${I.map(chip).join('')}</div>`:'';
- let h='';
+ const hit=x=>!q||pNorm(x.t).includes(q),sec=(h,I)=>I.length?`<p class="pk-sgh">${h}</p><div class="pk-sg">${I.map(chip).join('')}</div>`:'';
+ let h=q?sec('Ausgewählt',L.filter(x=>PA.sel.has(pNorm(x.t))&&!hit(x))):'';
  if(!base){const C=[...new Set(L.map(x=>x.c))];C.forEach(c=>{h+=sec(esc(c),L.filter(x=>x.c===c&&hit(x)))})}
  else{const In=L.filter(x=>x.c===base&&hit(x)),Out=q?L.filter(x=>x.c!==base&&hit(x)):[];h+=sec(q?`Passt zu „${esc(raw)}“`:'Aus den Listen der Gruppe',In)+sec('Unter anderen Überschriften',Out)}
  if(q&&!ex&&!dup)h+=`${h?'':`<p class="pk-sgh">Kein Vorschlag passt</p>`}<div class="pk-sg"><button type="button" class="own" data-act="pa-own" aria-pressed="${ownOn}">${ownOn?IK.check:'+ '}„${esc(raw)}“ als eigenes</button></div>`;
