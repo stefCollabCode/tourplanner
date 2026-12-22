@@ -1,4 +1,4 @@
-/* Radpack-Test: offline – unterwegs ohne oder mit schlechtem Netz (8.48)
+/* Radpack-Test: offline – unterwegs ohne oder mit schlechtem Netz (8.49)
    Aufruf: node tests/offline.test.js (Playwright + Chromium nötig).
    Teil 1 (Service Worker, nachgebautes Supabase als supabase.js ausgeliefert): Start ohne Netz, Eingaben bleiben über Neustarts,
    hängendes Netz → gespeicherte Fassung nach ~3 s, späte Antwort wird trotzdem gespeichert.
