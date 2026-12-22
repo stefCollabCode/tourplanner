@@ -73,6 +73,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Kopie auf dem Gerät gespeichert',await pg.evaluate(()=>{const r=JSON.parse(localStorage.getItem(LS+'-rad'));return r.u==='u1'&&/^data:image\/jpeg;base64,/.test(r.d)}));
  const wd=await pg.evaluate(()=>{const r=$('#radph img').getBoundingClientRect(),c=$('#rail .day.pack').getBoundingClientRect();return [Math.round(r.width),Math.round(c.width),Math.round(r.left),Math.round(c.left),Math.round(r.height)]});
  chk('Foto so breit wie die Packlistenkarte darunter, bündig (8.30)',Math.abs(wd[0]-wd[1])<=1&&Math.abs(wd[2]-wd[3])<=1&&wd[4]>100,wd);
+ chk('Packlistenkarte steht mittig (8.53)',await pg.evaluate(()=>{const c=$('#rail .day.pack').getBoundingClientRect();return Math.abs(c.left-(innerWidth-c.right))<=2&&c.left>30}));
  const wp=await pg.evaluate(async()=>{const c=$('#rail .day.pack');c.style.flexBasis='70%';dispatchEvent(new Event('resize'));await new Promise(r=>requestAnimationFrame(r));const w=[Math.round($('#radph img').getBoundingClientRect().width),Math.round(c.getBoundingClientRect().width)];c.style.flexBasis='';dispatchEvent(new Event('resize'));return w});
  {const a=await railTop(pg);await pg.evaluate(()=>railEnd(false));await pg.waitForFunction(()=>!PON);await pg.evaluate(()=>setSel(0));const e0=await railTop(pg);await toPack(pg);chk('Mit Foto: Kartenleiste springt nicht (gleiche Höhe wie bei der Etappe)',a===e0,[a,e0])}
  chk('Ändert sich die Kartenbreite, passt sich das Foto an',Math.abs(wp[0]-wp[1])<=1,wp);

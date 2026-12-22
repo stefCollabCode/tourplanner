@@ -66,6 +66,15 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await pg.evaluate(()=>{const r=$('#rail');dragStart(r.querySelector('.day[data-k="0"]'),10);dragMove(r.getBoundingClientRect().right+500);DR.to=11;dragEnd()});
  const ids2=await pg.evaluate(()=>cur().days.map(d=>d.id));
  chk('Ans Ende gezogen: vor der Rückreise',ids2[ids2.length-1]==='z'&&ids2[ids2.length-2]==='r1'&&ids2[0]==='a',ids2.slice(-3));
+ // 8.53: Auch die erste und die letzte Karte stehen mittig (vorher 18 px links/rechts statt ~43)
+ await load({...trip(iso(20),3),id:'km'});
+ const mid=()=>pg.evaluate(()=>{const b=$('#rail .day.on').getBoundingClientRect();return [Math.round(b.left),Math.round(innerWidth-b.right)]});
+ await pg.evaluate(()=>{$('#rail').scrollLeft=0});await pg.waitForFunction(()=>SEL===null&&!ZON&&$('#rail .day.start.on'));
+ {const m=await mid();chk('Erste Karte (Start) mittig',Math.abs(m[0]-m[1])<=2&&m[0]>30,m)}
+ await pg.waitForFunction(()=>Date.now()>LOCK);await pg.tap('.rnav.r');await pg.waitForFunction(()=>{const r=$('#rail');return ZON&&r.scrollLeft>=r.scrollWidth-r.clientWidth-2});
+ {const m=await mid();chk('Letzte Karte (Ziel) mittig',Math.abs(m[0]-m[1])<=2&&m[0]>30,m)}
+ await pg.waitForFunction(()=>Date.now()>LOCK);await pg.evaluate(()=>{const r=$('#rail'),c=r.querySelector('.day[data-k="1"]');r.scrollLeft=c.offsetLeft-(r.clientWidth-c.offsetWidth)/2});await pg.waitForFunction(()=>SEL===1);
+ {const m=await mid();chk('Etappe mittig wie bisher',Math.abs(m[0]-m[1])<=2,m)}
  // Breiter Bildschirm, kurze Tour: alles passt → keine Knöpfe
  await pg.setViewportSize({width:1600,height:900});await load({...trip(iso(20),1),id:'k1'});
  chk('Alles sichtbar: keine Knöpfe',!(await vis('.rnav.l'))&&!(await vis('.rnav.r')),await pg.evaluate(()=>{const r=$('#rail');return [r.scrollWidth,r.clientWidth]}));
