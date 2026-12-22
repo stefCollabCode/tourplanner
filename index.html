@@ -479,7 +479,9 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.55 „Schrift wie am iPhone“ · 22.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.56 „Entwürfe bleiben erhalten“ · 22.12.2026';
+/* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
+const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1235,7 +1237,7 @@ document.querySelectorAll('.modal>form').forEach(f=>{const m=f.parentElement,g=d
  m.addEventListener('click',e=>{if(e.target===m)sheetClose(m)})});
 /* Tag bearbeiten: Fokus auf die Überschrift statt ins erste Feld – sonst geht am Handy sofort die Tastatur auf */
 const openM=id=>{const m=document.getElementById(id);m.hidden=false;setTimeout(()=>{const f=['mDay','mDone','mPack','mPackT','mPackI'].includes(id)?m.querySelector('h3'):m.querySelector('input,select,textarea');if(f)f.focus({preventScroll:true})},30)};
-const closeM=id=>{document.getElementById(id).hidden=true;if(id==='mDay')draftDel();if(!editOpen())cloudSoon()};
+const closeM=id=>{document.getElementById(id).hidden=true;{const k=Object.keys(DRAFTM).find(k=>DRAFTM[k]===id);if(k)draftDel(k)}if(!editOpen())cloudSoon()};
 /* Bearbeitung offen? Dann keinen Abgleich einspielen, der die Daten darunter austauscht */
 const editOpen=()=>['mWiz','mDay'].some(id=>!document.getElementById(id).hidden);
 
@@ -1243,7 +1245,7 @@ const editOpen=()=>['mWiz','mDay'].some(id=>!document.getElementById(id).hidden)
 let W=null;
 function wizOpen(mode){const t=mode==='edit'?clone(cur()):newTrip();if(mode==='new')Object.assign(t,lastPrefs());W={mode,step:1,t,framed:mode==='edit'};$('#wTitle').textContent=mode==='edit'?'Reise bearbeiten':'Neue Reise';wizRender();openM('mWiz')}
 
-function wizRender(){const t=W.t;
+function wizRender(){const t=W.t;if(W.dirty)setTimeout(draftSoon,0);
  $('#wBack').style.visibility=W.step>1?'visible':'hidden';$('#wNext').style.display=W.step<3?'':'none';$('#wSave').className='btn'+(W.step===3?' primary':'');$('#wSave').textContent=W.mode==='new'?'Reise anlegen':'Speichern';
  const B=$('#wBody');
  if(W.step===1){const rides=t.days.filter(d=>d.type==='ride').length;
@@ -1319,20 +1321,42 @@ function wizSave(){wizRead();const t=W.t;if(W.step===1&&!t.name){toast('Bitte ei
 
 /* ---------- Tag bearbeiten ---------- */
 let D=null;
-/* 8.51: Entwurf im Tag-Blatt laufend auf dem Gerät sichern (DRAFTK). Beendet iOS die App im Hintergrund (z. B. beim Nachsehen in Booking),
-   öffnet sie beim nächsten Start dasselbe Blatt mit den Eingaben wieder. Gelöscht beim Schließen des Blatts (Speichern/Verwerfen), nach 7 Tagen,
-   beim Abmelden und wenn Reise oder Tag nicht mehr da sind. */
-const DRAFTK=LS+'-draft',DRAFTMAX=7*864e5;
-function draftDel(){clearTimeout(draftSoon.h);try{localStorage.removeItem(DRAFTK)}catch(e){}}
-function draftPut(){clearTimeout(draftSoon.h);const t=cur();if(!D||!D.dirty||!t||$('#mDay').hidden)return;try{dayRead()}catch(e){return}
- const de=document.getElementById('dDate');try{localStorage.setItem(DRAFTK,JSON.stringify({u:S.syncUser||'',trip:t.id,day:D.d.id,d:D.d,dt:de?de.value:'',at:Date.now()}))}catch(e){}}
+/* 8.51: Entwurf im Tag-Blatt laufend auf dem Gerät sichern. Beendet iOS die App im Hintergrund (z. B. beim Nachsehen in Booking),
+   öffnet sie beim nächsten Start dasselbe Blatt mit den Eingaben wieder. 8.56: ebenso „Neue Reise“/„Reise bearbeiten“ (wiz) und „Gefahrene Tour“ (gd).
+   Je Blatt ein Schlüssel (DRAFTK); geöffnet wird nur der jüngste Entwurf, ältere werden verworfen. Gelöscht beim Schließen des Blatts
+   (Speichern/Verwerfen), nach 7 Tagen, beim Abmelden, bei anderer Person und wenn Reise oder Tag nicht mehr da sind.
+   Andere Änderungen an der Reise bleiben: Solange ein Blatt offen ist, wird nicht abgeglichen, danach führt der Abgleich gegen die Basis zusammen. */
+/* DRAFTK, DRAFTM: siehe ganz oben (closeM braucht sie schon beim ersten Aufbau) */
+function draftDel(k){clearTimeout(draftSoon.h);for(const x of k?[k]:Object.keys(DRAFTK))try{localStorage.removeItem(DRAFTK[x])}catch(e){}}
+const draftSet=(k,o)=>{try{localStorage.setItem(DRAFTK[k],JSON.stringify(Object.assign({u:S.syncUser||'',at:Date.now()},o)))}catch(e){}};
+const shown=id=>!document.getElementById(id).hidden;
+const GDF=['gdKm','gdMin','gdUp','gdDn','gdLink'];
+function draftPut(){clearTimeout(draftSoon.h);const t=cur();
+ if(D&&D.dirty&&t&&shown('mDay')){try{dayRead()}catch(e){return}const de=document.getElementById('dDate');draftSet('day',{trip:t.id,day:D.d.id,d:D.d,dt:de?de.value:''})}
+ if(W&&W.dirty&&shown('mWiz')){try{wizRead()}catch(e){return}draftSet('wiz',{trip:W.mode==='edit'?W.t.id:'',w:{mode:W.mode,step:W.step,t:W.t,framed:!!W.framed,fkey:W.fkey||null,autoName:!!W.autoName}})}
+ if(GD&&GD.dirty&&t&&shown('mDone')){const v={};GDF.forEach(id=>{const e=document.getElementById(id);if(e)v[id]=e.value});draftSet('gd',{trip:t.id,day:GD.id,g:{who:GD.who,mode:GD.mode,at:GD.at||'',st:GD.st||''},v})}}
 function draftSoon(){clearTimeout(draftSoon.h);draftSoon.h=setTimeout(draftPut,400)}
-function draftRestore(){let x=null;try{x=JSON.parse(localStorage.getItem(DRAFTK)||'null')}catch(e){}if(!x)return;
- const t=pObj(x)&&S.trips.find(y=>y.id===x.trip),i=t?t.days.findIndex(d=>d.id===x.day):-1;
- if(!t||i<0||!pObj(x.d)||x.d.id!==x.day||(x.u||'')!==(S.syncUser||'')||!(Date.now()-x.at<DRAFTMAX)){draftDel();return}
- if(S.active!==t.id){S.active=t.id;render()}dayOpen(i);D.d=Object.assign(fixDay(x.d),{id:x.day});D.dirty=1;dayRender();
- const de=document.getElementById('dDate');if(de&&typeof x.dt==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.dt))de.value=x.dt;
- const tt=()=>toast('Nicht gespeicherte Eingaben an diesem Tag wiederhergestellt.',6000);document.getElementById('spl')?setTimeout(tt,3200):tt()}/* erst nach dem Startbild, sonst verdeckt */
+const draftTell=m=>{const tt=()=>toast(m,6000);document.getElementById('spl')?setTimeout(tt,3200):tt()};/* erst nach dem Startbild, sonst verdeckt */
+const sDay=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)?v:'';
+function draftRestore(){const L=[];for(const k of Object.keys(DRAFTK)){let x=null;try{x=JSON.parse(localStorage.getItem(DRAFTK[k])||'null')}catch(e){}
+  if(pObj(x)&&(x.u||'')===(S.syncUser||'')&&Date.now()-x.at<DRAFTMAX)L.push([k,x]);else draftDel(k)}
+ if(!L.length)return;L.sort((a,b)=>b[1].at-a[1].at);L.slice(1).forEach(([k])=>draftDel(k));const [k,x]=L[0];
+ const t=x.trip?S.trips.find(y=>y.id===x.trip):null,go=()=>{if(t&&S.active!==t.id){S.active=t.id;render()}};
+ try{
+ if(k==='day'){const i=t?t.days.findIndex(d=>d.id===x.day):-1;if(i<0||!pObj(x.d)||x.d.id!==x.day){draftDel(k);return}
+  go();dayOpen(i);D.d=Object.assign(fixDay(x.d),{id:x.day});D.dirty=1;dayRender();
+  const de=document.getElementById('dDate');if(de&&sDay(x.dt))de.value=x.dt;draftTell('Nicht gespeicherte Eingaben an diesem Tag wiederhergestellt.')}
+ else if(k==='wiz'){const w=x.w;if(!pObj(w)||!['new','edit'].includes(w.mode)||!pObj(w.t)||(w.mode==='edit'&&(!t||w.t.id!==t.id))){draftDel(k);return}
+  /* bereinigt wie Daten aus der Cloud; Hilfsfelder des Assistenten (Daten, automatische Tage) nur in gültiger Form */
+  const nt=fixTrip(w.t);for(const f of ['arrDate','first','endDate','restDate']){const v=sDay(w.t[f]);if(v)nt[f]=v;else delete nt[f]}
+  nt.days.forEach((d,j)=>{if(w.t.days[j]&&w.t.days[j]._auto)d._auto=1;else delete d._auto});
+  if(w.mode==='edit')go();W={mode:w.mode,step:Math.min(3,Math.max(1,Math.round(sNum(w.step)||1))),t:nt,framed:!!w.framed,fkey:typeof w.fkey==='string'?w.fkey:null,autoName:!!w.autoName,dirty:1};
+  $('#wTitle').textContent=w.mode==='edit'?'Reise bearbeiten':'Neue Reise';wizRender();openM('mWiz');draftTell(w.mode==='edit'?'Nicht gespeicherte Änderungen an der Reise wiederhergestellt.':'Nicht gespeicherte neue Reise wiederhergestellt.')}
+ else{const i=t?t.days.findIndex(d=>d.id===x.day):-1,g=x.g;if(i<0||t.days[i].type!=='ride'||!pObj(g)){draftDel(k);return}
+  go();gdOpen(i);if(g.who==='*'&&isOwnerT(t))GD.who='*';GD.mode=['hand','komoot'].includes(g.mode)?g.mode:null;GD.at=sTime(g.at)||'';GD.st=STK.includes(g.st)?g.st:'';GD.dirty=true;gdRender();
+  if(pObj(x.v))GDF.forEach(id=>{const e=document.getElementById(id);if(e&&typeof x.v[id]==='string')e.value=x.v[id].slice(0,300)});
+  draftTell('Nicht gespeicherte Eingaben zur gefahrenen Tour wiederhergestellt.')}
+ }catch(e){console.error(e);draftDel(k);['mDay','mWiz','mDone'].forEach(id=>{document.getElementById(id).hidden=true});D=W=GD=null}}
 function dayOpen(i){const t=cur();D={i,d:clone(t.days[i])};{const x=D.d.tix,k=meKey();if(USER&&x&&x.ich){if(!x[k])x[k]=x.ich;delete x.ich}}$('#dTitle').textContent=`${t.days[i].type==='ride'?'Etappe '+rideNo(t,i):dayName(t,i)} · ${dayLabel(t,i)}`;dayRender();{const n=t.days.length;$('#mDay [data-act=d-up]').disabled=i<=0;$('#mDay [data-act=d-down]').disabled=i>=n-1}openM('mDay')}
 function dayRender(){const t=cur(),d=D.d,a=d.acc,i=D.i,night=i<t.days.length-1;
  $('#dBody').innerHTML=`<div class="fgrid">${d.type==='travel'?tixHTML(t,d)+'<div class="fsec">Reisetag</div>':''}<div class="s4 place"><label class="f">Start<input id="dFrom" value="${esc(d.from)}"></label>
@@ -2171,7 +2195,7 @@ function figSave(){if(!USER||!FE)return;const i=$('#fNick');PROF[USER.id]={e:USE
 /* ---------- Ereignisse ---------- */
 /* Ungespeicherte Eingaben in Assistent und Tag-Fenster: beim Schließen nachfragen */
 const DIRTY_W=/^w-(add|del|up|down|import|gpx)$/,DIRTY_D=/^(c-(add|del|take)|d-rebook|addr-take|d-load|tx)$/;
-function markDirty(el){if(!el||!el.closest)return;if(GD&&el.closest('#mDone')&&el.id!=='gdAt')GD.dirty=true;if(W&&el.closest('#mWiz'))W.dirty=1;if(D&&el.closest('#mDay')){D.dirty=1;draftSoon()}if(PI&&el.closest('#mPackI'))PI.dirty=1}
+function markDirty(el){if(!el||!el.closest)return;if(GD&&el.closest('#mDone')&&el.id!=='gdAt'){GD.dirty=true;draftSoon()}if(W&&el.closest('#mWiz')){W.dirty=1;draftSoon()}if(D&&el.closest('#mDay')){D.dirty=1;draftSoon()}if(PI&&el.closest('#mPackI'))PI.dirty=1}
 document.addEventListener('input',e=>markDirty(e.target),true);document.addEventListener('change',e=>markDirty(e.target),true);
 /* Rückfrage bei ungespeicherten Änderungen: Speichern, Verwerfen oder weiter bearbeiten */
 let ASK=null;
@@ -2181,7 +2205,7 @@ function askSave(title){return new Promise(res=>{askEnd('back');const o=document
 function askEnd(v){const o=$('#mAsk');if(o)o.remove();CROP=null;const r=ASK;ASK=null;if(r)r(v)}
 async function wizCancel(){if(W&&W.dirty){const v=await askSave('Änderungen an der Reise speichern?');if(v==='save'){wizSave();return}if(v!=='drop')return}closeM('mWiz');W=null}
 async function dayCancel(){if(D&&D.dirty){const v=await askSave('Änderungen an diesem Tag speichern?');if(v==='save'){daySave();return}if(v!=='drop')return}closeM('mDay');D=null}
-function act(a,el){const t=cur();if(W&&DIRTY_W.test(a))W.dirty=1;if(D&&DIRTY_D.test(a)){D.dirty=1;setTimeout(draftSoon,0)}
+function act(a,el){const t=cur();if(W&&DIRTY_W.test(a)){W.dirty=1;setTimeout(draftSoon,0)}if(W&&W.dirty&&/^w-(next|back)$/.test(a))setTimeout(draftSoon,0);if(GD&&GD.dirty&&a==='gd-st')setTimeout(draftSoon,0);if(D&&DIRTY_D.test(a)){D.dirty=1;setTimeout(draftSoon,0)}
  if(/^(pack|pk-|pa-|pt-|pi-)/.test(a)&&packAct(a,el,t))return;
  switch(a){
  case 'new':wizOpen('new');break;case 'edit':if(t)wizOpen('edit');break;case 'done':{const i=+el.dataset.i,dt=t&&dayDate(t,i);if(dt&&dt>todayIso()&&!t.days[i].done){toast(`Hochladen geht erst ab dem Etappentag (${wdOf(dt).slice(0,2)} ${dShort(dt)}).`);break}gdOpen(i);break}case 'gd-cancel':gdCancel();break;case 'gd-who':GD.who=el.dataset.v;gdStInit();gdRender();break;case 'gd-st':GD.st=el.dataset.v==='auto'?'':el.dataset.v;gdStamp();break;case 'gd-komoot':GD.mode=GD.mode==='komoot'?null:'komoot';gdRender();if(GD.mode)$('#gdLink').focus();break;case 'gd-hand':GD.mode=GD.mode==='hand'?null:'hand';GD.dirty=false;gdRender();if(GD.mode)$('#gdKm').focus();break;case 'gd-save':gdHand();break;case 'gd-kload':gdKomoot();break;case 'gd-gpx':$('#fileDone').click();break;case 'gd-del':gdDel();break;case 'fin':finOpen();break;case 'fin-save':finSave();break;case 'fin-cancel':finCancel();break;case 'start':if(t){wizOpen('edit');setTimeout(()=>{const n=$('#wNotes');if(n){n.focus({preventScroll:true});n.scrollIntoView({block:'center'})}},60)}break;
