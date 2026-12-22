@@ -475,7 +475,7 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.53 „Erste und letzte Karte mittig“ · 22.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.54 „CSV-Import robuster“ · 22.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1973,17 +1973,69 @@ async function piCancel(){if(PI&&PI.dirty){piRead();const v=await askSave('Ände
 /* Vorlage als Datei sichern bzw. aus Datei laden (JSON der App oder CSV: Kategorie; Gegenstand; Gewicht (g); Anzahl; Gilt für; Gemeinsam) */
 function packExport(){const T=myT();if(!T)return;const b=new Blob([JSON.stringify({radpack:'packliste',v:1,items:T.items,bike:T.bike},null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='packliste.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function csvRows(s){const R=[];let row=[],f='',q=false;const d=(s.split('\n')[0].match(/;/g)||[]).length>=(s.split('\n')[0].match(/,/g)||[]).length?';':',';
- for(let i=0;i<s.length;i++){const ch=s[i];if(q){if(ch==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===d){row.push(f);f=''}else if(ch==='\n'){row.push(f);R.push(row);row=[];f=''}else if(ch!=='\r')f+=ch}
- if(f||row.length){row.push(f);R.push(row)}return R.filter(r=>r.some(x=>x.trim()))}
-function packParse(txt){let j=null;try{j=JSON.parse(txt)}catch(e){}if(j)return fixPackT(Array.isArray(j)?{items:j}:j);
- const R=csvRows(txt.replace(/^\uFEFF/,''));if(R.length<2)return null;const H=R[0].map(h=>h.trim().toLowerCase()),col=re=>H.findIndex(h=>re.test(h));
- const c=col(/kategor/),n=col(/gegenstand|name|was/),g=col(/gewicht/),a=col(/anzahl|menge/),m=col(/gilt|für|art/),s=col(/gemeinsam/);if(n<0)return null;
- return fixPackT({items:R.slice(1).map(r=>{const v=k=>k>=0?String(r[k]||'').trim():'',gt=v(g),mm=v(m).toLowerCase();const kg=/kg/i.test(gt+H[g]);let gw=kg?num(gt):gNum(gt);if(gw!=null&&kg)gw*=1000;
-  return {id:uid(),t:v(n),c:v(c),g:gw,n:v(a)||1,m:/camp/.test(mm)?'c':/unterk/.test(mm)?'u':'b',sh:/^(ja|x|1|yes)$/i.test(v(s))}})})}
-async function packImport(f){if(!USER)return;let txt='';try{txt=await f.text()}catch(e){}const d=packParse(txt);if(!d||!d.items.length){toast('Die Datei enthält keine Packliste.',5000);return}
- const T=myT();if(T&&T.items.length&&!confirm(`Deine Packliste (${T.items.length} Gegenstände) durch die aus der Datei (${d.items.length}) ersetzen?`))return;
- if(T){pKeepIds(T,d);if(d.bike==null&&T.bike)d.bike=T.bike;if(T.ta)d.ta=T.ta}tplSet(d);ptRender();packRender();packRefresh();toast(`Packliste geladen: ${d.items.length} Gegenstände.`)}
+/* CSV-Import (8.54): Trennzeichen ; Tab , | aus den ersten Zeilen erkannt (auch „sep=;“ von Excel), Kopfzeile darf tiefer stehen (Titelzeilen davor),
+   Spaltennamen mit Synonymen (Artikel, Stück, Stk., Menge …), Gewicht mit Einheit je Zelle („1.200 g“, „1,6 kg“), Summenzeilen übersprungen,
+   leere Kategorie erbt die vorige (verbundene Zellen). Tabellen wie Steffis Numbers-Liste: Namensspalte ohne Überschrift (Spalte mit dem meisten Text),
+   Abschnitte als Zeile nach einer Leerzeile (= Kategorie), einzelne Zeilen zwischen Leerzeilen (Gesamtgewicht …) übersprungen, „Hersteller“ an den Namen,
+   gleiche Zeilen doppelt = Anzahl 2. Mehrere Gewichtsspalten: die mit dem eigenen Spitznamen, sonst fragt packImport (opt.gi). */
+function csvRows(s,d){const R=[];let row=[],f='',q=false;
+ for(let i=0;i<s.length;i++){const ch=s[i];if(q){if(ch==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"'&&!f.trim())q=true;else if(ch===d){row.push(f);f=''}else if(ch==='\n'){row.push(f);R.push(row);row=[];f=''}else f+=ch}
+ if(f||row.length){row.push(f);R.push(row)}return R}
+const CSVK=[['t',/^(gegenst[aä]nde?|artikel|bezeichnung|name|was|sache|sachen|ausr[uü]stung|item|teil|ding)\b/],['g',/gewicht|weight|^gramm\b|^g$|^\(g\)$|^kg$|^\(kg\)$|^\[kg\]$/],
+ ['hs',/^(hersteller|marke|modell|brand)\b/],['sh',/gemeinsam|geteilt|^shared\b|^group\b/],['n',/anzahl|menge|st[uü]ck|stueck|^stk\b|^anz\b|^qty\b|quantity|^count\b|^pcs\b/],
+ ['m',/^(gilt|f[uü]r|fuer|art|typ|modus|wann|unterkunft\s*\/\s*camping)\b/],['c',/kategor|^gruppe\b|^bereich\b|^rubrik\b|^abschnitt\b|^category\b/]];
+function csvHead(r){const H=r.map(h=>String(h).trim().toLowerCase().replace(/\s+/g,' ')),o={g:[]};
+ H.forEach((h,i)=>{if(!h)return;for(const [k,re] of CSVK)if(re.test(h)){if(k==='g')o.g.push(i);else if(o[k]==null)o[k]=i;break}});return o.t==null&&!o.g.length?null:Object.assign(o,{H})}
+const csvCol=i=>(i>=26?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26);
+function packParse(txt){const r=packRead(txt);return r.d||null}
+function packRead(txt,opt){opt=opt||{};txt=String(txt||'').replace(/^\uFEFF/,'');let j=null;try{j=JSON.parse(txt)}catch(e){}
+ if(j&&typeof j==='object'){if(Array.isArray(j.trips)||Array.isArray(j.days))return {err:'Das ist eine Sicherung deiner Reisen, keine Packliste. Reisen lädst du unter Konto › Sicherung.'};const d=fixPackT(Array.isArray(j)?{items:j}:j);return d&&d.items.length?{d,info:{n:d.items.length}}:{err:'In der Datei steht keine Packliste.'}}
+ let s=txt.replace(/\r\n?/g,'\n'),dl=null;const sp=s.match(/^sep=(.)[^\n]*\n/i);if(sp){dl=sp[1];s=s.slice(sp[0].length)}
+ const S=s.split('\n').slice(0,40).join('\n');let best=null;
+ for(const d of dl?[dl]:[';','\t',',','|']){const R=csvRows(S,d);let f=null;for(let i=0;i<Math.min(R.length,15);i++){const h=csvHead(R[i]);if(!h)continue;const sc=(h.t!=null?10:0)+Object.keys(h).length-2+h.g.length;if(!f||sc>f.sc)f={d,i,sc};if(h.t!=null&&sc>11)break}if(f&&(!best||f.sc>best.sc))best=f}
+ const NOHEAD='In der Datei fehlt eine Spalte „Gegenstand“ (oder „Artikel“). So sieht die erste Zeile aus:\nKategorie;Gegenstand;Gewicht (g);Anzahl;Gilt für;Gemeinsam';if(!best)return {err:NOHEAD};
+ const R=csvRows(s,best.d),h=csvHead(R[best.i]),H=h.H,B=R.slice(best.i+1),raw=i=>String(R[best.i][i]??'').trim();
+ if(h.t==null){/* Namensspalte ohne Überschrift: die Spalte mit den meisten Texten (keine Zahlen, kein WAHR/FALSCH) */const used=new Set([h.g,h.hs,h.sh,h.n,h.m,h.c].flat().filter(x=>x!=null));let bi=-1,bn=1;
+  const W=Math.max(...B.map(r=>r.length),0);for(let c=0;c<W;c++){if(used.has(c))continue;const n=B.filter(r=>{const x=String(r[c]??'').trim();return x&&!/^-?[\d.,\s]+$/.test(x)&&!/^(wahr|falsch|true|false|ja|nein|x)$/i.test(x)}).length;if(n>bn){bn=n;bi=c}}
+  if(bi<0)return {err:NOHEAD};h.t=bi}
+ const me=(PROF[USER&&USER.id]||{}).n,ml=me&&String(me).toLowerCase(),nick=h.g.length>1&&ml?h.g.find(i=>H[i].includes(ml)):undefined;
+ const gi=h.g.includes(opt.gi)?opt.gi:nick??h.g[0],info={n:0,ng:0,sum:0,sec:[],gcol:gi!=null?'Spalte '+csvCol(gi)+(raw(gi)?` „${raw(gi)}“`:''):'',gmore:h.g.length>1,d:best.d};
+ if(h.g.length>1&&nick==null&&opt.gi==null)info.gask=h.g.map(i=>({i,col:csvCol(i),h:raw(i),n:B.filter(r=>wParse(r[i],/\bkg\b|\(kg\)/.test(H[i]))!=null).length}));
+ const kgH=gi!=null&&/\bkg\b|\(kg\)/.test(H[gi]),items=[],nm=r=>String((r||[])[h.t]??'').trim(),secs=h.c==null&&B.some(r=>!nm(r));let cat='',blank=false;
+ for(let k=0;k<B.length;k++){const r=B[k],v=c=>c!=null?String(r[c]??'').trim():'';let t=nm(r).replace(/\s+/g,' ');if(h.c!=null&&v(h.c))cat=v(h.c);if(!t){blank=true;continue}
+  const wasBlank=blank;blank=false;if(t.toLowerCase()===H[h.t])continue;if(/^(summe|zwischensumme|gesamt|gesamtgewicht|total|subtotal)\b/i.test(t)){info.sum++;continue}
+  if(secs&&wasBlank){if(nm(B[k+1])){cat=t;info.sec.push(t)}else{const bw=/^(fahrrad|rad|bike)$/i.test(t)?wParse(v(gi),kgH):null;if(bw>0&&bw<100000)info.bike=Math.round(bw/10)/100;else info.sum++}continue}
+  const hs=v(h.hs);if(hs&&!t.toLowerCase().includes(hs.toLowerCase()))t+=' '+hs;
+  const g=wParse(v(gi),kgH),mm=v(h.m).toLowerCase();
+  items.push({id:uid(),t,c:cat,g,n:v(h.n)||1,m:/camp|zelt/.test(mm)?'c':/unterk|hotel|pension|zimmer|herberge/.test(mm)?'u':'b',sh:/^(ja|j|x|1|yes|y|wahr|true|✓|✔|☑)$/i.test(v(h.sh))})}
+ /* Gleiche Zeile mehrfach (z. B. zwei Radhosen untereinander) = ein Gegenstand mit Anzahl */
+ const M=new Map(),L=[];for(const x of items){const key=[x.c,x.t.toLowerCase(),x.g,x.m,x.sh].join('|'),y=M.get(key);if(y){y.n=(sNum(y.n)||1)+(sNum(x.n)||1)}else{M.set(key,x);L.push(x)}}
+ const d=fixPackT({items:L});if(!d||!d.items.length)return {err:'Die Tabelle hat eine Kopfzeile, aber keine Gegenstände darunter.'};if(info.bike)d.bike=info.bike;info.n=d.items.length;info.ng=d.items.filter(x=>x.g==null).length;return {d,info}}
+/* Gewicht aus einer Zelle: Einheit in der Zelle gilt vor der Spalte („220 g“, „1,6 kg“, „ca. 1.200 g“); ohne Einheit Gramm, außer die Spalte heißt „… (kg)“ */
+function wParse(x,kgH){let t=String(x||'').replace(/^(ca\.?|~|≈|circa)\s*/i,'').trim();if(!t||/^[-–—?]+$/.test(t))return null;let kg=kgH;
+ const u=t.match(/\s*(kg|g|gr|gramm)\.?$/i);if(u){kg=u[1].toLowerCase()==='kg';t=t.slice(0,u.index).trim()}if(!/^-?[\d.,\s']+$/.test(t))return null;t=t.replace(/'/g,'');
+ if(!kg)return gNum(t);const n=num(t);return n==null?null:n*1000}
+/* Was für eine Datei ist das? Tabellen-Apps speichern als ZIP/Binär; Text kann UTF-8, UTF-16 (Excel „Unicode-Text“) oder Windows-1252/Mac Roman (ältere Excel-CSV) sein */
+const PK_HOW='\n\nSo geht’s: In Numbers die Tabelle öffnen › Ablage (am iPhone: ⋯) › Exportieren › CSV, dann die CSV-Datei hier laden. Erste Zeile: Kategorie;Gegenstand;Gewicht (g);Anzahl;Gilt für;Gemeinsam';
+function packText(buf,name){const b=new Uint8Array(buf),at=(...x)=>x.every((v,i)=>b[i]===v),ext=(String(name).match(/\.([a-z0-9]+)$/i)||[])[1]||'',e=ext.toLowerCase(),lat=()=>new TextDecoder('latin1').decode(b.subarray(0,Math.min(b.length,1<<20)));
+ if(e==='numbers')return {err:'Das ist eine Numbers-Datei. Die kann die App nicht direkt lesen.'+PK_HOW};
+ if(at(0x50,0x4B,3,4)){const l=lat();if(/Index\/|\.iwa|Metadata\/DocumentIdentifier/.test(l))return {err:'Das ist eine Numbers-Datei. Die kann die App nicht direkt lesen.'+PK_HOW};
+  if(/xl\/workbook|xl\/worksheets/.test(l)||e==='xlsx')return {err:'Das ist eine Excel-Datei. Die kann die App nicht direkt lesen.\n\nSo geht’s: In Excel Datei › Speichern unter › „CSV UTF-8“, dann die CSV-Datei hier laden.'};
+  if(/\.csv/i.test(l))return {err:'Das ist ein ZIP-Archiv mit mehreren Tabellen. Bitte erst entpacken (in „Dateien“ antippen) und dann die CSV-Datei der Packliste laden.'};
+  return {err:'Das ist ein ZIP-Archiv oder eine Datei einer anderen App. Die kann die App nicht lesen.'+PK_HOW}}
+ if(at(0xD0,0xCF,0x11,0xE0))return {err:'Das ist eine ältere Excel-Datei (.xls). Die kann die App nicht direkt lesen.\n\nSo geht’s: In Excel Datei › Speichern unter › „CSV UTF-8“, dann die CSV-Datei hier laden.'};
+ if(at(0x25,0x50,0x44,0x46))return {err:'Das ist eine PDF-Datei. Daraus kann die App keine Packliste lesen.'+PK_HOW};
+ if(at(0xFF,0xFE))return {t:new TextDecoder('utf-16le').decode(b.subarray(2))};if(at(0xFE,0xFF))return {t:new TextDecoder('utf-16be').decode(b.subarray(2))};
+ let t=null;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(x){const um=s=>(s.match(/[äöüÄÖÜß]/g)||[]).length,w=new TextDecoder('windows-1252').decode(b),m=new TextDecoder('macintosh').decode(b);t=um(m)>um(w)?m:w}
+ if(/\u0000/.test(t.slice(0,4000)))return {err:'Diese Datei kann die App nicht lesen.'+PK_HOW};return {t}}
+async function packImport(f){if(!USER)return;let buf=null;try{buf=await f.arrayBuffer()}catch(e){}if(!buf){alert('Die Datei ließ sich nicht öffnen.');return}
+ const x=packText(buf,f.name);let r=x.err?x:packRead(x.t);if(r.err){alert(r.err);return}
+ if(r.info&&r.info.gask){const A=r.info.gask,a=prompt('Die Datei hat mehrere Gewichtsspalten. Welche ist deine?\n\n'+A.map((c,k)=>`${k+1} = Spalte ${c.col}${c.h?` „${c.h}“`:''} (${c.n} Gewichte)`).join('\n')+'\n\nNummer eingeben:','1');if(a==null)return;
+  const c=A[(parseInt(a,10)||0)-1];if(!c){alert('Bitte eine Nummer von 1 bis '+A.length+' eingeben.');return}r=packRead(x.t,{gi:c.i});if(r.err){alert(r.err);return}}
+ const d=r.d,i=r.info||{};
+ const note=(i.gmore?`\n\nGewicht aus ${i.gcol}.`:'')+(i.sec&&i.sec.length?`\n${i.sec.length} Abschnitte als Kategorien (${i.sec.slice(0,3).join(', ')}${i.sec.length>3?' …':''}).`:'')+(i.bike?`\nFahrrad: ${nf(i.bike,1)} kg.`:'')+(i.sum?`\n${i.sum} Summenzeile${i.sum>1?'n':''} übersprungen.`:'')+(i.ng?`\n${i.ng} ohne Gewicht.`:'');
+ const T=myT();if(T&&T.items.length){if(!confirm(`Deine Packliste (${T.items.length} Gegenstände) durch die aus der Datei (${d.items.length}) ersetzen?`+note))return}else if((i.gmore||(i.sec&&i.sec.length))&&!confirm(`${d.items.length} Gegenstände laden?`+note))return;
+ if(T){pKeepIds(T,d);if(d.bike==null&&T.bike)d.bike=T.bike;if(T.ta)d.ta=T.ta}tplSet(d);ptRender();packRender();packRefresh();toast(`Packliste geladen: ${d.items.length} Gegenstände`+(i.ng?` (${i.ng} ohne Gewicht)`:'')+'.',5000)}
 /* Beim Ersetzen der Vorlage: gleichnamige Gegenstände, Varianten und Teile behalten ihre bisherige Kennung (Häkchen in den Reisen hängen daran) */
 function pKeepIds(o,d){const nk=s=>String(s).trim().toLowerCase(),take=(A,B)=>{const M=new Map();(A||[]).forEach(x=>{if(!M.has(nk(x.t)))M.set(nk(x.t),x)});const used=new Set();(B||[]).forEach(x=>{const y=M.get(nk(x.t));if(y&&!used.has(y.id)){used.add(y.id);x.id=y.id;if(x.v||y.v)take(y.v,x.v);if(x.p||y.p)take(y.p,x.p)}})};take(o.items,d.items)}
 /* Auswahl im Blatt: Variante (eigene Liste) bzw. welches Zelt in Zelt n mitkommt. Teile-Kennungen enthalten Platz und Zeltname:
