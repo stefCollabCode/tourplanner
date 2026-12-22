@@ -3,7 +3,7 @@
    8.49: Antwortet das Netz nicht binnen NETWAIT (hängendes Netz unterwegs), kommt die gespeicherte Fassung; die Antwort aus dem Netz
    wird trotzdem noch gespeichert, sobald sie kommt. War das Netz eben zu langsam (SLOW, 15 s), kommen die übrigen Dateien gleich aus dem Speicher. Ohne gespeicherte Fassung wird weiter auf das Netz gewartet.
    Fremde Dienste (Komoot, OpenStreetMap, Höhendaten, Supabase) werden nicht abgefangen. */
-const CACHE = 'planer-8.51', NETWAIT = 3000;
+const CACHE = 'planer-8.53', NETWAIT = 3000;
 let SLOW = 0; /* Zeitpunkt, zu dem das Netz zuletzt zu langsam war: kurz danach warten die übrigen Dateien nicht erneut 3 s */
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'supabase.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

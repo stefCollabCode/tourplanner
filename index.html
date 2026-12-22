@@ -44,6 +44,8 @@ main{max-width:1280px;margin:0 auto}
 .hint{margin:10px 0 0;font-size:13.5px;color:var(--mut);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .railw{position:relative}.rnav{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px -6px rgba(0,0,0,.35);display:grid;place-items:center;font-size:16px;font-weight:800;line-height:1;color:var(--ink);cursor:pointer}.rnav.l{left:6px}.rnav.r{right:6px}.rnav[hidden],.railw.dragging .rnav{display:none}
 .rail{position:relative;display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 18px 12px;scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
+/* 8.53: Platzhalter vorn und hinten, damit auch die erste (Packliste/Start) und die letzte Karte (Ziel) mittig einrasten; 30px = Rand 18 + Abstand 12. Ab 900 px Breite nicht (dort stehen mehrere Karten nebeneinander, kurze Touren sollen ohne Scrollen ganz sichtbar bleiben) */
+.rail::before,.rail::after{content:'';flex:0 0 calc((100% + 36px - min(86%,400px))/2 - 30px)}
 .rail::-webkit-scrollbar{display:none}
 .day{flex:0 0 86%;max-width:400px;scroll-snap-align:center;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px 18px 16px 22px;position:relative;overflow:hidden;transition:transform .35s,opacity .35s}
 .day::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
@@ -312,6 +314,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  section.blk{padding-left:0;padding-right:0}
  .top{padding-left:28px;padding-right:28px}
  .day{flex-basis:360px}
+ .rail::before,.rail::after{display:none}.radph{left:0}
 }
 /* Startbild (8.38): Logo wie auf der Anmeldeseite, liegt beim Öffnen über allem und blendet in den ersten Bildschirm über, sobald er gezeichnet ist (frühestens SPLMIN ms, spätestens SPLMAX ms nach dem Laden). Symbol (8.42: als SVG direkt im HTML, damit es nicht erst aus dem Netz nachkommt und ins Bild springt) genau in der Bildschirmmitte wie im iOS-Startbild (start/), Schriftzug darunter kommt dazu (8.40: erst nach dem Aufbau, Klasse go). splSafe blendet es nach 6 s auch dann aus, wenn das Skript ausfällt. */
 #spl{position:fixed;inset:0;z-index:2000;background:var(--paper);transition:opacity .8s ease;will-change:opacity;animation:splSafe 0s 6s forwards}@keyframes splSafe{to{visibility:hidden;pointer-events:none}}
@@ -330,7 +333,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 /* 8.35: Beim Wischen zwischen Packliste und Startkarte blenden Foto und Grat (samt Zeilen darunter) mit dem Finger ineinander über; --pf = Anteil Packliste (0…1, radBlend); 8.37: Überschrift/Zahl/Zeilen der Nachbarkarte, zu der gewischt wird, liegen in .rpk darüber (headBlend, --hg) und wechseln nacheinander (alt aus bis 60 %, neu ab 40 %), damit sich die Zahlen nicht wild überlagern; pmix = mittendrin oder Leiste schon da, Auswahl noch nicht */
 .rgraph{position:relative}.ridgebox{--pf:0}.ridgebox.pon{--pf:1}.ridgebox .rwrap,.ridgebox .legend{opacity:calc(1 - var(--pf))}.rhead{position:relative;--hg:0;--ko:clamp(0,1 - var(--hg)/.6,1);--ki:clamp(0,(var(--hg) - .4)/.6,1)}.rhead>.rbase{opacity:var(--ko)}.rpk{position:absolute;inset:0 0 auto 0;pointer-events:none;visibility:hidden;opacity:var(--ki)}.ridgebox.hmix .rpk{visibility:visible}.ridgebox.pon:not(.pmix) .rwrap,.ridgebox.pon:not(.pmix) .legend{visibility:hidden}
 .radph{visibility:hidden;pointer-events:none;opacity:var(--pf);position:absolute;left:0;top:calc(-1*var(--radt,0px));bottom:0;z-index:2}.ridgebox.pon .radph,.ridgebox.pmix .radph{visibility:visible}.ridgebox.pon .radph{pointer-events:auto}
-.radph{width:var(--radw,100%);max-width:100%}.radimg,.radadd{display:flex;width:100%;height:100%;border-radius:var(--r);align-items:center;justify-content:center;cursor:pointer;font:inherit}
+.radph{width:var(--radw,100%);max-width:100%;left:calc((100% - min(var(--radw,100%),100%))/2)}/* 8.53: mittig über der Packlistenkarte */.radimg,.radadd{display:flex;width:100%;height:100%;border-radius:var(--r);align-items:center;justify-content:center;cursor:pointer;font:inherit}
 .radimg{border:0;padding:0;background:none}.radimg img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:var(--r)}
 .radadd{flex-direction:column;gap:10px;border:1.5px solid var(--line);background:var(--glass);color:var(--mut);font-weight:700;font-size:15px}.radadd.busy{cursor:default}
 .radcrop{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:var(--r);background:var(--paper2);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.cropimg{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}.ask.crop .askb{width:min(440px,100%)}#cropZ{width:100%;accent-color:var(--ink)}@media (hover:none) and (pointer:coarse){#cropZ{display:none}}.radfx{display:flex;gap:2px;padding:2px 0 4px;margin:0 -6px}.radfx button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px;border:2px solid transparent;border-radius:9px;background:none;color:var(--mut);font:inherit;font-size:10.5px;letter-spacing:-.3px;white-space:nowrap;cursor:pointer}.radfx button canvas{width:0;min-width:100%;height:38px;object-fit:cover;border-radius:6px;display:block}.radfx button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:600}
@@ -371,7 +374,7 @@ details.pk-cat>summary span{flex:1}details.pk-cat>summary small{color:var(--mut)
 details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:0}
 .pi-v{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--card2)}.pi-v .pi-vh{display:flex;gap:8px;align-items:end}.pi-v .pi-vh label{flex:1}
 .pi-p{display:flex;gap:6px;align-items:center;margin-top:6px}.pi-p input{flex:1;min-width:0;height:42px;box-sizing:border-box;padding:8px 11px;border:1px solid var(--fbd);border-radius:10px;background:var(--field);color:var(--ink);font:inherit;font-size:16px}.pi-p input.g{flex:0 0 74px}.pi-sum{font-size:12.5px;color:var(--mut);font-weight:700;margin:8px 2px 0}
-@media print{.rnav{display:none!important}.rwrap{overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}#ridge{width:100%!important}.tabs,.top .round,.addtodo,.actgrid,#topo,.acts{display:none}body{padding:0}.rail{flex-wrap:wrap;overflow:visible}.day{flex:1 1 300px;transform:none!important;opacity:1!important;break-inside:avoid}}
+@media print{.rnav{display:none!important}.rwrap{overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}#ridge{width:100%!important}.tabs,.top .round,.addtodo,.actgrid,#topo,.acts{display:none}body{padding:0}.rail{flex-wrap:wrap;overflow:visible}.rail::before,.rail::after{display:none}.day{flex:1 1 300px;transform:none!important;opacity:1!important;break-inside:avoid}}
 /* 8.36 Apple HIG: Tippflächen mind. 44 pt (unsichtbar vergrößert, wo die Optik bleiben soll), Text mind. 11 pt, Hinweistext mit genug Kontrast */
 .rnav::after,.btn.sm::after,.trow .more::after,.round::after{content:"";position:absolute}
 .tsel{padding-top:10px;padding-bottom:10px;margin-top:-10px;margin-bottom:-10px}
@@ -473,7 +476,7 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.51 „Entwurf im Tag bleibt erhalten“ · 22.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.53 „Erste und letzte Karte mittig“ · 22.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
