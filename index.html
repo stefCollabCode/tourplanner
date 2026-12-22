@@ -319,6 +319,8 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  .top{padding-left:28px;padding-right:28px}
  .day{flex-basis:360px}
  .rail::before,.rail::after{display:none}
+ /* 8.62: Karten rasten links an der Inhaltskante ein (dort stehen Kopf und Foto), nicht in der Mitte; Platzhalter hinten, damit auch die letzten Karten dorthin kommen (Karte 360 + Abstand 12) */
+ .day{scroll-snap-align:start}.rail::after{display:block;content:'';flex:0 0 calc(100% - 372px)}.rail.fit::after{display:none}/* passen alle Karten ins Fenster, kein Platzhalter (kurze Touren ohne Scrollen, wie bisher) */
  /* 8.59: Foto links über der Packlistenkarte, so breit wie sie, 16:9, unten bündig (8.53 hatte es versehentlich auch hier mittig gesetzt) */
  .ridgebox .radph{left:0;top:auto;aspect-ratio:16/9;max-height:calc(100% + var(--radt,0px))}
  /* 8.60: Profil (angemeldet) rechts neben dem Foto statt darunter, immer sichtbar – bei Packliste, Start und Etappe an derselben Stelle (Wunsch der Nutzerin); das Foto blendet wie bisher nur bei der Packliste ein */
@@ -486,7 +488,7 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.61 „Foto am Mac gleich beim Öffnen“ · 22.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.62 „Karten am Mac rasten links ein“ · 22.12.2026';
 /* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
 const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;
@@ -725,7 +727,7 @@ const movedTxt=n=>`${n} gebuchte bzw. angefragte ${n===1?'Nacht hat':'Nächte ha
 let DR=null,NOCLICK=0,LP=null;
 /* Kartenleiste direkt zur Karte i springen (ohne Animation), Karte aktiv setzen und kurz hervorheben */
 function jumpTo(i){const rail=$('#rail'),c=rail&&rail.querySelector(`.day[data-i="${i}"]`);if(!c)return;LOCK=Date.now()+800;
- rail.scrollLeft=c.offsetLeft-(rail.clientWidth-c.clientWidth)/2;const b=rail.getBoundingClientRect(),top=document.querySelector('.top'),hb=top?top.getBoundingClientRect().bottom:0;
+ rail.scrollLeft=railX(rail,c);const b=rail.getBoundingClientRect(),top=document.querySelector('.top'),hb=top?top.getBoundingClientRect().bottom:0;
  if(b.top<hb||b.bottom>innerHeight)scrollBy({top:b.top-hb-8,behavior:'instant'});
  rail.querySelectorAll('.day').forEach(x=>x.classList.toggle('on',x===c));c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1300)}
 function dragStart(card,x){const rail=$('#rail');if(!rail)return;DR={card,rail,from:+card.dataset.i,to:+card.dataset.k,x0:x,sl0:rail.scrollLeft,x};card.classList.add('drag');rail.classList.add('dragging');rail.parentElement.classList.add('dragging');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
@@ -1174,20 +1176,23 @@ radFit();ridgeSync();if(!$('#rail')){markOn();return}
  const rail=$('#rail');const pick=()=>{if(Date.now()<LOCK)return;const best=railPick(rail);
   if(!best)return;rail.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===best));const k=+best.dataset.k,nk=k>=0?k:null,z=k===-2,pk=k===-3;if(nk!==SEL||z!==ZON||pk!==PON){ZON=z;PON=pk;setSel(nk)}};
  rail.addEventListener('scroll',()=>{railNav();if(!radBlend.f)radBlend.f=requestAnimationFrame(()=>{radBlend.f=0;radBlend();headBlend()});clearTimeout(pick.h);pick.h=setTimeout(pick,90)},{passive:true});
- const sc=SEL!=null?rail.querySelector(`.day[data-k="${SEL}"]`):ZON?rail.querySelector('.day.ziel'):PON?rail.querySelector('.day.pack'):rail.querySelector('.day.start');if(sc)rail.scrollLeft=sc.offsetLeft-(rail.clientWidth-sc.clientWidth)/2;markOn();
- /* 8.61: Steht die Leiste ganz links (am Mac passt die Startkarte nicht in die Mitte), ist die Packliste die aktive Karte (railPick) – dann auch ihren Kopf und das Foto zeigen, nicht nur den Rahmen */
- if(!PON&&!ZON&&SEL==null&&rail.querySelector('.day.on.pack')){PON=true;setSel(null)}
+ /* 8.62: Am Mac öffnet eine Reise (einmal je Reise) mit der Packliste links an der Kante, damit das Foto gleich da ist (Wunsch der Nutzerin); am iPhone wie bisher die Startkarte in der Mitte */
+ if(railWide()&&rail.querySelector('.day.pack')&&PONINIT!==t.id){PONINIT=t.id;if(SEL==null&&!ZON&&!PON){PON=true;setSel(null)}}
+ const sc=SEL!=null?rail.querySelector(`.day[data-k="${SEL}"]`):ZON?rail.querySelector('.day.ziel'):PON?rail.querySelector('.day.pack'):rail.querySelector('.day.start');if(sc)rail.scrollLeft=railX(rail,sc);markOn();
  railNav();radBlend();headBlend.k=null;headBlend()}
 /* Knöpfe « » am Rand der Kartenleiste: nur sichtbar, wenn es in diese Richtung noch Karten gibt */
-function railNav(){const r=$('#rail');if(!r)return;const w=r.parentElement,m=r.scrollWidth-r.clientWidth;w.querySelector('.rnav.l').hidden=r.scrollLeft<=railS(r)+2;w.querySelector('.rnav.r').hidden=m<=2||r.scrollLeft>=m-2}
+function railNav(){const r=$('#rail');if(!r)return;{const L=r.querySelector('.day:last-of-type'),pl=parseFloat(getComputedStyle(r).paddingLeft)||0;r.classList.toggle('fit',!!L&&railWide()&&L.offsetLeft+L.offsetWidth<=r.clientWidth-pl+1)}const w=r.parentElement,m=r.scrollWidth-r.clientWidth;w.querySelector('.rnav.l').hidden=r.scrollLeft<=railS(r)+2;w.querySelector('.rnav.r').hidden=m<=2||r.scrollLeft>=m-2}
 /* Scroll-Stelle, an der die Startkarte in der Mitte steht (davor liegt nur noch die Packliste) */
-const railS=r=>{const s=r.querySelector('.day.start');return s?Math.max(0,s.offsetLeft-(r.clientWidth-s.offsetWidth)/2):0};
+const railS=r=>{const s=r.querySelector('.day.start');return s?Math.max(0,railX(r,s)):0};
 function railEnd(z){const r=$('#rail');if(!r)return;const c=z?r.querySelector('.day.ziel'):r.querySelector('.day.start');LOCK=Date.now()+1500;ZON=z;PON=false;setSel(null);r.querySelectorAll('.day').forEach(x=>x.classList.toggle('on',x===c));r.scrollTo({left:z?r.scrollWidth:railS(r),behavior:SMB()});const w=$('#rwrap');if(w)w.scrollTo({left:z?w.scrollWidth:0,behavior:SMB()})}
 /* Unterwegs: beim Öffnen einer Reise (einmal je Reise und Tag) die heutige Etappe zeigen, an Ruhe-/Reisetagen die nächste */
-let TODAYK='';
+let TODAYK='',PONINIT='';
 function todayK(t){const td=todayIso(),n=t.days.length;if(!t.start||!n||td<dayDate(t,0)||td>dayDate(t,n-1))return null;const k=rideList(t).findIndex(r=>dayDate(t,r.i)>=td);return k>=0?k:null}
 /* Aktive Karte: am Anfang der Leiste die erste (z. B. Anreise), sonst die nächst der Mitte */
-function railPick(r){const C=[...r.querySelectorAll('.day')];if(!C.length)return null;if(r.scrollLeft<=2)return C[0];if(r.scrollLeft>=r.scrollWidth-r.clientWidth-2)return C[C.length-1];const mid=r.scrollLeft+r.clientWidth/2;let best=null,bd=1e9;C.forEach(c=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=c}});return best}
+/* 8.62: Wo eine Karte „an ihrer Stelle“ steht: am iPhone (unter 900 px) in der Mitte der Leiste, ab 900 px links an der Inhaltskante (unter Kopf und Foto). Eine Regel für Einrasten, aktive Karte, Rahmen, Kopf und Überblenden */
+const railWide=()=>matchMedia('(min-width:900px)').matches;
+function railX(r,c){return railWide()?c.offsetLeft-(parseFloat(getComputedStyle(r).paddingLeft)||0):c.offsetLeft-(r.clientWidth-c.offsetWidth)/2}
+function railPick(r){const C=[...r.querySelectorAll('.day')];if(!C.length)return null;if(r.scrollLeft<=2)return C[0];if(r.scrollLeft>=r.scrollWidth-r.clientWidth-2)return C[C.length-1];let best=null,bd=1e9;C.forEach(c=>{const d=Math.abs(railX(r,c)-r.scrollLeft);if(d<bd){bd=d;best=c}});return best}
 function markOn(){const r=$('#rail');if(!r)return;const k=SEL==null?null:SEL;let tgt=k!=null?r.querySelector(`.day[data-k="${k}"]`):ZON?r.querySelector('.day.ziel'):PON?r.querySelector('.day.pack'):null;
  if(!tgt)tgt=railPick(r);
  r.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===tgt))}
@@ -1817,7 +1822,7 @@ const headHTML=o=>`<p class="lbl">${o.lbl}</p><div class="readout"><div class="b
    Gleicher Inhalt (z. B. Start ↔ Ruhetag) → keine Überblendung; Mitte schon jenseits der Nachbarkarte (Sprung mit « ») oder Verschieben → fest. */
 function headBlend(){const b=$('#tour'),h=b&&b.querySelector('.rhead'),rp=$('#rPk'),r=$('#rail'),t=cur();if(!h||!rp||!t)return;let g=0,nb=null;
  if(r&&!r.classList.contains('dragging')){const C=[...r.querySelectorAll('.day')],c=r.querySelector('.day.on')||railPick(r),i=C.indexOf(c),m=r.scrollWidth-r.clientWidth,
-   sp=x=>Math.min(m,Math.max(0,x.offsetLeft-(r.clientWidth-x.offsetWidth)/2));
+   sp=x=>Math.min(m,Math.max(0,railX(r,x)));
   if(i>=0){const s0=sp(c),d=r.scrollLeft-s0,n=C[i+(d>0?1:-1)];if(n&&Math.abs(d)>.5){const s1=sp(n);const q=d/(s1-s0);if(Math.abs(s1-s0)>1&&q<=1.05){g=Math.min(1,Math.max(0,q));nb=n}}}}
  if(nb){const k=+nb.dataset.k;if(headBlend.k!==k){headBlend.k=k;headBlend.h=headHTML(readFor(t,k));rp.innerHTML=headBlend.h}
   const own=headHTML({lbl:$('#rLbl').innerHTML,big:$('#rKm').innerHTML,side:$('#rSide').innerHTML});if(rp.innerHTML===own)g=0}
@@ -1844,7 +1849,7 @@ function radFit(){document.documentElement.style.setProperty('--vw',document.doc
  const g=$('#tour .rgraph'),k=$('#rKm');if(b&&g&&k&&g.offsetHeight){const d=Math.round(g.getBoundingClientRect().top-k.getBoundingClientRect().bottom-12);b.style.setProperty('--radt',Math.max(0,d)+'px')}radBlend()}
 /* 8.35: Überblendung Foto ↔ Grat folgt der Kartenleiste: Packliste in der Mitte = 1, Startkarte (oder weiter rechts) = 0; ohne Leiste fest nach PON */
 function radBlend(){const b=$('#tour');if(!b||!$('#radph'))return;const r=$('#rail'),p=r&&r.querySelector('.day.pack');let f=PON&&SEL==null?1:0;
- if(p&&r.querySelector('.day.start')){const s=railS(r),p0=Math.max(0,p.offsetLeft-(r.clientWidth-p.offsetWidth)/2);if(s>p0+1)f=Math.min(1,Math.max(0,(s-r.scrollLeft)/(s-p0)));if(f>.98)f=1;if(f<.02)f=0}
+ if(p&&r.querySelector('.day.start')){const s=railS(r),p0=Math.max(0,railX(r,p));if(s>p0+1)f=Math.min(1,Math.max(0,(s-r.scrollLeft)/(s-p0)));if(f>.98)f=1;if(f<.02)f=0}
  b.style.setProperty('--pf',f.toFixed(3));b.classList.toggle('pmix',f>0&&f<1||(f===1)!==b.classList.contains('pon'))}
 addEventListener('resize',()=>radFit());
 const radUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
@@ -2264,7 +2269,7 @@ function act(a,el){const t=cur();if(W&&DIRTY_W.test(a)){W.dirty=1;setTimeout(dra
  case 'acct':authOpen();break;case 'a-cancel':closeM('mAuth');break;case 'a-mode':authRender(el.dataset.mode);break;case 'a-go':authGo(el.dataset.mode);break;case 'a-resend':authResend();break;
  case 'a-sync':cloudNow(true);break;case 'a-out':cloudLogout();break;
  case 'm-cancel':closeM('mMem');break;case 'm-add':memAdd();break;case 'm-del':memDel(el.dataset.email);break;case 'm-leave':closeM('mMem');delTrip(t);break;case 'm-share':memShare(el.dataset.email);break;}}
-document.addEventListener('click',e=>{const g=e.target.closest('#ridge [data-rk],#route [data-rk]');if(g){const k=+g.dataset.rk;if(g.closest('#route')&&MAPSEL!==k){MAPSEL=k;mapHi(k);return}const c=document.querySelector(`#rail .day[data-k="${k}"]`);if(g.closest('#route'))scrollTo({top:0,behavior:SMB()});LOCK=Date.now()+900;setSel(k);if(c){const r=$('#rail');r.scrollTo({left:c.offsetLeft-(r.clientWidth-c.clientWidth)/2,behavior:SMB()})}markOn();return}
+document.addEventListener('click',e=>{const g=e.target.closest('#ridge [data-rk],#route [data-rk]');if(g){const k=+g.dataset.rk;if(g.closest('#route')&&MAPSEL!==k){MAPSEL=k;mapHi(k);return}const c=document.querySelector(`#rail .day[data-k="${k}"]`);if(g.closest('#route'))scrollTo({top:0,behavior:SMB()});LOCK=Date.now()+900;setSel(k);if(c){const r=$('#rail');r.scrollTo({left:railX(r,c),behavior:SMB()})}markOn();return}
  const tp=e.target.closest('.tabs a[data-pg]');if(tp){e.preventDefault();pgOpen(tp.dataset.pg);return}
  const tb=e.target.closest('.tabs a[data-go]');if(tb){e.preventDefault();if(PG)pgOpen(null);TABCUR=tb.dataset.go;tabMark();const sec=document.getElementById(tb.dataset.go);if(sec)scrollTo({top:tb.dataset.go==='tour'?0:sec.getBoundingClientRect().top+scrollY-70,behavior:SMB()});return}
  const el=e.target.closest('[data-act]');if(!el)return;if(el.tagName==='A')return;if(e.target.closest('a')&&el.classList.contains('day'))return;

@@ -1,4 +1,5 @@
 /* Radpack-Test: breit – Aufruf: node tests/breit.test.js (Playwright + Chromium nötig)
+   8.62: ab 900 px rasten Karten links an der Inhaltskante ein (railX), Rahmen/Kopf gleich, auch letzte Karten.
    8.61: beim Öffnen am Mac (Leiste ganz links) gleich Packliste mit Foto, nicht nur der Rahmen.
    8.60: Profil ab 900 px (angemeldet) rechts neben dem Foto, immer sichtbar, springt nicht.
    8.59 Mac-Ansicht (ab 900 px): Radfoto links über der Packlistenkarte, so breit wie sie, 16:9, unten bündig;
@@ -54,13 +55,23 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
   chk('Mac: Kartenleiste über die ganze Fensterbreite',r.l===0&&r.w===1663,r);
   chk('Mac: erste Karte bündig mit dem Inhalt (große Zahl)',Math.abs(c.l-k.l)<=1,[c.l,k.l])}
  {const s=await pg.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);chk('Mac: Seite scrollt nicht waagerecht',s[0]<=s[1],s)}
- {const a=(await box(pg,'#rail')).t;await pg.evaluate(()=>railEnd(false));await pg.waitForFunction(()=>!PON);const s0=(await box(pg,'#rail')).t;await pg.evaluate(()=>setSel(2));const e=(await box(pg,'#rail')).t;
+ {const a=(await box(pg,'#rail')).t;await pg.evaluate(()=>railEnd(false));await pg.waitForFunction(()=>!PON);const s0=(await box(pg,'#rail')).t;await pg.waitForFunction(()=>Date.now()>LOCK);await pg.evaluate(()=>{const r=$('#rail');r.scrollTo({left:railX(r,r.querySelector('.day[data-k="2"]')),behavior:'instant'})});await pg.waitForFunction(()=>SEL===2&&!$('#tour').classList.contains('pmix'));const e=(await box(pg,'#rail')).t;
   chk('Mac: Kartenleiste bei Packliste, Start und Etappe auf gleicher Höhe',a===s0&&s0===e,[a,s0,e]);
   const pr1=await box(pg,'#rwrap');chk('Mac (8.60): Profil springt nicht (Packliste und Etappe gleiche Lage und Größe)',JSON.stringify(pr0)===JSON.stringify(pr1),[pr0,pr1]);
   chk('Mac (8.60): bei der Etappe ist das Foto ausgeblendet',await pg.evaluate(()=>getComputedStyle($('#radph')).visibility==='hidden'));
   await pg.evaluate(()=>{PON=true;setSel(null);const t=$('#tour');t.classList.add('pmix');t.style.setProperty('--pf','.5')});const pm=await box(pg,'#rwrap');
   chk('Mac (8.60): beim Wischen bleibt das Profil voll sichtbar an seiner Stelle',JSON.stringify(pm)===JSON.stringify(pr0)&&await pg.evaluate(()=>+getComputedStyle($('#rwrap')).opacity===1),[pm,pr0]);
   await pg.evaluate(()=>{const t=$('#tour');t.classList.remove('pmix');t.style.removeProperty('--pf');railEnd(false)});await pg.waitForFunction(()=>!PON)}
+ /* 8.62: Karten rasten links an der Inhaltskante ein; Rahmen, Kopf und aktive Karte meinen immer dieselbe Karte, auch die letzten */
+ {const go=tg=>pg.waitForFunction(()=>Date.now()>LOCK).then(()=>pg.evaluate(async tg=>{await new Promise(f=>setTimeout(f,600));const r=$('#rail'),c=tg==='start'?r.querySelector('.day.start'):tg==='ziel'?r.querySelector('.day.ziel'):r.querySelector(`.day[data-k="${tg}"]`);r.scrollTo({left:railX(r,c),behavior:'instant'});
+   const t0=Date.now();while(Date.now()-t0<3000){await new Promise(f=>setTimeout(f,100));const on=r.querySelector('.day.on');if(on===c&&(tg==='start'?SEL==null&&!PON&&!ZON:tg==='ziel'?ZON:SEL===+tg))break}
+   const on=r.querySelector('.day.on');return {same:on===c,left:Math.round(c.getBoundingClientRect().left),km:Math.round($('#rKm').getBoundingClientRect().left),lbl:$("#rLbl").textContent,SEL,ZON,PON}},tg));
+  let x=await go('start');chk('Mac (8.62): Startkarte rastet links an der Kante von Kopf/Foto ein, Rahmen und Kopf „Gesamte Tour“',x.same&&Math.abs(x.left-x.km)<=1&&/^Gesamte Tour$/.test(x.lbl)&&x.SEL==null&&!x.PON,x);
+  x=await go('1');chk('Mac (8.62): Etappe 2 links, Rahmen und Kopf „Etappe 2“',x.same&&Math.abs(x.left-x.km)<=1&&/^Etappe 2/.test(x.lbl)&&x.SEL===1,x);
+  x=await go('6');chk('Mac (8.62): letzte Etappe kommt auch ganz nach links',x.same&&Math.abs(x.left-x.km)<=1&&/^Etappe 7/.test(x.lbl),x);
+  x=await go('ziel');chk('Mac (8.62): Zielkarte kommt ganz nach links, Kopf passt',x.same&&Math.abs(x.left-x.km)<=1&&x.ZON,x);
+  await pg.evaluate(()=>railEnd(false));await pg.waitForFunction(()=>Math.abs($("#rail").scrollLeft-railS($("#rail")))<1,null,{timeout:5000});
+  x=await pg.evaluate(()=>({l:Math.round($('#rail .day.start').getBoundingClientRect().left),k:Math.round($('#rKm').getBoundingClientRect().left)}));chk('Mac (8.62): « bringt die Startkarte an die Kante',Math.abs(x.l-x.k)<=1,x)}
  /* Fenster verkleinern: unter 900 px wieder wie am iPhone (Profil 250) */
  await pg.setViewportSize({width:700,height:900});await pg.waitForFunction(()=>/ 250$/.test($('#ridge').getAttribute('viewBox')),null,{timeout:5000}).catch(()=>{});
  chk('Fenster unter 900 px: Profil wieder in alter Höhe (250), unter dem Foto statt daneben',await pg.evaluate(()=>parseFloat(getComputedStyle($('#rwrap')).marginLeft)===0));
@@ -85,6 +96,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
   chk('iPhone: Profil wie bisher (viewBox-Höhe 250)',/ 250$/.test(v),v);
   chk('iPhone: Foto wie bisher mittig über der Karte, so breit wie sie',Math.abs(f.l-c.l)<=1&&Math.abs(f.w-c.w)<=1&&Math.abs(c.l-(390-c.r))<=2,[f,c]);
   chk('iPhone: Profil 354 × 89 wie in 8.56',r.w===354&&r.h===89,r);
+  {const x=await pg.evaluate(async()=>{const r=$('#rail'),c=r.querySelector('.day[data-k="1"]');r.scrollTo({left:railX(r,c),behavior:'instant'});await new Promise(f=>setTimeout(f,400));const b=c.getBoundingClientRect();return {mid:Math.round(b.left+b.width/2),on:r.querySelector('.day.on')===c,SEL}});chk('iPhone: Karten rasten weiter in der Mitte ein (8.62 unverändert)',Math.abs(x.mid-195)<=1&&x.on&&x.SEL===1,x)}
   chk('iPhone: Kartenleiste wie bisher (ganze Breite, ab 0)',(await box(pg,'#rail')).l===0&&(await box(pg,'#rail')).w===390)}
  await pg.context().close();
  chk('Keine Skriptfehler',errs.length===0,errs);
