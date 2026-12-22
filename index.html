@@ -357,7 +357,7 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 .pk-who.me{background:var(--ink);color:var(--on-ink)}.pk-who.none{background:none;border:1.5px dashed var(--acc-tx);color:var(--acc-tx)}.pk-who .fig{width:20px;height:20px}
 .pk-hint{font-size:12.5px;color:var(--mut);margin:8px 2px 0;line-height:1.4}
 .pk-mode{margin:10px 0 4px}.pk-mode button{font-size:13.5px;padding:7px 0}
-/* Packliste: feste Höhe, damit das Blatt beim Wechsel Meine/Gemeinsam/Andere nicht springt */
+/* Packliste: feste Höhe, damit das Blatt beim Wechsel Meine/Gemeinsam nicht springt */
 #mPack>form{height:92vh}@media(max-width:640px){#mPack>form{height:calc(100vh - var(--safet) - 14px);height:calc(100dvh - var(--safet) - 14px)}}
 .pk-hint .lnk{border:0;background:none;font:inherit;font-weight:700;color:var(--acc-tx);font-size:13.5px;cursor:pointer;padding:4px}
 .pk-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
@@ -365,7 +365,6 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
 .pk-empty{text-align:center;padding:18px 6px 4px}.pk-empty p{color:var(--mut);font-size:14.5px;margin:0 0 16px;line-height:1.45}.pk-empty p b{color:var(--ink)}.pk-empty .btn{display:flex;justify-content:center;width:100%;margin-top:8px}
 .pk-bal{list-style:none;margin:0;padding:10px 12px;background:var(--card2);border:1px solid var(--line);border-radius:14px}.pk-bal li{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:14px}
 .pk-nm{width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pk-bb{flex:1;height:10px;background:var(--paper2);border-radius:5px;position:relative;overflow:hidden}.pk-bb i{position:absolute;left:0;top:0;bottom:0;background:var(--ok);opacity:.45;border-radius:5px}.pk-bb i.s{opacity:1}
-.pk-ppl{list-style:none;margin:12px 0 0;padding:0}.pk-ppl li{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--card2)}.pk-ppl span{flex:1;min-width:0}.pk-ppl small{display:block;color:var(--mut);font-size:12.5px;margin-top:3px;overflow-wrap:anywhere}
 details.pk-cat{margin-top:8px;border:1px solid var(--line);border-radius:14px;background:var(--card2);overflow:hidden}details.pk-cat>summary{display:flex;align-items:center;gap:10px;padding:13px 14px;font-weight:700;cursor:pointer;list-style:none}details.pk-cat>summary::-webkit-details-marker{display:none}
 details.pk-cat>summary span{flex:1}details.pk-cat>summary small{color:var(--mut);font-size:12.5px}details.pk-cat>summary .chev{transition:transform .2s;width:16px;height:16px;color:var(--mut)}details.pk-cat[open]>summary .chev{transform:rotate(90deg)}
 details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:0}
@@ -473,7 +472,7 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.50 „Packliste selbst zusammenstellen“ · 22.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.52 „Packliste ohne Reiter Andere“ · 22.12.2026';
 const EXAMPLE=/*EXAMPLE*/null;
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -1861,7 +1860,7 @@ const pkCats=L=>{const C=[...new Set(L.map(x=>x.c))];return C.sort((a,b)=>{const
 function packRender(){const t=cur(),B=$('#pkBody');if(!t||!B||!USER)return;const sd=t.start&&t.start>todayIso()?Math.round((new Date(t.start+'T12:00:00')-new Date(todayIso()+'T12:00:00'))/864e5):0;
  $('#pkSub').textContent=(t.name||'Ohne Namen')+(sd>1?` · ab in ${sd} Tagen`:sd===1?' · morgen geht’s los':'');
  if(PV.tab==='sh')pSeed(t);
- B.innerHTML=pkSeg([['me','Meine'],['sh','Gemeinsam'],['ot','Andere']],PV.tab,'pk-tab')+(PV.tab==='sh'?pkShHTML(t):PV.tab==='ot'?pkOtHTML(t):myT()?pkMeHTML(t,myT()):pkEmpty())}
+ B.innerHTML=pkSeg([['me','Meine'],['sh','Gemeinsam']],PV.tab,'pk-tab')+(PV.tab==='sh'?pkShHTML(t):myT()?pkMeHTML(t,myT()):pkEmpty())}
 function pkMeHTML(t,T){const st=pStat(t,meKey(),T),e=st.e,m=pMode(t,e),ok=e.ok||{};
  let h=`<div class="seg pk-mode" role="group" aria-label="Liste für diese Reise">${[['u','Unterkunft'],['c','Camping']].map(([k,l])=>`<button type="button" data-act="pk-mode" data-v="${k}" aria-pressed="${k===m}">${l}</button>`).join('')}</div>
  <div class="pk-prog"><span><b>${st.ok} von ${st.n}</b> gepackt · <b>${kgTxt(st.pw)}</b></span><span>${st.n?Math.round(st.ok/st.n*100):0} %</span></div><div class="pk-bar"><i style="width:${st.n?st.ok/st.n*100:0}%"></i></div>
@@ -1887,9 +1886,6 @@ function pkShHTML(t){const me=meKey(),s=pSh(t),C=crew(t,{}),mx=[];
  const I=s.items||[],open=I.filter(x=>!x.who).length;
  h+=`<div class="pk-grp"><div class="pk-gh"><p class="lbl">${t.tent?'Weitere':'Gemeinsame Sachen'}</p>${open?`<small class="pk-warn">${open} ohne Person</small>`:''}</div><ul class="pk-list">${I.map(x=>pkShRow(x,'pk-sok',`data-id="${esc(x.id)}"`).replace('</li>',`<button type="button" class="pk-x" data-act="pk-sdel" data-id="${esc(x.id)}" aria-label="${esc(x.t)} entfernen">✕</button></li>`)).join('')}<li class="pk-add"><button type="button" data-act="pk-add-sh">+ Gemeinsame Sache</button></li></ul>
  <p class="pk-hint">Wer etwas mitnimmt, tippt auf „Ich nehm’s“. Abhaken kann, wer es trägt.</p></div>`;return h}
-function pkOtHTML(t){const me=meKey(),O=crew(t,{}).filter(m=>m!==me);if(!O.length)return '<p class="pk-hint" style="margin-top:14px">Noch niemand eingeladen – Mitfahrende siehst du hier, sobald sie dabei sind.</p>';
- return `<p class="pk-hint" style="margin-top:12px">Nur der Stand – die Listen selbst sieht jede Person nur für sich.</p><ul class="pk-ppl">${O.map(m=>{const st=pStat(t,m,null),T=st.has;
-  return `<li>${figHTML(figOfMail(m))}<span><b>${esc(nameOfMail(m))}</b><small>${T?`${st.ok} von ${st.n} gepackt · ${kgTxt(st.pw)}`:'noch keine Packliste'}${st.mineSh.length?' · trägt '+esc(st.mineSh.join(', ')):''}</small>${T&&st.n?`<div class="pk-bar"><i style="width:${st.ok/st.n*100}%"></i></div>`:''}</span></li>`}).join('')}</ul>`}
 /* Ergänzen: „Fehlt was?“ (eigene Liste, wahlweise auch in die Vorlage) bzw. gemeinsame Sache */
 function paOpen(c,sh){PA={c:c||'',sh:!!sh,m:'b',tpl:true,sel:new Set(),own:null};$('#paTitle').textContent=sh?'Gemeinsame Sache':c||'Hinzufügen';$('#paSub').textContent=sh?'für die ganze Gruppe':'Antippen, was du mitnimmst';paRender();openM('mPackAdd')}
 function paRender(){const T=myT(),C=[...new Set(PCAT.concat(T?T.items.map(x=>x.c):[]))],ft=$('#mPackAdd [data-act="pa-save"]');if(ft)ft.textContent='Hinzufügen';
