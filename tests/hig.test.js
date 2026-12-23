@@ -8,6 +8,7 @@
    - Kontrast: bis 17 pt 4,5:1, ab 18 pt oder fett 3:1.
    Dazu: jeder Knopf hat einen Namen für VoiceOver; bei der größten unterstützten iPhone-Textgröße (+6 pt, 8.55) wird kein Text abgeschnitten.
    8.64: Packliste und Anmeldeseite auf 44 pt gebracht – seitdem ohne Ausnahme.
+   8.66: Mac mit im Profil gewählter Etappe; dabei zählen auch die zurückgenommenen (blasseren) Karten; der 6-px-Farbstreifen am Kartenrand gilt nicht als Hintergrund.
    Gezählt wird nur, was wirklich zu sehen ist: nicht von einem Blatt verdeckt, nicht unsichtbar, nicht mitten im Ein-/Ausblenden. */
 const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const root=path.resolve(__dirname,'..');
 const FAKE=fs.readFileSync(path.join(__dirname,'lib','fake-sb.js'),'utf8');
@@ -15,7 +16,7 @@ const FAKE=fs.readFileSync(path.join(__dirname,'lib','fake-sb.js'),'utf8');
 const PROBE=()=>{window.__hig={
  /* zu sehen = Mitte (im Fenster) trifft das Element selbst, nicht ein Blatt oder eine Leiste darüber */
  top(e,r){const x=Math.min(Math.max(r.left+r.width/2,1),innerWidth-1),y=Math.min(Math.max(r.top+r.height/2,1),innerHeight-1);const h=document.elementFromPoint(x,y);return !!h&&(h===e||e.contains(h)||h.contains(e))},
- vis(e){const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>1&&r.height>1&&s.visibility!=='hidden'&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth&&!e.closest('.attr,.fattr,[hidden]')&&!e.closest('#rail .day:not(.on)')&&this.top(e,r)},
+ vis(e){const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>1&&r.height>1&&s.visibility!=='hidden'&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth&&!e.closest('.attr,.fattr,[hidden]')&&(this.dim||!e.closest('#rail .day:not(.on)'))&&this.top(e,r)},
  /* jede CSS-Farbe (auch color-mix/color(srgb …)) als [r,g,b,a] */
  rgba(c){const k=this._k||(this._k=document.createElement('canvas').getContext('2d',{willReadFrequently:true}));k.clearRect(0,0,1,1);k.fillStyle='#000';k.fillStyle=c;k.fillRect(0,0,1,1);const d=k.getImageData(0,0,1,1).data;return [d[0],d[1],d[2],d[3]/255]},
  /* Tippfläche = Element oder sein unsichtbar vergrößerter ::after-Bereich; Kartenquelle (Pflichtvermerk), Griff und Text für Vorlesen ausgenommen.
@@ -36,7 +37,7 @@ const PROBE=()=>{window.__hig={
  con(){const anim=document.getAnimations().map(a=>a.effect&&a.effect.target).filter(Boolean);const L=m=>{const v=m.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
   const over=(f,b)=>[0,1,2].map(i=>f[i]*f[3]+b[i]*(1-f[3])).concat(1);const out=[];
   for(const e of document.querySelectorAll('body *')){if(e.closest('svg,.stamp,[aria-hidden=true],.pp,[disabled],.radph'))continue;if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;if(!this.vis(e))continue;if(anim.some(t=>t===e||t.contains(e)))continue;
-   const lay=[];let img=false,op=1;for(let a=e;a;a=a.parentElement){const s=getComputedStyle(a);op*=parseFloat(s.opacity);if(s.backgroundImage!=='none'){img=true;break}{const pb=getComputedStyle(a,'::before');if(pb.content!=='none'&&pb.position==='absolute'){const c=this.rgba(pb.backgroundColor);if(c[3]>0){lay.push(c);if(c[3]>=1)break}}}/* gemalte Fläche per ::before (z. B. „Ich nehm’s“) */const c=this.rgba(s.backgroundColor);if(c[3]>0){lay.push(c);if(c[3]>=1)break}}
+   const lay=[];let img=false,op=1;for(let a=e;a;a=a.parentElement){const s=getComputedStyle(a);op*=parseFloat(s.opacity);if(s.backgroundImage!=='none'){img=true;break}{const pb=getComputedStyle(a,'::before');if(pb.content!=='none'&&pb.position==='absolute'&&!(parseFloat(pb.width)<a.getBoundingClientRect().width/2)){const c=this.rgba(pb.backgroundColor);if(c[3]>0){lay.push(c);if(c[3]>=1)break}}}/* gemalte Fläche per ::before (z. B. „Ich nehm’s“) */const c=this.rgba(s.backgroundColor);if(c[3]>0){lay.push(c);if(c[3]>=1)break}}
    if(img||op<.1)continue;let bg=[255,255,255,1];for(let i=lay.length-1;i>=0;i--)bg=over(lay[i],bg);
    const s=getComputedStyle(e),f=this.rgba(s.color);f[3]*=op;const fg=over(f,bg),x=L(fg),y=L(bg),cr=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
    const need=(parseFloat(s.fontSize)>=18||parseInt(s.fontWeight)>=700)?3:4.5;if(cr<need)out.push(e.textContent.trim().replace(/\s+/g,' ').slice(0,24)+' '+cr.toFixed(2)+':1')}return out}}};
@@ -123,6 +124,9 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
   for(const k in packs)delete packs[k];/* jedes Gerät beginnt ohne Vorlage */
   const p=await mk(opt,{sess:true});await p.waitForFunction(()=>document.querySelector('#rail .day.pack')&&document.querySelector('#rail .day.start')&&AUTHOK&&Date.now()>LOCK);
   if(dev==='mac'){await p.evaluate(()=>railEnd(false));await p.waitForFunction(()=>!PON&&Date.now()>LOCK);await screen(p,'Mac Tour','mac');
+   /* 8.66: gewählte Etappe – die anderen Karten treten zurück, ihre Schrift muss trotzdem lesbar bleiben */
+   await p.click('#ridge [data-rk="1"] rect',{force:true});await p.waitForFunction(()=>SEL===1&&/saturate/.test(getComputedStyle($('#rail .day:not(.on)')).filter)&&Date.now()>LOCK&&!document.getAnimations().some(x=>x.playState==='running'&&x.effect?.target?.classList?.contains('day')));await p.evaluate(()=>{__hig.dim=true});await screen(p,'Mac Tour, Etappe im Profil gewählt (auch die zurückgenommenen Karten)','mac');await p.evaluate(()=>{__hig.dim=false});
+   await p.evaluate(()=>railEnd(false));await p.waitForFunction(()=>!PON&&SEL==null&&Date.now()>LOCK);
    await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));await p.waitForFunction(()=>scrollY>0);await screen(p,'Mac Nächte','mac');await p.evaluate(()=>scrollTo(0,0));await p.waitForFunction(()=>scrollY===0);
    await p.evaluate(()=>dayOpen(1));await p.waitForSelector('#mDay:not([hidden])');await screen(p,'Mac Etappen-Blatt','mac');await p.keyboard.press('Escape');await noModal(p)}
   await p.waitForFunction(()=>Date.now()>LOCK);await p.evaluate(()=>packOpen());await p.waitForSelector('#mPack:not([hidden])');await p.waitForSelector('#mPack:not([hidden]) .pk-empty');await screen(p,D+'Packliste ohne Vorlage',dev);
