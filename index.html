@@ -166,7 +166,7 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 /* Gruppierte Listen (Reisen, Nächte, Konto) */
 .phead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.phead h1{margin-bottom:2px}
 .hbtn{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:0;display:grid;place-items:center;background:color-mix(in srgb,var(--card) 85%,transparent);color:var(--ink);box-shadow:0 1px 4px rgba(23,32,27,.08),inset 0 0 0 1px var(--line);cursor:pointer;margin-bottom:6px}.hbtn svg{width:22px;height:22px}.hbtn.acc{background:var(--acc);color:var(--on-acc);box-shadow:0 8px 18px -8px var(--acc)}
-.seg{display:flex;background:var(--paper2);border-radius:20px;padding:3px;margin:12px 0 4px}.seg button{flex:1;border:0;background:none;font:inherit;font-size:calc(14px + var(--dt));font-weight:700;color:var(--ink);padding:9px 0;border-radius:17px;cursor:pointer}.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}.seg button small{font-weight:600;opacity:.6;margin-left:4px}
+.seg{display:flex;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:20px;padding:3px;margin:12px 0 4px}.seg button{flex:1;border:0;background:none;font:inherit;font-size:calc(14px + var(--dt));font-weight:700;color:var(--ink);padding:9px 0;border-radius:17px;cursor:pointer}.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06)}.seg button small{font-weight:600;opacity:.6;margin-left:4px}
 .grp{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 10px 24px -20px rgba(23,32,27,.4);margin-bottom:6px}
 .gnote{color:var(--mut);font-size:calc(13px + var(--dt));margin:6px 16px 0;line-height:1.45}
 .chev{width:16px;height:16px;flex:0 0 16px;color:var(--ph);margin-left:auto}.row>svg.chev{width:16px;height:16px;flex:0 0 16px;margin:0 0 0 auto}
@@ -230,7 +230,9 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 .row .figs{display:flex}.row .figs .fig{width:28px;height:28px;margin-left:-6px;box-shadow:0 0 0 2px var(--card)}
 #tsBody{padding-top:6px}
 /* 8.65 Listenzeilen im Apple-Stil (Konto, Reise-Menü, Gefahrene Tour): normale Schrift, Symbol in grüner Kachel (--tile, heller Ton aus dem Logo), Trennlinie ab dem Text, grau beim Antippen */
-:root{--tile:#3c8660}
+:root{--tile:#3c8660;--btn:#377c59}
+/* 8.67 Auswahl wie bei Apple: gewählt hell und leicht erhaben auf grauer Fläche (oben bei .seg); Hauptknopf grün --btn (etwas dunkler als --tile, weiße Schrift 5,0:1) */
+@media(prefers-color-scheme:dark){.seg{background:color-mix(in srgb,var(--ink) 10%,transparent)}.seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--ink) 24%,var(--card));box-shadow:0 2px 6px rgba(0,0,0,.4)}}
 .box{border:0;padding:0;overflow:hidden}
 .row{position:relative;border-top:0;padding:0 16px;min-height:calc(52px + var(--dt));font-size:calc(17px + var(--dt));font-weight:400;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .row+.row::before{content:"";position:absolute;top:0;left:60px;right:0;border-top:1px solid var(--line)}.row:not(:has(>svg:not(.chev)))+.row::before,.row:not(:has(>svg:not(.chev)))::before{left:16px}
@@ -267,7 +269,7 @@ footer{padding:26px 18px 10px;color:var(--mut);font-size:calc(12px + var(--dt));
 /* Buttons & Fenster */
 .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:calc(14px + var(--dt));font-weight:700;cursor:pointer;white-space:nowrap}
 .btn:disabled{opacity:.6;cursor:progress}#mDay .dlg-foot .btn:disabled{opacity:.3;cursor:default}
-.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--mut)}
 .btn.danger{color:var(--danger)}.btn.sm{padding:7px 11px;font-size:calc(13px + var(--dt));border-radius:10px}
 .modal{position:fixed;inset:0;z-index:50;background:var(--scrim);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -512,7 +514,7 @@ label.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.65 „Listen im Apple-Stil“ · 23.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.67 „Auswahl hell, Speichern grün“ · 23.12.2026';
 /* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
 const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;
