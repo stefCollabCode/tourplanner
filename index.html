@@ -340,6 +340,11 @@ label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}label.ch
  .ridgebox .radph{left:0;top:auto;aspect-ratio:16/9;max-height:calc(100% + var(--radt,0px))}
  /* 8.60: Profil (angemeldet) rechts neben dem Foto statt darunter, immer sichtbar – bei Packliste, Start und Etappe an derselben Stelle (Wunsch der Nutzerin); das Foto blendet wie bisher nur bei der Packliste ein */
  #tour.hasrad .rwrap,#tour.hasrad .legend{margin-left:calc(var(--radw,360px) + 12px);opacity:1;visibility:visible}
+ /* 8.66 (Wunsch der Nutzerin): ohne Foto (Start, Etappe, Ziel) nutzt das Profil die ganze Breite; zur Packliste rückt es mit dem Finger (--pf) neben das Foto, Höhe bleibt */
+ #tour.hasrad .rwrap,#tour.hasrad .legend{margin-left:calc(var(--pf) * (var(--radw,360px) + 12px))}
+ /* 8.66: gewählte Etappe – Karte mit Rahmen in ihrer Farbe, die anderen treten zurück, indem sie ihre Farbe verlieren (blasser per opacity würde den Textkontrast unter 4,5:1 drücken); Farbe nicht allein: Rahmen + Beschriftung im Profil */
+ .rail .day.ride.on{box-shadow:var(--sh),0 0 0 3px var(--c)}.rail:has(.day.ride.on) .day:not(.on):not(.drag){filter:saturate(.15)}
+ .rail .day.ride.on.flash{box-shadow:var(--sh),0 0 0 3px var(--acc-tx)}
  /* 8.59: Kartenleiste über die ganze Fensterbreite (statt an der Inhaltsbreite 1280 px abgeschnitten), erste Karte bündig mit dem Inhalt; --vw = Fensterbreite ohne Rollbalken (radFit) */
  .railw{margin-left:calc(50% - var(--vw,100vw)/2);margin-right:calc(50% - var(--vw,100vw)/2)}
  .rail{margin:0;padding-left:max(28px,calc(var(--vw,100vw)/2 - 612px));padding-right:max(28px,calc(var(--vw,100vw)/2 - 612px));scroll-padding:0 max(28px,calc(var(--vw,100vw)/2 - 612px))}
@@ -735,6 +740,8 @@ const tourUrl=id=>'https://www.komoot.com/de-de/tour/'+encodeURIComponent(id);
 /* ---------- Hauptansicht „Höhenlinie“ ---------- */
 const CPAL={'Deutschland':'#3a6b52','Österreich':'#c8473a','Italien':'#d9922b','Schweiz':'#7b5ea7','Frankreich':'#3f6fb5','Slowenien':'#2f8f8f','Liechtenstein':'#8a6d3b','Kroatien':'#b0485f'};
 const XPAL=['#5b7f9e','#9b6b3d','#6d8f3a','#a0527a','#4f8a7b','#8c6bb1'];
+/* 8.66: Schrift auf einer Farbfläche: weiß, wenn das mindestens 4,5:1 hat, sonst dunkel */
+const onC=h=>{const L=x=>{x=parseInt(x,16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4},l=.2126*L(h.slice(1,3))+.7152*L(h.slice(3,5))+.0722*L(h.slice(5,7));return 1.05/(l+.05)>=4.5?'#fff':'#17201b'};
 function cColor(c){if(!c)return '#9aa39a';if(CPAL[c])return CPAL[c];let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))>>>0;return XPAL[h%XPAL.length]}
 let SEL=null,IO=null,LOCK=0,MAPSEL=null,ZON=false;
 /* Tag von Position from nach to verschieben; Ruhetag ohne Ort übernimmt den Ort davor; Hinweis bei gebuchten Nächten */
@@ -797,9 +804,10 @@ function rideList(t){return t.days.map((d,i)=>({d,i})).filter(x=>x.d.type==='rid
 const RVIS=7,RMAX=8,ridgeZ=n=>n>RMAX?n/RVIS:1;
 /* 8.59: ab 900 px flacheres Höhenprofil (viewBox-Höhe 180 statt 250), sonst schob es die Karten am Mac unter die Leiste; iPhone unverändert.
    8.60: ab 900 px steht das Profil (angemeldet) rechts neben dem Radfoto und ist damit schmaler – Höhe dann so, dass es etwa 190 px hoch bleibt (180…300) */
-const ridgeH=()=>{if(innerWidth<900)return 250;const w=$('#rwrap')?.clientWidth;return w?Math.max(180,Math.min(300,Math.round(1000*190/w))):180},ridgeVB=n=>`0 0 ${Math.round(1000*ridgeZ(n))} ${ridgeH()}`;
+/* 8.66: Untergrenze 150 statt 180 – das Profil ist bei Etappen jetzt so breit wie der Inhalt (bis 1224 px) und bleibt trotzdem 190 px hoch; eine Nachkommastelle, damit die Höhe beim Mitziehen nicht wackelt */
+const ridgeH=()=>{if(innerWidth<900)return 250;const w=$('#rwrap')?.clientWidth;return w?Math.max(150,Math.min(300,Math.round(10000*190/w)/10)):180},ridgeVB=n=>`0 0 ${Math.round(1000*ridgeZ(n))} ${ridgeH()}`;
 function ridgeSVG(t,sel){const R=rideList(t);if(!R.length)return '';const RW=1000*ridgeZ(R.length),RH=ridgeH(),TOP=26,BOT=36;
- const F=1000/Math.max(300,($('#rwrap')?.clientWidth)||Math.min(innerWidth-36,1224)),sm=F>1.6;
+ const F=1000/Math.max(300,($('#rwrap')?.clientWidth)||Math.min(innerWidth-36,1224)),sm=F>1.6,hl=sel!=null&&innerWidth>=900;/* 8.66: ab 900 px gewählte Etappe in ihrer Farbe, Nummer als Pille, Beschriftung darüber */
  const kmT=R.reduce((a,r)=>a+(num(r.d.km)||1),0);const P=R.map(r=>profOf(r.d));
  // Geschätzte Profile relativ aneinanderreihen
  let last=null;P.forEach(p=>{if(!p.real){const off=(last??p.alt[0])-p.alt[0];p.alt=p.alt.map(v=>v+off)}last=p.alt[p.alt.length-1]});
@@ -808,14 +816,16 @@ function ridgeSVG(t,sel){const R=rideList(t);if(!R.length)return '';const RW=100
  R.forEach((r,k)=>{const w=RW*(num(r.d.km)||1)/kmT,c=cColor(r.d.country),on=sel==null||sel===k,al=P[k].alt;
   const pts=al.map((a,j)=>[x0+w*j/(al.length-1),y(a)]);pts.forEach(p=>{if(P[k].real&&(!hp||p[1]<hp.y))hp={x:p[0],y:p[1],a:mn+(1-(p[1]-TOP)/(RH-TOP-BOT))*(mx-mn)}});
   const line=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
-  h+=`<linearGradient id="rg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${on?.55:.14}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`;
+  h+=`<linearGradient id="rg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${on?.55:hl?.08:.14}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`;
   body+=`<g data-rk="${k}" style="cursor:pointer"><title>Etappe ${k+1}: ${esc(r.d.from)} → ${esc(r.d.to)}</title><rect x="${x0}" y="0" width="${w}" height="${RH}" fill="transparent"/><polygon points="${x0},${RH-BOT} ${line} ${x0+w},${RH-BOT}" fill="url(#rg${k})"/>
-  <polyline points="${line}" fill="none" stroke="${on?'var(--rg-on)':'var(--rg-off)'}" stroke-width="${(sel===k?3:1.8)*(sm?F*.6:1)}" stroke-linejoin="round" ${P[k].real?'':`stroke-dasharray="${6*F} ${4*F}"`}/>
+  <polyline points="${line}" fill="none" stroke="${hl&&sel===k?c:on?'var(--rg-on)':'var(--rg-off)'}" stroke-width="${(sel===k?(hl?3.5:3):1.8)*(sm?F*.6:1)}" stroke-linejoin="round" ${P[k].real?'':`stroke-dasharray="${6*F} ${4*F}"`}/>
   <line x1="${x0}" x2="${x0}" y1="${TOP-6}" y2="${RH-BOT}" stroke="var(--rg-sep)" stroke-dasharray="2 4"/>
-  <text x="${x0+w/2}" y="${RH-BOT+(sm?28:17)}" text-anchor="middle" font-size="${sm?12*F:15}" font-weight="800" fill="${on?'var(--rg-on)':'var(--rg-tx)'}">${k+1}</text>
+  ${hl&&sel===k?`<rect x="${x0+w/2-(sm?11*F:14)}" y="${RH-BOT+(sm?28:17)-(sm?13*F:15.5)}" width="${sm?22*F:28}" height="${sm?18*F:21}" rx="${sm?9*F:10.5}" fill="${c}"/>`:''}<text x="${x0+w/2}" y="${RH-BOT+(sm?28:17)}" text-anchor="middle" font-size="${sm?12*F:15}" font-weight="800" fill="${hl&&sel===k?onC(c):on?'var(--rg-on)':'var(--rg-tx)'}">${k+1}</text>
   ${sm?'':`<text x="${x0+w/2}" y="${RH-BOT+32}" text-anchor="middle" font-size="11.5" fill="var(--mut)">${esc(String(r.d.to||'').slice(0,10))}</text>`}</g>`;
   if(sel===k){const m=pts[Math.floor(pts.length/2)];body+=`<circle cx="${m[0]}" cy="${m[1]}" r="${sm?6*F:9}" fill="var(--card)" stroke="var(--rg-on)" stroke-width="${sm?2*F:2.5}" pointer-events="none"/>`}
   x0+=w});
+ if(hl){const k=sel,d=R[k].d,c=cColor(d.country),fs=sm?11*F:14,lab=`Etappe ${k+1}${d.km!=null?' · '+nf(d.km,0)+' km':''}`,lw=lab.length*fs*.6+fs*1.7;let lx=0;for(let j=0;j<k;j++)lx+=RW*(num(R[j].d.km)||1)/kmT;lx+=RW*(num(d.km)||1)/kmT/2;lx=Math.min(Math.max(lx,lw/2+2),RW-lw/2-2);
+  body+=`<g class="rsel" pointer-events="none"><rect x="${(lx-lw/2).toFixed(1)}" y="0" width="${lw.toFixed(1)}" height="${(fs*1.7).toFixed(1)}" rx="${(fs*.85).toFixed(1)}" fill="${c}"/><text x="${lx.toFixed(1)}" y="${(fs*1.2).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${onC(c)}">${esc(lab)}</text></g>`;hp=null}/* höchster Punkt würde von der Beschriftung verdeckt */
  if(hp)body+=`<circle cx="${hp.x}" cy="${hp.y}" r="${sm?3.5*F:5}" fill="var(--acc)" pointer-events="none"/><text x="${hp.x+(hp.x>RW-120?-9:9)}" y="${hp.y-6}" text-anchor="${hp.x>RW-120?'end':'start'}" font-size="${sm?11*F:13}" font-weight="800" fill="var(--acc-tx)" pointer-events="none">${nf(hp.a)} m</text>`;
  return h+'</defs>'+body}
 function readout(t,k){if(PON&&k==null&&USER)return packReadout(t);const T=totals(t);
@@ -1869,14 +1879,14 @@ function radHTML(){if(RADBUSY)return '<div class="radadd busy" role="status">Fot
 function radShow(){const b=$('#radph');if(b)b.innerHTML=radHTML();radFit()}
 /* 8.30: Foto so breit wie die Packlistenkarte darunter (Breite hängt von der Bildschirmbreite ab) */
 /* 8.60: viewBox-Höhe nachziehen, sobald die Breite des Profils feststeht (Platz neben dem Foto erst nach radFit bekannt) */
-function ridgeSync(){const s=$('#ridge'),t=cur();if(!s||!t)return;const v=ridgeVB(rideList(t).length);if(s.getAttribute('viewBox')!==v){s.setAttribute('viewBox',v);s.innerHTML=ridgeSVG(t,SEL);ridgeShow(SEL,false);radFit()}}
+function ridgeSync(nofit){const s=$('#ridge'),t=cur();if(!s||!t)return;const v=ridgeVB(rideList(t).length);if(s.getAttribute('viewBox')!==v){s.setAttribute('viewBox',v);s.innerHTML=ridgeSVG(t,SEL);ridgeShow(SEL,false);if(!nofit)radFit()}}
 function radFit(){document.documentElement.style.setProperty('--vw',document.documentElement.clientWidth+'px');const c=$('#rail .day.pack'),b=$('#tour');if(c&&b&&c.offsetWidth)b.style.setProperty('--radw',c.offsetWidth+'px');
  /* 8.31: Foto reicht von knapp unter der großen Zahl bis zum Ende des Grats (Platz der fehlenden Zeile darunter mitnutzen) */
  const g=$('#tour .rgraph'),k=$('#rKm');if(b&&g&&k&&g.offsetHeight){const d=Math.round(g.getBoundingClientRect().top-k.getBoundingClientRect().bottom-12);b.style.setProperty('--radt',Math.max(0,d)+'px')}radBlend()}
 /* 8.35: Überblendung Foto ↔ Grat folgt der Kartenleiste: Packliste in der Mitte = 1, Startkarte (oder weiter rechts) = 0; ohne Leiste fest nach PON */
 function radBlend(){const b=$('#tour');if(!b||!$('#radph'))return;const r=$('#rail'),p=r&&r.querySelector('.day.pack');let f=PON&&SEL==null?1:0;
  if(p&&r.querySelector('.day.start')){const s=railS(r),p0=Math.max(0,railX(r,p));if(s>p0+1)f=Math.min(1,Math.max(0,(s-r.scrollLeft)/(s-p0)));if(f>.98)f=1;if(f<.02)f=0}
- b.style.setProperty('--pf',f.toFixed(3));b.classList.toggle('pmix',f>0&&f<1||(f===1)!==b.classList.contains('pon'))}
+ b.style.setProperty('--pf',f.toFixed(3));b.classList.toggle('pmix',f>0&&f<1||(f===1)!==b.classList.contains('pon'));if(innerWidth>=900)ridgeSync(true)}/* 8.66: Profil wird mit dem Finger schmaler/breiter, viewBox folgt der Breite (Höhe bleibt) */
 addEventListener('resize',()=>radFit());
 const radUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 /* 8.31: Foto laden (Ausrichtung wie aufgenommen), auf höchstens 2000 px als Arbeitskopie */
