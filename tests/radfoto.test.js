@@ -65,6 +65,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await pg.click('#mAsk [data-act="rad-crop-x"]');chk('Abbrechen im Ausschnitt: nichts hochgeladen, Hinweis bleibt',!(await pg.$('#mAsk'))&&!db.files['u1/rad.jpg']&&await vis(pg,'#radph .radadd'));
  const [fcb]=await Promise.all([pg.waitForEvent('filechooser'),pg.click('#radph .radadd')]);await fcb.setFiles({name:'rad.png',mimeType:'image/png',buffer:png});await crop(pg);
  await pg.waitForSelector('#radph .radimg img');
+ const shd=await pg.evaluate(()=>[getComputedStyle(document.querySelector('#radph .radimg')).boxShadow,getComputedStyle(document.querySelector('#rail .day')).boxShadow]);
+ chk('8.63: Foto hat denselben Schatten wie die Karten',shd[0]!=='none'&&shd[1].startsWith(shd[0]),shd);
  const f=db.files['u1/rad.jpg'];const raw=f&&Buffer.from(f.d,'base64');
  chk('Foto im Speicher unter <Nutzer-ID>/rad.jpg als JPEG',!!f&&f.ct==='image/jpeg'&&raw[0]===0xFF&&raw[1]===0xD8,f&&f.ct);
  chk('Foto verkleinert (unter 500 KB, statt '+Math.round(png.length/1024)+' KB)',raw.length<500000&&raw.length<png.length,raw&&raw.length);
