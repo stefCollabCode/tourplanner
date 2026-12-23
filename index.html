@@ -179,7 +179,7 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 .trow small{display:block;color:var(--mut);font-size:calc(14px + var(--dt));margin-top:2px;font-variant-numeric:tabular-nums}
 .trow .ok{color:var(--acc);display:flex;flex:0 0 auto}.trow .ok svg{width:17px;height:17px}.trow .chip.new{font-size:calc(11.5px + var(--dt));padding:2px 8px}
 .trow.on{background:color-mix(in srgb,var(--acc) 7%,var(--card))}
-.trow .figs{display:flex;flex:0 0 auto}.trow .figs .fig{width:28px;height:28px;box-shadow:0 0 0 2px var(--card)}.trow .figs .fig+.fig{margin-left:-14px}.trow .figs .fig{position:relative}.trow .figs .fig:nth-child(1){z-index:5}.trow .figs .fig:nth-child(2){z-index:4}.trow .figs .fig:nth-child(3){z-index:3}.trow .figs .fig:nth-child(4){z-index:2}.trow small.nw{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .figs{display:flex;flex:0 0 auto}.trow .figs .fig{width:28px;height:28px;box-shadow:0 0 0 2px var(--card)}.trow .figs .fig+.fig{margin-left:-14px}.trow .figs .fig{position:relative}.trow .figs .fig:nth-child(1){z-index:5}.trow .figs .fig:nth-child(2){z-index:4}.trow .figs .fig:nth-child(3){z-index:3}.trow .figs .fig:nth-child(4){z-index:2}.trow small.nw{overflow-wrap:anywhere}
 .trow .more{width:36px;height:36px;flex:0 0 36px;border-radius:50%;border:0;background:var(--paper2);color:var(--ink);font-size:calc(16px + var(--dt));font-weight:800;letter-spacing:1px;cursor:pointer}
 .trow.past b span{opacity:.8}
 /* Nächte */
@@ -237,6 +237,10 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 .row{position:relative;border-top:0;padding:0 16px;min-height:calc(52px + var(--dt));font-size:calc(17px + var(--dt));font-weight:400;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .row+.row::before{content:"";position:absolute;top:0;left:60px;right:0;border-top:1px solid var(--line)}.row:not(:has(>svg:not(.chev)))+.row::before,.row:not(:has(>svg:not(.chev)))::before{left:16px}
 .row:active:not(:disabled){background:var(--paper2)}
+.hl .row{align-items:flex-start}.hl .row>svg:not(.chev){margin-top:13px}.hl .row>.chev{align-self:center}.hl .tx{display:flex;flex-direction:column;flex:1;min-width:0;padding:11px 0;gap:2px}
+.hl .tx b{font-weight:600}.hl .tx small{margin:0;padding:0;text-align:left;color:var(--mut);font-size:calc(15px + var(--dt))}.hl .tx .df{font-size:calc(15px + var(--dt));color:var(--ink)}
+.hl .lnk{margin-left:auto;align-self:center;color:var(--acc-tx);font-weight:600;font-size:calc(15px + var(--dt));white-space:nowrap;padding-left:8px}.hl .hnow{cursor:default}.hl .hnow:active{background:none}
+#hFoot[hidden]{display:none}.hq{padding:12px 16px;font-size:calc(15px + var(--dt));line-height:1.45}.hq ul{margin:6px 0 0;padding-left:20px}.hq p{margin:12px 0 0;color:var(--mut)}
 .row>svg:not(.chev){width:30px;height:30px;flex:0 0 30px;padding:6px;margin:0;box-sizing:border-box;border-radius:8px;background:var(--tile);color:#fff;stroke-width:2.4}.row.danger>svg:not(.chev){background:var(--danger)}
 .row small{flex:0 1 auto;font-size:calc(15px + var(--dt));font-weight:400;padding:8px 0}#pgAcct .row small{font-size:calc(17px + var(--dt))}.row small.figs{padding:0}
 .row>svg.chev{width:13px;height:13px;flex:0 0 13px;stroke-width:3;color:var(--ph);margin-left:auto}.row small+svg.chev{margin-left:0}
@@ -508,6 +512,12 @@ label.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  <div class="dlg-body" id="tsBody"></div>
 </form></div>
 
+<div class="modal" id="mHist" hidden><form onsubmit="return false" class="sform"><!-- Frühere Stände (8.68) -->
+ <div class="dlg-head"><div><h3 id="hTitle">Frühere Stände</h3><p class="muted" id="hSub" style="margin:2px 0 0;font-size:calc(13.5px + var(--dt))"></p></div><button type="button" class="btn ghost xbtn" data-act="h-close" aria-label="Schließen">✕</button></div>
+ <div class="dlg-body" id="hBody"></div>
+ <div class="dlg-foot" id="hFoot" hidden><div class="spacer"></div><button type="button" class="btn ghost" data-act="h-back">Abbrechen</button><button type="button" class="btn primary" data-act="h-go">Zurückholen</button></div>
+</form></div>
+
 <div class="modal" id="mFig" hidden><form onsubmit="return false" class="sform">
  <div class="dlg-head"><h3>Dein Profil</h3><button type="button" class="btn ghost xbtn" data-act="f-cancel" aria-label="Schließen">✕</button></div>
  <div class="dlg-body" id="fBody"></div>
@@ -519,7 +529,7 @@ label.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.67 „Auswahl hell, Speichern grün“ · 23.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.68 „Frühere Stände zurückholen“ · 23.12.2026';
 /* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
 const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;
@@ -1593,13 +1603,13 @@ async function cloudLogout(){if(!sb)return;const b=$('#aBody .btn.danger');if(b)
  await CQ;try{await cloudPush()}catch(e){cloudErr(e)}
  const open=S.trips.filter(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h);
  if(open.length&&!confirm(`${open.length} Reise(n) mit Änderungen sind noch nicht in der Cloud (keine Verbindung?). Beim Abmelden gehen diese Änderungen verloren. Trotzdem abmelden?`)){if(b)b.disabled=false;return}
- S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};NEU={};newDot();BASE={};try{localStorage.removeItem(BASEK)}catch(e){}PK=null;PON=false;pkSave();draftDel();RAD=null;RADPULLED='';radSave();delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
+ S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};NEU={};newDot();BASE={};try{localStorage.removeItem(BASEK)}catch(e){}PK=null;PON=false;pkSave();draftDel();DELT=[];HI=null;RAD=null;RADPULLED='';radSave();delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
  await sb.auth.signOut().catch(()=>{});USER=null;setSt('off');closeM('mAuth');render();toast('Abgemeldet. Reisen aus der Cloud wurden von diesem Gerät entfernt.',5000)}
 async function delTrip(t){if(!t)return;const m=S.sync[t.id],remote=USER&&m&&m.remote,member=isMember(t);
  if(!confirm(member?`Reise „${t.name}“ verlassen? Du siehst sie danach nicht mehr; die anderen behalten sie.`:remote?`Reise „${t.name}“ für alle löschen? Auch Mitfahrende verlieren den Zugriff.`:`Reise „${t.name}“ wirklich löschen?\n\nTipp: Vorher unter Konto › Sicherung alle Reisen als Datei sichern.`))return;
  if(remote){try{const r=member?await sb.from('trip_members').delete().eq('trip_id',t.id).eq('email',USER.email.toLowerCase()):await sb.from('trips').delete().eq('id',t.id);if(r.error)throw r.error}
   catch(e){toast('Nicht möglich: '+(navigator.onLine?e.message:'keine Internetverbindung'),6000);return}}
- S.trips=S.trips.filter(x=>x.id!==t.id);delete S.sync[t.id];S.active=S.trips[0]?.id||null;saveLocal();render();toast(member?'Reise verlassen.':'Reise gelöscht.')}
+ S.trips=S.trips.filter(x=>x.id!==t.id);delete S.sync[t.id];S.active=S.trips[0]?.id||null;saveLocal();render();toast(member?'Reise verlassen.':remote?'Reise gelöscht. Zurückholen kannst du sie unter „Reisen“ ganz unten.':'Reise gelöscht.');if(remote&&!member)delPull()}
 function cloudInit(){if(!sb){setSt('off');return}
  {const h=new URLSearchParams(location.hash.slice(1));if(h.get('error_code')||h.get('error')){const c=h.get('error_code');setTimeout(()=>toast(c==='otp_expired'?'Der Link aus der Mail ist abgelaufen oder wurde schon benutzt. Bitte neu anfordern.':'Link aus der Mail ungültig: '+(h.get('error_description')||c||''),8000),600)}}
  const signupLink=/type=signup/.test(location.hash),clean=()=>{if(/access_token|error|type=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)};setTimeout(clean,1500);
@@ -1633,7 +1643,7 @@ function authRender(mode,note,err){AM=mode;const B=$('#aBody'),em=`<label class=
  const msg=(note?`<p class="aok">${esc(note)}</p>`:'')+(err?`<p class="aerr" role="alert">${esc(err)}</p>`:'');
  const go=(m,l)=>`<button type="button" class="btn primary" data-act="a-go" data-mode="${m}">${l}</button>`,lk=(m,l)=>`<button type="button" data-act="a-mode" data-mode="${m}">${l}</button>`;
  const T={login:'Anmelden',signup:'Konto anlegen',sent:'E-Mail bestätigen',forgot:'Passwort vergessen',forgotsent:'Passwort vergessen',newpw:'Neues Passwort',account:'Konto'};$('#aTitle').textContent=T[mode];
- if(mode==='login')B.innerHTML=`<div class="aform">${B.closest('#lpage')?'':`<p class="muted" style="margin:0">Ohne Anmeldung liegen deine Reisen nur in diesem Browser. Angemeldet werden sie mit der Cloud abgeglichen, du kannst Mitfahrende einladen und deine Figur zusammenstellen.</p>`}${em}${pw('aPw','Passwort','current-password')}${msg}${go('login','Anmelden')}<div class="alinks">${lk('signup','Neu hier? Konto anlegen')}${lk('forgot','Passwort vergessen')}</div></div>`;
+ if(mode==='login')B.innerHTML=`<div class="aform">${B.closest('#lpage')?'':`<p class="muted" style="margin:0">Ohne Anmeldung liegen deine Reisen nur in diesem Browser. Angemeldet werden sie mit der Cloud abgeglichen, du kannst Mitfahrende einladen und deine Figur zusammenstellen.</p>`}${em}${pw('aPw','Passwort','current-password')}${msg}${go('login','Anmelden')}<div class="alinks">${lk('signup','Eingeladen? Konto anlegen')}${lk('forgot','Passwort vergessen')}</div></div>`;
  else if(mode==='signup')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Eingeladen? Dann genau die Adresse verwenden, an die die Einladung ging.</p>${em}${pw('aPw','Passwort','new-password')}${hint}${pw('aPw2','Passwort wiederholen','new-password')}${msg}${go('signup','Konto anlegen')}<div class="alinks">${lk('login','Schon ein Konto? Anmelden')}</div></div>`;
  else if(mode==='sent')B.innerHTML=`<div class="aform"><p style="margin:0">Wir haben eine Mail an <b>${esc(AEMAIL)}</b> geschickt (Absender „Radpack“, ggf. im Spam-Ordner).</p><p class="muted" style="margin:0">1. In der Mail auf <b>„E-Mail-Adresse bestätigen“</b> tippen. Der Link öffnet sich im Browser.<br>2. Danach hier mit E-Mail und Passwort anmelden.</p>${msg}<button type="button" class="btn primary" data-act="a-mode" data-mode="login">Zur Anmeldung</button><div class="alinks"><button type="button" data-act="a-resend">Mail erneut senden</button></div></div>`;
  else if(mode==='forgot')B.innerHTML=`<div class="aform"><p class="muted" style="margin:0">Du bekommst eine Mail mit einem Link. Er öffnet die App im Browser, dort legst du ein neues Passwort fest.</p>${em}${msg}${go('forgot','Link anfordern')}<div class="alinks">${lk('login','Zurück zur Anmeldung')}</div></div>`;
@@ -1671,7 +1681,7 @@ async function memAdd(){const t=cur(),i=$('#mEmail'),e=(i&&i.value.trim().toLowe
  const b=$('#mBody .btn.primary');if(b)b.disabled=true;
  try{const r=await sb.from('trip_members').insert({trip_id:t.id,email:e});if(r.error&&r.error.code!=='23505')throw r.error;await memLoad(`${e} eingeladen. Schick der Person jetzt den Link zur App (↗ neben der Adresse).`);memShare(e,true)}catch(x){memLoad('',aErr(x))}}
 async function memDel(e){if(!confirm(`${e} entfernen? Die Person sieht die Reise danach nicht mehr.`))return;try{const r=await sb.from('trip_members').delete().eq('trip_id',cur().id).eq('email',e);if(r.error)throw r.error;memLoad(e+' entfernt.')}catch(x){memLoad('',aErr(x))}}
-function memShare(e,auto){const t=cur(),txt=`Hallo! Ich habe dich zur Reise „${t.name}“ in Radpack eingeladen (unsere Planungs-App). Öffne ${APP_URL} , tippe auf „Neu hier? Konto anlegen“ und nimm genau diese E-Mail-Adresse: ${e}`;
+function memShare(e,auto){const t=cur(),txt=`Hallo! Ich habe dich zur Reise „${t.name}“ in Radpack eingeladen (unsere Planungs-App). Öffne ${APP_URL} , tippe auf „Eingeladen? Konto anlegen“ und nimm genau diese E-Mail-Adresse: ${e}`;
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({text:txt}).catch(()=>{});return}
  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Einladungstext kopiert – z. B. per Messenger schicken.',5000)).catch(()=>{if(!auto)prompt('Einladungstext:',txt)});else if(!auto)prompt('Einladungstext:',txt)}
 
@@ -2165,6 +2175,7 @@ const IK={plus:L_('<path d="M12 5v14M5 12h14"/>'),chev:L_('<path d="m9 5 7 7-7 7
  leave:L_('<path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 16l4-4-4-4M14 12H3"/>'),key:L_('<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M16 6l3 3M14 8l2 2"/>'),
  out:L_('<path d="M9 4H6a2 2 0 00-2 2v12a2 2 0 002 2h3M16 16l4-4-4-4M20 12H9"/>'),down:L_('<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>'),up:L_('<path d="M12 15V3M7 8l5-5 5 5M4 20h16"/>'),
  zug:L_('<rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8 16l-2 4M16 16l2 4"/>'),auto:L_('<path d="M3 16v-4l2-5h14l2 5v4z"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>'),rad:L_('<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M9 8h3"/>'),
+ clock:L_('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),undo:L_('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'),
  list:L_('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>')};
 /* Reise wechseln: Auswahlmenü unter dem Namen */
 function pmClose(){const m=$('#pMenu');if(m)m.remove();const b=$('#tName');if(b)b.setAttribute('aria-expanded','false')}
@@ -2181,7 +2192,7 @@ let PG=null,TABCUR='tour';
 const PGID={trips:'pgTrips',acct:'pgAcct'};
 function tabMark(){document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',PG?a.dataset.pg===PG:a.dataset.go===TABCUR))}
 function pgOpen(k){const was=PG;PG=k||null;Object.entries(PGID).forEach(([x,id])=>$('#'+id).hidden=x!==PG);document.documentElement.classList.toggle('pgo',!!PG);
- if(PG){pagesRender();if(was!==PG)$('#'+PGID[PG]).scrollTop=0}tabMark()}
+ if(PG){pagesRender();if(was!==PG)$('#'+PGID[PG]).scrollTop=0}if(PG==='trips'&&was!=='trips')delPull();tabMark()}
 function pagesRender(){if(PG==='trips')tripsRender();else if(PG==='acct')acctRender()}
 const tripSpan=t=>t.days.length&&t.start?[dayDate(t,0),dayDate(t,t.days.length-1)]:['',''];
 let TSEG=null;
@@ -2200,7 +2211,8 @@ function tripsRender(){const today=new Date().toLocaleDateString('sv-SE'),L=S.tr
  <p class="lbl">${list.length+(list.length===1?' Reise':' Reisen')}${plan.length&&past.length?'':seg==='past'?' · vergangen':' · geplant'}</p>
  <div class="grp">${list.map(x=>row(x,seg==='past')).join('')}</div>
  <p class="gnote">${USER?'Die erste Figur hat die Reise erstellt. ':''}Zeile nach links wischen oder ⋯ antippen für weitere Aktionen.</p>`
- :`<p class="sub">Noch keine Reise</p><button type="button" class="newb" data-act="new"><span>+</span> Neue Reise</button><p class="muted" style="margin:16px 4px">Du hast eine Sicherung? Unter Konto › Sicherung einspielen.</p>`}</div>`}
+ :`<p class="sub">Noch keine Reise</p><button type="button" class="newb" data-act="new"><span>+</span> Neue Reise</button><p class="muted" style="margin:16px 4px">Du hast eine Sicherung? Unter Konto › Sicherung einspielen.</p>`}
+ ${USER&&DELT.length?`<p class="lbl">Gelöscht</p><div class="box hl">${DELT.map((d,i)=>`<button type="button" class="row" data-act="h-undel" data-i="${i}" aria-label="${esc(d.name)} zurückholen">${IK.undo}<span class="tx"><b>${esc(d.name)}</b><small>gelöscht ${esc(hWhenIn(d.at))}${d.n?' · '+d.n+' Mitfahrende':''}</small></span><span class="lnk">Zurückholen</span></button>`).join('')}</div><p class="gnote">Nur du siehst gelöschte Reisen, die du erstellt hast. Beim Zurückholen sind die Mitfahrenden wieder dabei.</p>`:''}</div>`}
 /* Wischen nach links zeigt „Mehr“ und „Löschen/Verlassen“ */
 let SW=null;
 function swClose(except){document.querySelectorAll('.trow.swo').forEach(r=>{if(r!==except){r.classList.remove('swo');r.style.transform=''}})}
@@ -2219,9 +2231,75 @@ function tsOpen(id){const t=S.trips.find(x=>x.id===id);if(!t)return;TS=id;const 
   +(USER?remote?`<button type="button" class="row" data-act="ts-mem">${IK.ppl}Mitfahrende<small class="figs">${M.length?M.slice(0,5).map(e=>figHTML(figOfMail(e),nameOfMail(e))).join(''):mem?'':'einladen'}</small></button>`
    :m&&m.want?row('',IK.cloud,'Wird hochgeladen …'):row('ts-up',IK.cloud,'In die Cloud laden','für Mitfahrende'):'')
   +(parseKomoot(t.komoot)?row('ts-sync',IK.sync,'Komoot aktualisieren'):'')+row('ts-dup',IK.dup,'Duplizieren')
+  +(remote&&!mem?row('ts-hist',IK.clock,'Frühere Stände'):'')
   +(mem?row('ts-del',IK.leave,'Reise verlassen','',' danger'):row('ts-del',IK.del,'Reise löschen',remote?'für alle':'','danger'));
  openM('mTrip')}
 function tsPick(){const t=tsTrip();if(t)seenMark(t.id);closeM('mTrip');if(t&&t.id!==S.active){S.active=t.id;SEL=null;saveLocal();render()}return t}
+/* ---------- Frühere Stände (8.68): Verlauf trips_history; zurückholen nur, wer die Reise erstellt hat (trip_restore/trip_undelete) ----------
+   Zurückgeholt wird die ganze Reise für alle (Wunsch der Nutzerin). Die Datenbank sichert vorher den jetzigen Stand; für den Abgleich ist
+   das eine gewöhnliche neue Version (andere Geräte übernehmen sie, nur ihre noch nicht hochgeladenen Eingaben bleiben obendrauf). */
+let HI=null,DELT=[];
+function hWhen(iso){const d=new Date(iso);if(isNaN(d))return '';const k=x=>x.toLocaleDateString('sv-SE'),n=new Date(),tm=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+ return (k(d)===k(n)?'Heute':k(d)===k(new Date(Date.now()-864e5))?'Gestern':d.getDate()+'.'+(d.getMonth()+1)+'.'+(d.getFullYear()!==n.getFullYear()?d.getFullYear():''))+', '+tm}
+const hWhenIn=iso=>{const w=hWhen(iso);return /^\d/.test(w)?'am '+w:w.charAt(0).toLowerCase()+w.slice(1)};
+const hOf=iso=>{const w=hWhen(iso);return /^\d/.test(w)?'vom '+w:'von '+w.charAt(0).toLowerCase()+w.slice(1)};
+const hWho=id=>id&&USER&&id===USER.id?'dir':id?nameOf(id):'Unbekannt';
+/* Was sich von Stand a nach Stand b geändert hat: [{k:add|del|mod, w:Bezeichnung, p:[Teile]}] und Zahl geänderter Häkchen */
+function hDiff(a,b){a=fixTrip(clone(a||{}));b=fixTrip(clone(b||{}));const out=[];
+ const lbl=(t,d)=>{const i=t.days.indexOf(d);if(d.type==='ride'){const r=[d.from,d.to].filter(Boolean).join(' → ');return 'Etappe'+(r?' '+r:'')}return dayName(t,i)+(d.type==='rest'&&(d.to||d.from)?' in '+(d.to||d.from):'')};
+ const A=new Map(a.days.map(d=>[d.id,d])),B=new Map(b.days.map(d=>[d.id,d]));
+ for(const d of b.days)if(!A.has(d.id))out.push({k:'add',w:lbl(b,d)});
+ for(const d of a.days){const e=B.get(d.id);if(!e){out.push({k:'del',w:lbl(a,d)});continue}if(jeq(d,e))continue;
+  const p=[],ch=k=>!jeq(d[k],e[k]);if(ch('acc')||ch('cands'))p.push('Unterkunft');if(ch('done'))p.push('gefahrene Tour');if(ch('tix'))p.push('Fahrkarte');
+  const rest=Object.keys(Object.assign({},d,e)).filter(k=>!['acc','cands','done','tix'].includes(k)&&ch(k));if(rest.length)p.unshift(d.type==='ride'?'Strecke':'Angaben');
+  out.push({k:'mod',w:lbl(b,e),p})}
+ if(a.name!==b.name)out.push({k:'mod',w:'Name'});
+ if(['start','persons','rooms','tent','komoot','notes'].some(k=>!jeq(a[k],b[k])))out.push({k:'mod',w:'Reisedaten'});
+ if(!jeq(a.fin,b.fin))out.push({k:'mod',w:'„Angekommen“'});
+ const ticks=t=>{const P=t.pack||{},o=new Set();for(const [p,v] of Object.entries(P)){if(!v||typeof v!=='object')continue;
+  if(p==='*'){(v.items||[]).forEach(x=>x&&x.ok&&o.add('*'+x.id));(v.tents||[]).forEach(z=>(z&&z.p||[]).forEach(x=>x&&x.ok&&o.add('*'+z.id+x.id)))}else Object.keys(v.ok||{}).forEach(k=>o.add(p+':'+k))}return o};
+ const ta=ticks(a),tb=ticks(b);let n=0;ta.forEach(x=>{if(!tb.has(x))n++});tb.forEach(x=>{if(!ta.has(x))n++});
+ if(!n&&!jeq(a.pack,b.pack))out.push({k:'mod',w:'Packliste'});
+ return {L:out,n}}
+function hText(D,mode,max){const W=mode==='ask'?{add:'kommt zurück',del:'fällt weg',mod:'wird zurückgesetzt'}:{add:'neu',del:'gelöscht',mod:'geändert'};
+ const L=D.L.map(x=>x.w+(x.p&&x.p.length?' ('+x.p.join(', ')+')':'')+' '+W[x.k]);
+ if(D.n)L.push(mode==='ask'?D.n+(D.n===1?' Häkchen der Packliste wird':' Häkchen der Packliste werden')+' zurückgesetzt':D.n+' Häkchen Packliste');
+ return L.length>max?[...L.slice(0,max),'und '+(L.length-max)+' weitere']:L}
+async function histOpen(id){const t=S.trips.find(x=>x.id===id);if(!t||!USER||!sb)return;HI={id,rows:null,pick:null};
+ $('#hTitle').textContent='Frühere Stände';$('#hSub').textContent=t.name||'Ohne Namen';$('#hFoot').hidden=true;$('#hBody').innerHTML='<p class="muted">Wird geladen …</p>';openM('mHist');
+ try{const {data,error}=await sb.from('trips_history').select('hid,op,saved_at,saved_by,version,data').eq('trip_id',id).order('hid',{ascending:false});if(error)throw error;
+  if(!HI||HI.id!==id)return;HI.rows=(Array.isArray(data)?data:[]).filter(r=>r&&Number.isFinite(+r.hid)&&r.data&&typeof r.data==='object'&&!Array.isArray(r.data)).slice(0,30);histRender()}
+ catch(e){console.error(e);if(HI&&HI.id===id)$('#hBody').innerHTML=`<p class="muted">${esc(histErr(e,'Verlauf konnte nicht geladen werden'))}</p>`}}
+function histRender(){const t=S.trips.find(x=>x.id===HI.id);if(!t){closeM('mHist');HI=null;return}const R=HI.rows||[];
+ $('#hTitle').textContent='Frühere Stände';$('#hSub').textContent=t.name||'Ohne Namen';$('#hFoot').hidden=true;
+ $('#hBody').innerHTML=`<div class="box hl"><div class="row hnow">${IK.clock}<span class="tx"><b>Jetzt</b><small>so ist die Reise gerade</small></span></div>
+ ${R.map((r,i)=>{const D=hText(hDiff(r.data,i?R[i-1].data:t),'list',3),w=hWhen(r.saved_at);
+  return `<button type="button" class="row" data-act="h-pick" data-i="${i}" aria-label="Stand ${esc(hOf(r.saved_at))} ansehen">${IK.undo}<span class="tx"><b>${esc(w)}</b><small>danach ${r.op==='delete'?'gelöscht':'geändert'} von ${esc(hWho(r.saved_by))}${D.length?':':''}</small>${D.length?`<span class="df">${esc(D.join(', '))}</span>`:''}</span>${IK.chev}</button>`}).join('')}</div>
+ <p class="gnote">${R.length?'Ein Stand wird gesichert, bevor jemand etwas ändert. Mehrere Änderungen derselben Person innerhalb von 10 Minuten zählen als eine. Es bleiben die letzten 30.':'Noch keine früheren Stände. Sie entstehen, sobald jemand die Reise ändert.'}</p>`;$('#hBody').scrollTop=0}
+function histAsk(){const t=S.trips.find(x=>x.id===HI.id),r=HI.rows&&HI.rows[HI.pick];if(!t||!r){histRender();return}const w=hWhen(r.saved_at),D=hText(hDiff(t,r.data),'ask',8);
+ $('#hTitle').textContent=`Stand ${hOf(r.saved_at)} zurückholen?`;$('#hSub').textContent=(t.name||'Ohne Namen')+' · für alle Mitfahrenden';
+ $('#hBody').innerHTML=`<div class="box hq"><b>Das ändert sich</b>${D.length?`<ul>${D.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p style="margin-top:4px">Nichts Sichtbares – der Stand gleicht der Reise jetzt.</p>'}
+ <p>Die ganze Reise geht auf diesen Stand zurück, auch Häkchen, Fahrkarten und gefahrene Touren aller Mitfahrenden. Mitfahrende, Packlisten-Vorlagen und Radfotos bleiben. Der jetzige Stand wird vorher gesichert, du kannst also wieder zurück.</p></div>`;
+ $('#hFoot').hidden=false;$('#hFoot .btn.primary').disabled=false;$('#hBody').scrollTop=0}
+function histErr(e,pre){const m=String(e&&(e.message||e)||'');if(!navigator.onLine||e instanceof TypeError||/fetch|network|load failed|ohne Netz|Netz zu langsam/i.test(m))return (pre||'Nicht möglich')+' – keine Internetverbindung.';
+ if(e&&e.code==='PGRST202'||/could not find the function|trip_restore|trip_undelete/i.test(m))return 'Zurückholen ist in der Datenbank noch nicht eingerichtet.';return (pre||'Nicht möglich')+': '+m}
+function histGo(){const h=HI,r=h&&h.rows&&h.rows[h.pick];if(!r)return;const b=$('#hFoot .btn.primary');b.disabled=true;const id=h.id,w=hOf(r.saved_at),T=()=>S.trips.find(x=>x.id===id);
+ cq(async()=>{try{
+  /* eigene, noch nicht hochgeladene Eingaben zuerst hochladen: sie landen so selbst im Verlauf, und die Version passt */
+  for(let n=0;n<3&&T()&&cloudHash(T())!==SM(id).h;n++)await cloudPush();
+  const t=T(),m=S.sync[id];if(!t||!m||!m.remote)throw new Error('Die Reise ist nicht mehr da');if(cloudHash(t)!==m.h)throw new Error('Deine letzten Änderungen sind noch nicht hochgeladen');
+  const {error}=await sb.rpc('trip_restore',{p_hid:+r.hid,p_version:m.v});if(error)throw error;
+  closeM('mHist');HI=null;SEL=null;await cloudPull(true);toast(`Stand ${w} zurückgeholt. Rückgängig: wieder unter „Frühere Stände“ den obersten Stand wählen.`,8000)}
+ catch(e){console.error(e);if(HI===h){b.disabled=false;if(/inzwischen geändert/.test(String(e&&e.message))){toast('Die Reise wurde gerade woanders geändert. Bitte noch einmal wählen.',7000);await cloudPull(true).catch(()=>{});histOpen(id);return}}toast(histErr(e),7000)}})}
+/* Gelöschte Reisen der angemeldeten Person (nur eigene; Mitfahrende sehen sie nicht) – neuester Löschstand je Reise, höchstens 10 */
+async function delPull(){if(!USER||!sb)return;try{const {data,error}=await sb.from('trips_history').select('hid,trip_id,saved_at,members,name:data->>name').eq('op','delete').eq('owner',USER.id).order('hid',{ascending:false});if(error)throw error;
+ const have=new Set(S.trips.map(t=>t.id)),seen=new Set(),L=[];for(const r of Array.isArray(data)?data:[]){if(!r||typeof r.trip_id!=='string'||seen.has(r.trip_id))continue;seen.add(r.trip_id);
+  if(!have.has(r.trip_id)&&Number.isFinite(+r.hid))L.push({hid:+r.hid,id:r.trip_id,at:r.saved_at,n:Array.isArray(r.members)?r.members.length:0,name:sStr(r.name)||'Ohne Namen'})}
+ const before=JSON.stringify(DELT);DELT=L.slice(0,10);if(JSON.stringify(DELT)!==before&&PG==='trips')tripsRender()}catch(e){console.error(e)}}
+function undel(i){const d=DELT[i];if(!d||!USER)return;const b=document.querySelector(`[data-act="h-undel"][data-i="${i}"]`);if(b)b.disabled=true;
+ cq(async()=>{try{const {error}=await sb.rpc('trip_undelete',{p_hid:d.hid});if(error)throw error;DELT=DELT.filter(x=>x!==d);await cloudPull(true);
+  if(S.trips.some(t=>t.id===d.id)){S.active=d.id;SEL=null;saveLocal()}render();toast(`„${d.name}“ ist wieder da${d.n?', die Mitfahrenden sind wieder eingeladen':''}.`,6000)}
+ catch(e){console.error(e);if(b)b.disabled=false;toast(histErr(e),7000)}})}
 function acctRender(){let h='<div><div class="phead"><h1>Konto</h1></div>';
  if(USER){const st={ok:'Alles abgeglichen',busy:'Abgleich läuft …',net:'Offline – Abgleich folgt',err:'Abgleich fehlgeschlagen',off:'Abgleich …'}[CST];
   h+=`<div class="box"><button type="button" class="who row" data-act="fig" aria-label="Figur und Spitzname anpassen">${figHTML(figOfId(USER.id))}<div><b>${esc(nameOf(USER.id))}</b><span>${esc(USER.email)}</span></div>${IK.chev}</button></div>
@@ -2298,6 +2376,12 @@ function act(a,el){const t=cur();if(W&&DIRTY_W.test(a)){W.dirty=1;setTimeout(dra
  case 'ts-up':{const x=tsTrip();closeM('mTrip');if(x){const m=SM(x.id);m.local=false;m.want=true;save();render();toast('Reise wird in die Cloud geladen …')}break}
  case 'ts-dup':{const x=tsTrip();closeM('mTrip');if(!x)break;const c=clone(x);c.id=uid();c.name+=' (Kopie)';LOCALK.forEach(k=>delete c[k]);c.days.forEach(d=>d.id=uid());S.trips.push(c);cloudWant(c);S.active=c.id;save();render();toast('Kopie angelegt und geöffnet.');break}
  case 'ts-del':{const x=tsTrip();closeM('mTrip');delTrip(x);break}
+ case 'ts-hist':{const x=tsTrip();closeM('mTrip');if(x)histOpen(x.id);break}
+ case 'h-close':closeM('mHist');HI=null;break;
+ case 'h-pick':if(HI){HI.pick=+el.dataset.i;histAsk()}break;
+ case 'h-back':if(HI){HI.pick=null;histRender()}break;
+ case 'h-go':histGo();break;
+ case 'h-undel':undel(+el.dataset.i);break;
  case 'fig':figOpen();break;case 'who':toast(el.getAttribute('title')||'');break;case 'f-cancel':closeM('mFig');FE=null;break;case 'f-save':figSave();break;
  case 'f-set':if(FE){const k=el.dataset.k;FE[k]=k==='s'||k==='gl'?+el.dataset.v:el.dataset.v;figRender()}break;
  case 'a-login':case 'a-signup':if(sb){authRender(a==='a-login'?'login':'signup');openM('mAuth')}break;
@@ -2355,6 +2439,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
  if(e.key==='Escape'&&!$('#mPackT').hidden){closeM('mPackT');packRender();return}
  if(e.key==='Escape'&&!$('#mPack').hidden){closeM('mPack');return}
  if(e.key==='Escape'&&!$('#mTrip').hidden){closeM('mTrip');return}
+ if(e.key==='Escape'&&!$('#mHist').hidden){closeM('mHist');HI=null;return}
  if(e.key==='Escape'&&!$('#mFig').hidden){closeM('mFig');FE=null;return}
  if(e.key==='Escape'&&!$('#mAuth').hidden){closeM('mAuth');return}
  if(e.key==='Escape'&&!$('#mMem').hidden){closeM('mMem');return}

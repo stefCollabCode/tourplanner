@@ -72,7 +72,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
 
  // 2. Einladungstext passt zur Anmeldeseite
  const txt=await pg.evaluate(()=>{let x='';const s=navigator.clipboard;navigator.clipboard.writeText=v=>{x=v;return Promise.resolve()};memShare('b@x.de');return x});
- chk('Einladungstext nennt „Neu hier? Konto anlegen“',/„Neu hier\? Konto anlegen“/.test(txt)&&!/unten auf „Konto“/.test(txt),txt);
+ chk('Einladungstext nennt „Eingeladen? Konto anlegen“',/„Eingeladen\? Konto anlegen“/.test(txt)&&!/unten auf „Konto“/.test(txt),txt);
  chk('Fehlermeldungen zum Mailversand ohne „nicht eingerichtet“',await pg.evaluate(()=>!/nicht eingerichtet/.test(aErr({code:'email_address_not_authorized'}))&&/Mail konnte gerade nicht/.test(aErr({message:'Error sending confirmation email'}))));
 
  chk('Keine Skriptfehler',!pg.errs.length,pg.errs);console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`);await b.close();srv.close()});
