@@ -229,6 +229,19 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 .box .row:first-child,#tsBody .row:first-child{border-top:0}.row>svg{width:22px;height:22px;flex:0 0 22px;margin:0 2px}.row small{margin-left:auto;color:var(--mut);font-weight:500;font-size:calc(13px + var(--dt));text-align:right}.row.danger{color:var(--danger)}.row.danger small{color:inherit}.row:disabled{opacity:.55;cursor:default}
 .row .figs{display:flex}.row .figs .fig{width:28px;height:28px;margin-left:-6px;box-shadow:0 0 0 2px var(--card)}
 #tsBody{padding-top:6px}
+/* 8.65 Listenzeilen im Apple-Stil (Konto, Reise-Menü, Gefahrene Tour): normale Schrift, Symbol in grüner Kachel (--tile, heller Ton aus dem Logo), Trennlinie ab dem Text, grau beim Antippen */
+:root{--tile:#3c8660}
+.box{border:0;padding:0;overflow:hidden}
+.row{position:relative;border-top:0;padding:0 16px;min-height:calc(52px + var(--dt));font-size:calc(17px + var(--dt));font-weight:400;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.row+.row::before{content:"";position:absolute;top:0;left:60px;right:0;border-top:1px solid var(--line)}.row:not(:has(>svg:not(.chev)))+.row::before,.row:not(:has(>svg:not(.chev)))::before{left:16px}
+.row:active:not(:disabled){background:var(--paper2)}
+.row>svg:not(.chev){width:30px;height:30px;flex:0 0 30px;padding:6px;margin:0;box-sizing:border-box;border-radius:8px;background:var(--tile);color:#fff;stroke-width:2.4}.row.danger>svg:not(.chev){background:var(--danger)}
+.row small{flex:0 1 auto;font-size:calc(15px + var(--dt));font-weight:400;padding:8px 0}#pgAcct .row small{font-size:calc(17px + var(--dt))}.row small.figs{padding:0}
+.row>svg.chev{width:13px;height:13px;flex:0 0 13px;stroke-width:3;color:var(--ph);margin-left:auto}.row small+svg.chev{margin-left:0}
+.row.center{font-weight:400}.row .lnk{font-weight:400;font-size:calc(17px + var(--dt))}
+#pgAcct .lbl{font-size:calc(13px + var(--dt));letter-spacing:0;font-weight:400;margin:26px 16px 7px}
+.who.row{padding:14px 16px}.who b{font-size:calc(20px + var(--dt));font-weight:600}.who span{font-size:calc(15px + var(--dt))}
+.stline .tx{font-weight:400}.stline i{margin:0 9px}
 .who{display:flex;gap:14px;align-items:center;padding:14px 12px}.who.row{border-top:0;font-weight:inherit}.who>div{flex:1;min-width:0}.who .fig{width:58px;height:58px;box-shadow:0 0 0 3px var(--card),0 8px 18px -8px rgba(0,0,0,.35)}.who b{font-size:calc(17px + var(--dt));display:block}.who span{color:var(--mut);font-size:calc(14px + var(--dt));overflow-wrap:anywhere}
 .stline{font-weight:500}.stline i{width:12px;height:12px;border-radius:50%;margin:0 7px;flex:0 0 12px}
 .rsum{margin:-2px 0 14px;font-weight:700;font-size:calc(clamp(12.5px,3.5vw,15.5px) + var(--dt)/2);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rsum .ic{vertical-align:-.12em}
@@ -407,6 +420,13 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 .pk-hint .lnk{position:relative}.pk-hint .lnk::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 .pk-who,.pk-who.me,.pk-who.none{min-height:44px;padding-top:0;padding-bottom:0;background:none;border:0;position:relative;isolation:isolate}.pk-who::before{content:"";position:absolute;left:0;right:0;top:7px;bottom:7px;border-radius:999px;background:var(--paper2);z-index:-1}.pk-who.me::before{background:var(--ink)}.pk-who.none::before{background:none;border:1.5px dashed var(--acc-tx)}
 .tabs a,.sunk,.sunz,.minil,.attr,.jw small,.stpick small,.radfx button,.pk-pill{font-size:calc(11px + var(--dt))}
+/* 8.65 Schalter statt Häkchen-Feld (label.chk mit role=switch): Text links, Schieber rechts */
+label.chk{flex-direction:row-reverse;justify-content:space-between;gap:12px;color:var(--ink);font-weight:600;font-size:calc(15px + var(--dt))}
+label.chk input{appearance:none;-webkit-appearance:none;position:relative;flex:0 0 51px;width:51px;height:31px;border-radius:16px;background:color-mix(in srgb,var(--ink) 16%,transparent);cursor:pointer;transition:background .2s}
+label.chk input::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .2s}
+label.chk input:checked{background:var(--tile)}label.chk input:checked::before{transform:translateX(20px)}
+label.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){label.chk input,label.chk input::before{transition:none}}
 </style>
 </head>
 <body>
@@ -1973,7 +1993,7 @@ function paRender(){const T=myT(),C=[...new Set(PCAT.concat(T?T.items.map(x=>x.c
  <div id="paOwn" hidden><p class="lbl" style="margin:16px 2px 6px">Eigenes: <span id="paOT"></span></p><div class="place pair"><label class="f">Kategorie<input id="paC" list="paCL" maxlength="40" value="${esc(PA.c||'Ausrüstung')}"><datalist id="paCL">${C.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label><label class="f">Gewicht (g)<input id="paG" inputmode="numeric"></label></div>
  <label class="f" style="margin-top:12px">Anzahl<input id="paN" inputmode="numeric" value="1"></label>
  <p class="lbl" style="margin:10px 2px 6px">Gilt in der Vorlage für</p>${pkSeg([['b','Beide'],['c','Camping'],['u','Unterkunft']],PA.m,'pa-m')}</div>
- <label class="chk" style="margin-top:14px"><input type="checkbox" id="paTpl"${PA.tpl?' checked':''}> Auch in meine Vorlage aufnehmen</label><p class="pk-hint">Ohne Häkchen nur für diese Reise. Gewichte trägst du in der Vorlage nach.</p>`;
+ <label class="chk" style="margin-top:14px"><input type="checkbox" role="switch" id="paTpl"${PA.tpl?' checked':''}> Auch in meine Vorlage aufnehmen</label><p class="pk-hint">Ausgeschaltet nur für diese Reise. Gewichte trägst du in der Vorlage nach.</p>`;
  $('#paT').addEventListener('input',()=>paSug());paSug()}
 /* Vorschläge: was noch nicht auf der eigenen Liste steht, passend zu Camping/Unterkunft dieser Reise */
 function paCands(){const t=cur(),T=myT(),have=new Set((T?T.items:[]).concat(t?pTA(t,T):[]).map(x=>pNorm(x.t))),m=t?pMode(t,pE(t)):'c';return pSug().filter(x=>!have.has(pNorm(x.t))&&(x.m==='b'||x.m===m))}
@@ -2022,7 +2042,7 @@ function piRender(){const x=PI.x,T=myT(),C=[...new Set(PCAT.concat(T?T.items.map
  <div class="place pair" style="margin-top:12px"><label class="f">Kategorie<input id="piC" list="piCL" maxlength="40" value="${esc(x.c)}"><datalist id="piCL">${C.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label><label class="f">Anzahl<input id="piN" inputmode="numeric" value="${esc(x.n||1)}"></label></div>
  ${x.v&&x.v.length?'':`<label class="f" style="margin-top:12px">Gewicht je Stück (g)<input id="piG" inputmode="numeric" value="${x.g!=null?esc(x.g):''}"></label>`}
  <p class="lbl" style="margin:16px 2px 6px">Gilt für</p>${pkSeg([['b','Beide'],['c','Camping'],['u','Unterkunft']],x.m,'pi-m')}
- <label class="chk" style="margin-top:10px"><input type="checkbox" id="piSh"${x.sh?' checked':''}> Gemeinsam – für die ganze Gruppe (z. B. Zelt, Kocher)</label>
+ <label class="chk" style="margin-top:10px"><input type="checkbox" role="switch" id="piSh"${x.sh?' checked':''}> Gemeinsam – für die ganze Gruppe (z. B. Zelt, Kocher)</label>
  <p class="lbl" style="margin:18px 2px 4px">Varianten</p><p class="pk-hint" style="margin-top:0">Z. B. zwei Zelte oder Rücklichter: pro Reise wählst du, welches mitkommt. Mit Teilen lässt sich ein gemeinsames Zelt auf Personen aufteilen.</p>
  ${(x.v||[]).map((v,j)=>`<div class="pi-v"><div class="pi-vh"><label class="f">Variante<input data-pv="${j}" data-k="t" maxlength="60" value="${esc(v.t)}"></label>${v.p?'':`<label class="f" style="flex:0 0 96px">Gewicht (g)<input data-pv="${j}" data-k="g" inputmode="numeric" value="${v.g!=null?esc(v.g):''}"></label>`}<button type="button" class="pk-x" data-act="pi-vdel" data-j="${j}" aria-label="Variante löschen">✕</button></div>
   ${(v.p||[]).map((p,k)=>`<div class="pi-p"><input data-pp="${j}.${k}" data-k="t" maxlength="60" value="${esc(p.t)}" aria-label="Teil"><input class="g" data-pp="${j}.${k}" data-k="g" inputmode="numeric" value="${p.g!=null?esc(p.g):''}" aria-label="Gewicht in g" placeholder="g"><button type="button" class="pk-x" data-act="pi-pdel" data-j="${j}" data-k="${k}" aria-label="Teil löschen">✕</button></div>`).join('')}
@@ -2204,7 +2224,7 @@ function acctRender(){let h='<div><div class="phead"><h1>Konto</h1></div>';
  if(USER){const st={ok:'Alles abgeglichen',busy:'Abgleich läuft …',net:'Offline – Abgleich folgt',err:'Abgleich fehlgeschlagen',off:'Abgleich …'}[CST];
   h+=`<div class="box"><button type="button" class="who row" data-act="fig" aria-label="Figur und Spitzname anpassen">${figHTML(figOfId(USER.id))}<div><b>${esc(nameOf(USER.id))}</b><span>${esc(USER.email)}</span></div>${IK.chev}</button></div>
   <p class="lbl">Abgleich</p><div class="box"><button type="button" class="row stline" data-act="a-sync"><i class="cd ${CST}"></i><span class="tx">${st}${CST==='err'&&CMSG?`<small>${esc(CMSG)}</small>`:''}</span><span class="lnk">Jetzt</span></button></div>
-  <p class="lbl">Packliste</p><div class="box"><button type="button" class="row" data-act="pk-tpl">${IK.check}Meine Packliste<small class="rsub">${myT()?myT().items.length+' Gegenstände':'noch leer'}</small>${IK.chev}</button><button type="button" class="row" data-act="pk-imp">${IK.up}Aus Datei laden</button>${myT()?`<button type="button" class="row" data-act="pk-exp">${IK.down}Als Datei sichern</button>`:''}</div>
+  <p class="lbl">Packliste</p><div class="box"><button type="button" class="row" data-act="pk-tpl" aria-label="Meine Packliste, ${myT()?myT().items.length+' Gegenstände':'noch leer'}">${IK.check}Meine Packliste<small class="rsub">${myT()?myT().items.length:'noch leer'}</small>${IK.chev}</button><button type="button" class="row" data-act="pk-imp">${IK.up}Aus Datei laden</button>${myT()?`<button type="button" class="row" data-act="pk-exp">${IK.down}Als Datei sichern</button>`:''}</div>
   <p class="lbl">Profil &amp; Sicherheit</p><div class="box"><button type="button" class="row" data-act="fig">${IK.edit}Figur &amp; Spitzname${IK.chev}</button><button type="button" class="row" data-act="a-pw">${IK.key}Passwort ändern${IK.chev}</button></div>`}
  else h+=`<p class="sub">Anmeldung und Sicherung</p><div class="box"><div class="acctin"><p><b>Nicht angemeldet</b></p>${sb?'<button type="button" class="btn primary" data-act="a-login">Anmelden</button><button type="button" class="btn" data-act="a-signup">Konto anlegen (mit Einladung)</button>':'<p class="muted">Cloud nicht verfügbar – Seite einmal mit Internet neu laden.</p>'}</div></div>`;
  h+=`<p class="lbl">Sicherung</p><div class="box"><button type="button" class="row" data-act="backup">${IK.down}Alle Reisen als Datei sichern</button><button type="button" class="row" data-act="import">${IK.up}Sicherung einspielen</button></div>${USER?`<div class="box" style="margin-top:18px"><button type="button" class="row center" data-act="a-out">Abmelden</button></div>`:''}

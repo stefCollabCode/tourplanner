@@ -180,7 +180,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
 
  chk('Bereinigung: Stand s nur mit gültigen Zahlen',await pg.evaluate(()=>{const t=fixTrip({id:'q',days:[],pack:{'a@x.de':{s:{n:'5',k:2,w:100.4,p:50,x:'<b>'}},'b@x.de':{s:{n:1,k:9,w:0,p:0}}}});return JSON.stringify(t.pack)==='{"a@x.de":{"s":{"n":5,"k":2,"w":100,"p":50}}}'}));
  /* Konto */
- await pg.evaluate(()=>pgOpen('acct'));chk('Konto: Abschnitt Packliste mit Anzahl',(await pg.textContent('#pgAcct')).includes('Meine Packliste')&&(await pg.textContent('#pgAcct')).includes('3 Gegenstände'));
+ await pg.evaluate(()=>pgOpen('acct'));chk('Konto: Abschnitt Packliste mit Anzahl',(await pg.textContent('#pgAcct')).includes('Meine Packliste')&&(await pg.getAttribute('#pgAcct [data-act=pk-tpl]','aria-label'))==='Meine Packliste, 3 Gegenstände'&&(await pg.textContent('#pgAcct [data-act=pk-tpl] small'))==='3');
  await pg.evaluate(()=>pgOpen(null));
  /* Abmelden entfernt die Packliste vom Gerät */
  await pg.evaluate(()=>cloudLogout());await pg.waitForFunction(()=>!USER);
