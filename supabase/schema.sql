@@ -282,7 +282,51 @@ create policy history_select on public.trips_history for select to authenticated
 revoke all on public.trips_history from anon, authenticated;
 grant select on public.trips_history to authenticated;
 
--- ---------- Wiederherstellen (nur bei Bedarf, einzeln ausführen) ----------
+-- ---------- Frühere Stände zurückholen (Version 8.68) ----------
+-- Die App ruft diese Funktionen auf (Reise-Menü › Frühere Stände, Reisen › Gelöscht). Nur wer die Reise erstellt hat.
+-- Der Supabase-Advisor meldet sie als „Signed-In Users Can Execute SECURITY DEFINER Function“: gewollt, die Prüfung steht in der Funktion.
+-- 1) Reise auf einen früheren Stand setzen. Der jetzige Stand wird vorher IMMER gesichert
+--    (sonst verschluckt ihn die 10-Minuten-Bündelung, wenn man selbst gerade etwas geändert hat).
+--    Bricht ab, wenn die Reise inzwischen geändert wurde (p_version = Version, die die App kennt).
+create or replace function public.trip_restore(p_hid bigint, p_version integer) returns integer
+language plpgsql security definer set search_path = public as $$
+declare h trips_history; t trips; v integer;
+begin
+  select * into h from trips_history where hid = p_hid;
+  if not found then raise exception 'Stand nicht gefunden'; end if;
+  select * into t from trips where id = h.trip_id for update;
+  if not found or auth.uid() is null or t.owner is distinct from auth.uid() or h.owner is distinct from t.owner then
+    raise exception 'Nur wer die Reise erstellt hat, kann einen früheren Stand zurückholen';
+  end if;
+  if t.version is distinct from p_version then raise exception 'Die Reise wurde inzwischen geändert. Bitte erneut versuchen.'; end if;
+  insert into trips_history(trip_id, owner, data, version, updated_at, updated_by, op, saved_by)
+  values (t.id, t.owner, t.data, t.version, t.updated_at, t.updated_by, 'update', auth.uid());
+  update trips set data = h.data where id = t.id returning version into v;  -- der Trigger bündelt: keine doppelte Sicherung
+  return v;
+end $$;
+
+-- 2) Gelöschte Reise zurückholen, mit denselben Mitfahrenden wie beim Löschen.
+create or replace function public.trip_undelete(p_hid bigint) returns integer
+language plpgsql security definer set search_path = public as $$
+declare h trips_history;
+begin
+  select * into h from trips_history where hid = p_hid and op = 'delete';
+  if not found or auth.uid() is null or h.owner is distinct from auth.uid() then
+    raise exception 'Nur wer die Reise erstellt hat, kann sie zurückholen';
+  end if;
+  if exists (select 1 from trips where id = h.trip_id) then raise exception 'Die Reise gibt es schon wieder'; end if;
+  insert into trips(id, data) values (h.trip_id, h.data);                   -- trips_init: Besitz = angemeldete Person
+  insert into trip_members(trip_id, email)
+    select h.trip_id, e from jsonb_array_elements_text(coalesce(h.members, '[]'::jsonb)) e
+    where e = lower(e) and e like '%_@_%' and e <> public.my_email()
+    on conflict do nothing;
+  return 1;
+end $$;
+
+revoke all on function public.trip_restore(bigint, integer), public.trip_undelete(bigint) from public, anon;
+grant execute on function public.trip_restore(bigint, integer), public.trip_undelete(bigint) to authenticated;
+
+-- ---------- Wiederherstellen (per SQL, nur bei Bedarf, einzeln ausführen) ----------
 -- Stände einer Reise ansehen (neueste zuerst):
 --   select hid, op, saved_at, version, data->>'name' as name, jsonb_array_length(data->'days') as tage
 --   from public.trips_history where trip_id = 'REISE-ID' order by hid desc;

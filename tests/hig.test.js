@@ -142,6 +142,12 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
   await p.evaluate(()=>{$('#rail').scrollLeft=0});await p.waitForFunction(()=>PON&&Date.now()>LOCK);await screen(p,D+'Tour mit Packliste-Karte',dev);
   await p.evaluate(()=>pgOpen('acct'));await p.waitForSelector('#pgAcct:not([hidden])');await screen(p,D+'Konto',dev);
   await p.evaluate(()=>{document.querySelectorAll('#pgAcct details').forEach(d=>d.open=true);scrollTo(0,document.body.scrollHeight)});await screen(p,D+'Konto unten, „Über die App“ offen',dev);
+  /* 8.68: Frühere Stände (Liste, Rückfrage) und gelöschte Reisen – mit nachgestelltem Verlauf */
+  await p.evaluate(()=>{pgOpen(null);const t=cur(),a=clone(t),c=clone(t);a.days=a.days.slice(0,1);c.name='Alt';HI={id:t.id,pick:null,rows:[{hid:3,op:'update',saved_at:new Date().toISOString(),saved_by:USER.id,data:a},{hid:2,op:'update',saved_at:new Date(Date.now()-864e5).toISOString(),saved_by:'x',data:c}]};histRender();openM('mHist')});
+  await p.waitForSelector('#mHist:not([hidden]) [data-act=h-pick]');await screen(p,D+'Frühere Stände',dev);
+  await p.click('#hBody [data-act=h-pick] >> nth=0');await p.waitForSelector('#hFoot:not([hidden])');await screen(p,D+'Frühere Stände, Rückfrage',dev);
+  await p.keyboard.press('Escape');await p.waitForSelector('#mHist',{state:'hidden'});
+  await p.evaluate(async()=>{pgOpen('trips');await delPull();DELT=[{hid:9,id:'gone',at:new Date().toISOString(),n:3,name:'Mosel'}];tripsRender();scrollTo(0,document.body.scrollHeight)});await p.waitForSelector('#pgTrips [data-act=h-undel]');await screen(p,D+'Reisen mit gelöschter Reise',dev);
   await p.context().close()}
  chk('Keine Skriptfehler',!errs.length,errs);
  }catch(e){bad++;console.log('❌ Abbruch',e.message)}

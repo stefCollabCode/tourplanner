@@ -13,7 +13,7 @@
   async download(p){if(!window.__stor)return noB;const r=JSON.parse(await window.__stor(JSON.stringify({op:'download',b,p,user:ses&&ses.user})));if(r.error)return r;
    const x=atob(r.data.d),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return {data:new Blob([u],{type:r.data.ct}),error:null}},
   async remove(ps){if(!window.__stor)return noB;return JSON.parse(await window.__stor(JSON.stringify({op:'remove',b,ps,user:ses&&ses.user})))}});
- window.supabase={createClient(){return {from:B,storage:{from:S},auth:{
+ window.supabase={createClient(){return {from:B,storage:{from:S},rpc(fn,args){return window.__sb(JSON.stringify({table:'rpc',op:'rpc',fn,args,user:ses&&ses.user})).then(r=>JSON.parse(r))},auth:{
   onAuthStateChange(f){L.push(f);setTimeout(()=>f('INITIAL_SESSION',ses),0);return {data:{subscription:{unsubscribe(){}}}}},
   async signInWithPassword({email,password}){const r=JSON.parse(await window.__auth(JSON.stringify({op:'login',email,password})));if(r.error)return {data:{},error:r.error};setS({user:r.user});fire('SIGNED_IN');return {data:{session:ses},error:null}},
   async signUp({email,password}){await window.__auth(JSON.stringify({op:'signup',email,password}));return {data:{user:{email},session:null},error:null}},
