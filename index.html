@@ -397,6 +397,10 @@ details.pk-cat .pk-list{border:0;border-top:1px solid var(--line);border-radius:
 tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 .pk-x{min-width:44px;min-height:44px;display:grid;place-items:center}.pk-sel{min-height:34px}
 .ph,.arr p.ph{color:var(--phc)}
+/* 8.64 HIG auch in Packliste und Anmeldeseite: Tippflächen mind. 44 pt (Umschalter, Zeilen, Auswahl, Häkchen sichtbar höher; Links und „Ich nehm’s“ unsichtbar vergrößert) */
+.seg button,.pk-mode button{min-height:44px}.pk-list>li{padding-top:0;padding-bottom:0}.pk-row{min-height:44px}.pk-sel{min-height:44px}label.chk{min-height:44px}.alinks button{min-height:44px}
+.pk-hint .lnk{position:relative}.pk-hint .lnk::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.pk-who,.pk-who.me,.pk-who.none{min-height:44px;padding-top:0;padding-bottom:0;background:none;border:0;position:relative;isolation:isolate}.pk-who::before{content:"";position:absolute;left:0;right:0;top:7px;bottom:7px;border-radius:999px;background:var(--paper2);z-index:-1}.pk-who.me::before{background:var(--ink)}.pk-who.none::before{background:none;border:1.5px dashed var(--acc-tx)}
 .tabs a,.sunk,.sunz,.minil,.attr,.jw small,.stpick small,.radfx button,.pk-pill{font-size:calc(11px + var(--dt))}
 </style>
 </head>
@@ -488,7 +492,7 @@ tr[data-act=day] td{padding-top:12px;padding-bottom:12px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.62 „Karten am Mac rasten links ein“ · 22.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.64 „Größere Tippflächen in der Packliste“ · 23.12.2026';
 /* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
 const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;

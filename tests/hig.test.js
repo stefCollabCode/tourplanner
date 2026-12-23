@@ -6,6 +6,8 @@
    - Tippfläche: iPhone Standard 44 × 44 pt (Minimum 28), Mac Standard 28 × 28 pt (Minimum 20) – geprüft wird jeweils der Standardwert.
    - Text: iPhone mind. 11 pt (Standard 17), Mac mind. 10 pt (Standard 13).
    - Kontrast: bis 17 pt 4,5:1, ab 18 pt oder fett 3:1.
+   Dazu: jeder Knopf hat einen Namen für VoiceOver; bei der größten unterstützten iPhone-Textgröße (+6 pt, 8.55) wird kein Text abgeschnitten.
+   8.64: Packliste und Anmeldeseite auf 44 pt gebracht – seitdem ohne Ausnahme.
    Gezählt wird nur, was wirklich zu sehen ist: nicht von einem Blatt verdeckt, nicht unsichtbar, nicht mitten im Ein-/Ausblenden. */
 const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const root=path.resolve(__dirname,'..');
 const FAKE=fs.readFileSync(path.join(__dirname,'lib','fake-sb.js'),'utf8');
@@ -19,12 +21,22 @@ const PROBE=()=>{window.__hig={
  /* Tippfläche = Element oder sein unsichtbar vergrößerter ::after-Bereich; Kartenquelle (Pflichtvermerk), Griff und Text für Vorlesen ausgenommen.
     Häkchen-Felder zählen über ihr Label (das ist die Fläche zum Antippen). */
  tap(min){return [...document.querySelectorAll('button:not(.grab),a[href],[role=button],select,input:not([type=hidden]):not([type=checkbox]),.tabs a,summary,label:has(>input[type=checkbox])')].filter(e=>this.vis(e)).map(e=>{const r=e.getBoundingClientRect(),a=getComputedStyle(e,'::after');let w=r.width,h=r.height;if(a.content!=='none'&&a.position==='absolute'){w=Math.max(w,parseFloat(a.width)||0);h=Math.max(h,parseFloat(a.height)||0)}return {n:(e.getAttribute('aria-label')||e.textContent.trim()||e.className).replace(/\s+/g,' ').slice(0,28),w:Math.round(w),h:Math.round(h)}}).filter(x=>x.w<min||x.h<min)},
+ /* Name für VoiceOver: aria-label, aria-labelledby, sichtbarer Text, title, Bild-alt; Eingabefelder auch über ihr Label */
+ nameless(){const nm=e=>{const l=e.getAttribute('aria-label');if(l&&l.trim())return l;const lb=e.getAttribute('aria-labelledby');if(lb){const t=lb.split(/\s+/).map(i=>document.getElementById(i)).filter(Boolean).map(x=>x.textContent).join(' ').trim();if(t)return t}
+   if(e.labels&&[...e.labels].some(x=>x.textContent.trim()))return 'label';if(/^(BUTTON|A|SUMMARY)$/.test(e.tagName)||e.getAttribute('role')==='button'){if(e.textContent.trim())return 'text';if([...e.querySelectorAll('img[alt],svg title')].some(x=>(x.alt||x.textContent||'').trim()))return 'img'}
+   if(e.title&&e.title.trim())return 'title';return ''};
+  return [...document.querySelectorAll('button,a[href],[role=button],select,input:not([type=hidden]),textarea,summary')].filter(e=>e.getClientRects().length&&!e.closest('[hidden],[aria-hidden=true]')&&getComputedStyle(e).visibility!=='hidden'&&!nm(e)).map(e=>e.outerHTML.slice(0,90))},
+ /* abgeschnitten: Text läuft aus seinem Kasten (verdeckt oder „…“), oder die Seite wird breiter als das Fenster */
+ cut(){const out=[];if(document.documentElement.scrollWidth>innerWidth+1)out.push('Seite breiter als Fenster: '+document.documentElement.scrollWidth);
+  for(const e of document.querySelectorAll('body *')){if(e.closest('svg,.stamp,[aria-hidden=true],.pp,.xbtn'))continue;if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;if(!this.vis(e))continue;
+   const s=getComputedStyle(e);if(s.overflowX==='visible'&&s.overflowY==='visible'&&s.textOverflow!=='ellipsis')continue;if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName))continue;
+   if(e.scrollWidth>e.clientWidth+1||(s.overflowY!=='auto'&&s.overflowY!=='scroll'&&e.scrollHeight>e.clientHeight+1))out.push(e.textContent.trim().replace(/\s+/g,' ').slice(0,30)+' '+e.scrollWidth+'/'+e.clientWidth+'×'+e.scrollHeight+'/'+e.clientHeight)}return out},
  txt(min){return [...document.querySelectorAll('body *')].filter(e=>{if(e.closest('svg,.stamp,[aria-hidden=true],.pp'))return false;if(!this.vis(e))return false;return [...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(getComputedStyle(e).fontSize)<min}).map(e=>e.textContent.trim().slice(0,24)+' '+getComputedStyle(e).fontSize)},
  /* Kontrast nach WCAG-Formel wie in der HIG; Hintergrund = Schichten bis zur ersten deckenden, auf Weiß; über Bildern/Verläufen nicht messbar (übersprungen) */
  con(){const anim=document.getAnimations().map(a=>a.effect&&a.effect.target).filter(Boolean);const L=m=>{const v=m.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
   const over=(f,b)=>[0,1,2].map(i=>f[i]*f[3]+b[i]*(1-f[3])).concat(1);const out=[];
   for(const e of document.querySelectorAll('body *')){if(e.closest('svg,.stamp,[aria-hidden=true],.pp,[disabled],.radph'))continue;if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;if(!this.vis(e))continue;if(anim.some(t=>t===e||t.contains(e)))continue;
-   const lay=[];let img=false,op=1;for(let a=e;a;a=a.parentElement){const s=getComputedStyle(a);op*=parseFloat(s.opacity);if(s.backgroundImage!=='none'){img=true;break}const c=this.rgba(s.backgroundColor);if(c[3]>0){lay.push(c);if(c[3]>=1)break}}
+   const lay=[];let img=false,op=1;for(let a=e;a;a=a.parentElement){const s=getComputedStyle(a);op*=parseFloat(s.opacity);if(s.backgroundImage!=='none'){img=true;break}{const pb=getComputedStyle(a,'::before');if(pb.content!=='none'&&pb.position==='absolute'){const c=this.rgba(pb.backgroundColor);if(c[3]>0){lay.push(c);if(c[3]>=1)break}}}/* gemalte Fläche per ::before (z. B. „Ich nehm’s“) */const c=this.rgba(s.backgroundColor);if(c[3]>0){lay.push(c);if(c[3]>=1)break}}
    if(img||op<.1)continue;let bg=[255,255,255,1];for(let i=lay.length-1;i>=0;i--)bg=over(lay[i],bg);
    const s=getComputedStyle(e),f=this.rgba(s.color);f[3]*=op;const fg=over(f,bg),x=L(fg),y=L(bg),cr=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
    const need=(parseFloat(s.fontSize)>=18||parseInt(s.fontWeight)>=700)?3:4.5;if(cr<need)out.push(e.textContent.trim().replace(/\s+/g,' ').slice(0,24)+' '+cr.toFixed(2)+':1')}return out}}};
@@ -52,18 +64,27 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
   await pg.goto('http://localhost:8789/');return pg};
  const noModal=pg=>pg.waitForFunction(()=>![...document.querySelectorAll('.modal')].some(m=>!m.hidden));
  const settle=pg=>pg.waitForFunction(()=>!document.querySelector('#spl:not(.out)')&&!document.getAnimations().some(a=>a.playState==='running'&&a.effect&&a.effect.getComputedTiming().iterations!==Infinity));
+ /* größte unterstützte iPhone-Textgröße nachstellen (wie textgroesse.test.js): Regeln des @supports-Blocks übernehmen, Wurzel-Schrift = 17 + 6 px */
+ const level=(pg,px)=>pg.evaluate(px=>{let st=document.getElementById('dtsim');if(!st){st=document.createElement('style');st.id='dtsim';document.head.appendChild(st)}
+  let inner='';for(const sh of document.styleSheets)for(const r of sh.cssRules)if(r.conditionText&&/apple-system-body/.test(r.conditionText))for(const x of r.cssRules)if(!/^html\s*\{/.test(x.cssText))inner+=x.cssText;
+  st.textContent=px?`html{font-size:${px}px}${inner}`:'';return getComputedStyle(document.body).fontSize},px);
  /* alle drei Prüfungen auf dem gerade sichtbaren Bild, Kontrast hell und dunkel */
  const screen=async(pg,name,dev)=>{const [mt,mx]=dev==='mac'?[28,10]:[44,11];await settle(pg);
   const s=await pg.evaluate(m=>__hig.tap(m),mt);chk(`${name}: alle Tippflächen mind. ${mt} × ${mt}`,!s.length,s);
   const f=await pg.evaluate(m=>__hig.txt(m),mx);chk(`${name}: kein Text unter ${mx} pt`,!f.length,f);
   for(const sc of ['light','dark']){await pg.emulateMedia({colorScheme:sc});await settle(pg);const c=await pg.evaluate(()=>__hig.con());chk(`${name}: Kontrast ${sc==='light'?'hell':'dunkel'} ausreichend`,!c.length,c)}
-  await pg.emulateMedia({colorScheme:'light'});await settle(pg)};
+  await pg.emulateMedia({colorScheme:'light'});await settle(pg);
+  const nl=await pg.evaluate(()=>__hig.nameless());chk(`${name}: jeder Knopf hat einen Namen für VoiceOver`,!nl.length,nl);
+  if(dev==='iphone'){const dt=await level(pg,23);await settle(pg);const c=await pg.evaluate(()=>__hig.cut());chk(`${name}: größte Textgröße – nichts abgeschnitten`,dt==='22px'&&!c.length,{body:dt,c});await level(pg,0);await settle(pg)}};
  try{
  /* ---- Kontrolle des Prüfers: findet er absichtlich falsche Stellen? ---- */
  {const pg=await mk({...devices['iPhone 13']});await pg.waitForSelector('#rail .day.start');await settle(pg);
   const r=await pg.evaluate(()=>{const d=document.createElement('div');d.id='hx';d.style.cssText='position:fixed;left:10px;top:200px;z-index:999;background:#fff;padding:20px';d.innerHTML='<button style="width:30px;height:30px">x</button><span style="font-size:9px;color:#000">Klein</span><span style="color:#bbb">Blass</span>';document.body.appendChild(d);
    const o={tap:__hig.tap(44).some(x=>x.n==='x'),txt:__hig.txt(11).some(x=>/Klein/.test(x)),con:__hig.con().some(x=>/Blass/.test(x))};d.innerHTML='<span style="color:#555">Gut</span>';o.ok=!__hig.con().some(x=>/Gut/.test(x));
    const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;z-index:1000;background:#fff';document.body.appendChild(m);d.innerHTML='<span style="color:#ddd">Verdeckt</span>';o.cov=!__hig.con().some(x=>/Verdeckt/.test(x));m.remove();d.remove();return o});
+  const r2=await pg.evaluate(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:10px;top:200px;z-index:999;background:#fff;padding:20px';d.innerHTML='<button id="hxb"><svg width="20" height="20"></svg></button><button aria-label="Mit Namen"><svg width="20" height="20"></svg></button><div style="width:40px;overflow:hidden;white-space:nowrap">Sehr langer Text</div><div style="width:60px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Auch ein langer Text</div>';document.body.appendChild(d);
+   const n=__hig.nameless(),c=__hig.cut();d.remove();return {nameless:n.some(x=>/hxb/.test(x))&&!n.some(x=>/Mit Namen/.test(x)),cut:c.some(x=>/^Sehr langer/.test(x))&&c.some(x=>/^Auch ein/.test(x))}});
+  chk('Prüfer findet Knopf ohne Namen und abgeschnittenen Text (auch mit „…“)',r2.nameless&&r2.cut,r2);
   chk('Prüfer findet zu kleine Tippfläche, zu kleinen Text und blassen Text',r.tap&&r.txt&&r.con,r);chk('Prüfer: guter Kontrast und verdeckter Text zählen nicht',r.ok&&r.cov,r);await pg.context().close()}
 
  /* ---- iPhone, ohne Anmeldung (wie seit 8.36) ---- */
