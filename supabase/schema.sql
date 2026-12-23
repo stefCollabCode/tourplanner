@@ -319,12 +319,49 @@ begin
   insert into trip_members(trip_id, email)
     select h.trip_id, e from jsonb_array_elements_text(coalesce(h.members, '[]'::jsonb)) e
     where e = lower(e) and e like '%_@_%' and e <> public.my_email()
+      and public.may_invite(e)                                              -- 8.69: nur, wen man heute einladen dürfte
     on conflict do nothing;
   return 1;
 end $$;
 
 revoke all on function public.trip_restore(bigint, integer), public.trip_undelete(bigint) from public, anon;
 grant execute on function public.trip_restore(bigint, integer), public.trip_undelete(bigint) to authenticated;
+
+-- ---------- Neue Leute lädt nur, wer Radpack verwaltet (8.69) ----------
+-- Alle dürfen eigene Reisen anlegen und dazu einladen, wer Radpack schon kennt:
+-- Adressen mit Konto oder Adressen, die schon zu einer Reise eingeladen sind (Konto noch nicht angelegt).
+-- Neue Adressen (und damit neue Konten, siehe hook_nur_eingeladene) trägt nur ein, wer in app_admins steht.
+-- Einmalig je Verwaltung (Nutzer-ID aus Authentication › Users, NICHT hier im Repo):
+--   insert into public.app_admins(id) values ('<Nutzer-ID>') on conflict do nothing;
+create table if not exists public.app_admins (id uuid primary key references auth.users(id) on delete cascade);
+alter table public.app_admins enable row level security;     -- ohne Regeln: über die API für niemanden lesbar
+revoke all on public.app_admins from public, anon, authenticated;
+
+-- Darf die angemeldete Person diese Adresse einladen? Nur intern (Trigger, trip_undelete), nicht per API aufrufbar,
+-- sonst ließe sich abfragen, welche Adressen ein Konto haben.
+create or replace function public.may_invite(mail text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select auth.uid() is null                                               -- SQL-Editor / Dienste ohne Anmeldung
+      or exists (select 1 from app_admins where id = auth.uid())
+      or exists (select 1 from auth.users where lower(email) = lower(mail))
+      or exists (select 1 from trip_members where email = lower(mail))
+$$;
+revoke all on function public.may_invite(text) from public, anon, authenticated;
+
+create or replace function public.members_check() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null then new.invited_by := auth.uid(); end if;   -- „eingeladen von“ nicht fälschbar
+  if not public.may_invite(new.email) then
+    raise exception using errcode = 'RPK01',
+      message = 'Diese Adresse kennt Radpack noch nicht. Neue Leute lädt nur ein, wer Radpack verwaltet.';
+  end if;
+  return new;
+end $$;
+revoke all on function public.members_check() from public, anon, authenticated;
+drop trigger if exists members_check on public.trip_members;
+create trigger members_check before insert on public.trip_members for each row execute function public.members_check();
+
 
 -- ---------- Wiederherstellen (per SQL, nur bei Bedarf, einzeln ausführen) ----------
 -- Stände einer Reise ansehen (neueste zuerst):
