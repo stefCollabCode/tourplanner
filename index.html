@@ -269,7 +269,7 @@ footer{padding:26px 18px 10px;color:var(--mut);font-size:calc(12px + var(--dt));
 .round{position:relative}.round .cd{position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--paper)}.cd.ok{background:var(--ok)}.cd.busy{background:var(--info)}.cd.err{background:var(--danger)}.cd.net{background:var(--dot-req)}.cd.off{background:var(--grey)}
 .aform{display:flex;flex-direction:column;gap:12px}.aform .btn{justify-content:center}.alinks{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:calc(13.5px + var(--dt))}.alinks button{border:0;background:none;padding:6px 0;color:var(--info);font-weight:700;cursor:pointer}
 .aerr{margin:0;font-size:calc(13.5px + var(--dt));color:var(--danger)}.aok{margin:0;font-size:calc(13.5px + var(--dt));color:var(--ok)}
-.mlist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}.mlist li{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--paper);font-size:calc(14px + var(--dt));overflow-wrap:anywhere}.mlist li span{flex:1}.mlist li small{color:var(--mut)}
+.mlist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}.mlist li{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--paper);font-size:calc(14px + var(--dt));overflow-wrap:anywhere}.mlist li>span{flex:1}.mlist li .mst{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:calc(13px + var(--dt))}.mlist li .mst svg{flex:0 0 14px}.mlist li small{color:var(--mut)}
 /* Buttons & Fenster */
 .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:calc(14px + var(--dt));font-weight:700;cursor:pointer;white-space:nowrap}
 .btn:disabled{opacity:.6;cursor:progress}#mDay .dlg-foot .btn:disabled{opacity:.3;cursor:default}
@@ -529,7 +529,7 @@ label.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.69 „Neue Leute lädt nur die Verwaltung ein“ · 23.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.70 „Wer hat noch kein Konto?“ · 25.12.2026';
 /* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
 const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;
@@ -1669,11 +1669,16 @@ async function authResend(){try{const r=await sb.auth.resend({type:'signup',emai
 /* Mitfahrende: per E-Mail-Adresse einladen; sie sehen die Reise, sobald sie sich mit dieser Adresse anmelden */
 let MEM=[];
 async function memOpen(){const t=cur();if(!t||!USER)return;$('#mBody').innerHTML='<p class="muted">Lade …</p>';openM('mMem');await memLoad()}
-async function memLoad(note,err){const t=cur();if(!t)return;const own=!isMember(t);
- try{const r=await sb.from('trip_members').select('email').eq('trip_id',t.id).order('email');if(r.error)throw r.error;MEM=r.data.map(x=>x.email);MEMS[t.id]=MEM.slice()}catch(e){err=err||aErr(e)}
+/* 8.70: Stand der Eingeladenen (nur für die Erstellerin, aus trip_member_status): none = noch kein Konto, unconfirmed = Mail nicht bestätigt.
+   Fehlt die Funktion, kein Netz oder Fehler: keine Zeile – die App behauptet nichts, was sie nicht weiß. */
+const MST={none:['w','Eingeladen, noch kein Konto'],unconfirmed:['m','Konto angelegt, Mail noch nicht bestätigt']};
+const MSTI={w:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5" stroke-linecap="round"/></svg>',m:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5l6 4.5 6-4.5" stroke-linejoin="round"/></svg>'};
+const memSt=async t=>{try{const r=await sb.rpc('trip_member_status',{p_trip:t.id});if(r.error||!Array.isArray(r.data))return {};const o={};r.data.forEach(x=>{if(x&&typeof x.email==='string'&&MST[x.st])o[x.email]=x.st});return o}catch(e){return {}}};
+async function memLoad(note,err){const t=cur();if(!t)return;const own=!isMember(t);let st={};
+ try{const [r,s]=await Promise.all([sb.from('trip_members').select('email').eq('trip_id',t.id).order('email'),own?memSt(t):{}]);if(r.error)throw r.error;MEM=r.data.map(x=>x.email);MEMS[t.id]=MEM.slice();st=s}catch(e){err=err||aErr(e)}
  const me=USER.email.toLowerCase();
  $('#mBody').innerHTML=`<div class="aform"><p class="muted" style="margin:0">${own?'Eingeladene sehen und bearbeiten „'+esc(t.name)+'“, sobald sie sich in der App mit genau dieser Adresse anmelden. Löschen und einladen kannst nur du.':'Diese Reise wurde mit dir geteilt. Löschen und einladen kann nur die Person, die sie angelegt hat.'}</p>
- <ul class="mlist">${own?`<li>${figHTML(figOfId(USER.id))}<span><b>${esc(nameOf(USER.id))}</b><br><small>${esc(me)}</small></span><small>du · erstellt</small></li>`:`<li>${figHTML(figOfId(ownerOf(t)))}<span><b>${esc(nameOf(ownerOf(t)))}</b><br><small>${esc(PROF[ownerOf(t)]?.e||'')}</small></span><small>hat die Reise erstellt</small></li>`}${MEM.map(e=>`<li>${figHTML(figOfMail(e))}<span><b>${esc(nameOfMail(e))}</b><br><small>${esc(e)}</small></span>${e===me?'<small>du</small>':''}${own?`<button type="button" class="btn ghost sm" data-act="m-share" data-email="${esc(e)}" title="Einladungstext teilen">↗</button><button type="button" class="btn ghost sm danger" data-act="m-del" data-email="${esc(e)}" aria-label="${esc(e)} entfernen">✕</button>`:''}</li>`).join('')}</ul>
+ <ul class="mlist">${own?`<li>${figHTML(figOfId(USER.id))}<span><b>${esc(nameOf(USER.id))}</b><br><small>${esc(me)}</small></span><small>du · erstellt</small></li>`:`<li>${figHTML(figOfId(ownerOf(t)))}<span><b>${esc(nameOf(ownerOf(t)))}</b><br><small>${esc(PROF[ownerOf(t)]?.e||'')}</small></span><small>hat die Reise erstellt</small></li>`}${MEM.map(e=>`<li>${figHTML(figOfMail(e))}<span><b>${esc(nameOfMail(e))}</b><br><small>${esc(e)}</small>${MST[st[e]]&&e!==me?`<small class="mst">${MSTI[MST[st[e]][0]]}<span>${MST[st[e]][1]}</span></small>`:''}</span>${e===me?'<small>du</small>':''}${own?`<button type="button" class="btn ghost sm" data-act="m-share" data-email="${esc(e)}" title="Einladungstext teilen">↗</button><button type="button" class="btn ghost sm danger" data-act="m-del" data-email="${esc(e)}" aria-label="${esc(e)} entfernen">✕</button>`:''}</li>`).join('')}</ul>
  ${note?`<p class="aok">${esc(note)}</p>`:''}${err?`<p class="aerr" role="alert">${esc(err)}</p>`:''}
  ${own?`<label class="f">E-Mail-Adresse<input type="email" id="mEmail" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de"></label><button type="button" class="btn primary" data-act="m-add">Einladen</button>`:`<button type="button" class="btn danger" data-act="m-leave">Reise verlassen</button>`}</div>`}
 async function memAdd(){const t=cur(),i=$('#mEmail'),e=(i&&i.value.trim().toLowerCase())||'';
