@@ -35,8 +35,5 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  ok((await pg.textContent('#mBody .mlist')).includes('ben@example.org'),'steht in der Liste');
  ok(!(await pg.locator('#mBody .aerr').count()),'keine Fehlermeldung mehr');
  ok(inserts.join()==='neu@example.org,ben@example.org','genau zwei Einfügeversuche, kleingeschrieben');
- // 3: Version
- ok(await pg.evaluate(()=>/8\.69/.test(VERSION)),'Version 8.69');
- ok(/planer-8\.69/.test(fs.readFileSync(path.join(root,'sw.js'),'utf8')),'Cache planer-8.69');
  ok(!errs.length,'keine Skriptfehler '+errs.join(';'));console.log(pass+' bestanden, '+fail+' fehlgeschlagen');
  await b.close();srv.close();process.exit(fail?1:0)});

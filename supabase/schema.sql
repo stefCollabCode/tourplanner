@@ -363,6 +363,27 @@ drop trigger if exists members_check on public.trip_members;
 create trigger members_check before insert on public.trip_members for each row execute function public.members_check();
 
 
+-- ---------- Stand der Eingeladenen (8.70) ----------
+-- Nur wer die Reise erstellt hat, erfährt für die Adressen, die in DIESER Reise eingetragen sind:
+--   none        = noch kein Konto
+--   unconfirmed = Konto angelegt, Bestätigungsmail noch nicht angeklickt
+--   ok          = Konto bestätigt
+-- Für andere Reisen oder Mitfahrende kommt eine leere Liste. Beliebige Adressen lassen sich damit nicht abfragen
+-- (dafür müssten sie erst eingeladen werden, und neue Adressen lädt nur die Verwaltung ein, siehe members_check).
+create or replace function public.trip_member_status(p_trip text) returns table(email text, st text)
+language sql stable security definer set search_path = public as $$
+  select m.email,
+         case when u.id is null then 'none'
+              when u.email_confirmed_at is null then 'unconfirmed'
+              else 'ok' end
+  from trip_members m
+  join trips t on t.id = m.trip_id and t.owner = auth.uid()
+  left join auth.users u on lower(u.email) = m.email
+  where m.trip_id = p_trip
+$$;
+revoke all on function public.trip_member_status(text) from public, anon;
+grant execute on function public.trip_member_status(text) to authenticated;
+
 -- ---------- Wiederherstellen (per SQL, nur bei Bedarf, einzeln ausführen) ----------
 -- Stände einer Reise ansehen (neueste zuerst):
 --   select hid, op, saved_at, version, data->>'name' as name, jsonb_array_length(data->'days') as tage
