@@ -529,7 +529,7 @@ label.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.68 „Frühere Stände zurückholen“ · 23.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.69 „Neue Leute lädt nur die Verwaltung ein“ · 23.12.2026';
 /* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
 const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;
@@ -1628,7 +1628,7 @@ function cloudInit(){if(!sb){setSt('off');return}
 
 /* Anmelden, Registrieren, Code bestätigen, Passwort zurücksetzen */
 let AM='login',AEMAIL='';
-const AERR={invalid_credentials:'E-Mail oder Passwort falsch.',email_not_confirmed:'E-Mail-Adresse noch nicht bestätigt.',over_email_send_rate_limit:'Gerade wurden zu viele Mails verschickt. Bitte in etwa einer Stunde erneut versuchen.',
+const AERR={RPK01:'Diese Adresse kennt Radpack noch nicht. Neue Leute lädt nur ein, wer Radpack verwaltet – und zwar zuerst zu einer eigenen Reise. Danach kannst du die Person hier einladen.',invalid_credentials:'E-Mail oder Passwort falsch.',email_not_confirmed:'E-Mail-Adresse noch nicht bestätigt.',over_email_send_rate_limit:'Gerade wurden zu viele Mails verschickt. Bitte in etwa einer Stunde erneut versuchen.',
  otp_expired:'Der Link ist abgelaufen oder wurde schon benutzt.',same_password:'Das neue Passwort muss sich vom alten unterscheiden.',user_already_exists:'Für diese Adresse gibt es schon ein Konto.',over_request_rate_limit:'Zu viele Versuche. Bitte kurz warten.',email_address_not_authorized:'An diese Adresse konnte keine Mail verschickt werden. Bitte der Person Bescheid geben, die dich eingeladen hat.',signup_disabled:'Registrierung ist derzeit abgeschaltet.'};
 /* Passwort-Regeln wie in Supabase (Authentication › Sign In / Providers › Email): Mindestlänge und Pflichtzeichen.
    Sonderzeichen = die Liste, die Supabase zählt (andere wie € oder ß zählen dort nicht). */
@@ -1679,7 +1679,7 @@ async function memLoad(note,err){const t=cur();if(!t)return;const own=!isMember(
 async function memAdd(){const t=cur(),i=$('#mEmail'),e=(i&&i.value.trim().toLowerCase())||'';
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return memLoad('','Bitte eine gültige E-Mail-Adresse eingeben.');if(e===USER.email.toLowerCase())return memLoad('','Das bist du selbst.');
  const b=$('#mBody .btn.primary');if(b)b.disabled=true;
- try{const r=await sb.from('trip_members').insert({trip_id:t.id,email:e});if(r.error&&r.error.code!=='23505')throw r.error;await memLoad(`${e} eingeladen. Schick der Person jetzt den Link zur App (↗ neben der Adresse).`);memShare(e,true)}catch(x){memLoad('',aErr(x))}}
+ try{const r=await sb.from('trip_members').insert({trip_id:t.id,email:e});if(r.error&&r.error.code!=='23505')throw r.error;await memLoad(`${e} eingeladen. Schick der Person jetzt den Link zur App (↗ neben der Adresse).`);memShare(e,true)}catch(x){await memLoad('',aErr(x));const j=$('#mEmail');if(j)j.value=e}}
 async function memDel(e){if(!confirm(`${e} entfernen? Die Person sieht die Reise danach nicht mehr.`))return;try{const r=await sb.from('trip_members').delete().eq('trip_id',cur().id).eq('email',e);if(r.error)throw r.error;memLoad(e+' entfernt.')}catch(x){memLoad('',aErr(x))}}
 function memShare(e,auto){const t=cur(),txt=`Hallo! Ich habe dich zur Reise „${t.name}“ in Radpack eingeladen (unsere Planungs-App). Öffne ${APP_URL} , tippe auf „Eingeladen? Konto anlegen“ und nimm genau diese E-Mail-Adresse: ${e}`;
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({text:txt}).catch(()=>{});return}
