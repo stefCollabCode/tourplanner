@@ -79,5 +79,13 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('gleichzeitig: beide Einträge bei A',(await tr(A))==='{"anna@x.de":{"m":"zug","s":"gebucht"},"ben@x.de":{"m":"rad","s":"offen"}}',await tr(A));
  chk('gleichzeitig: B gleich',(await tr(B))===(await tr(A)),await tr(B));
  chk('keine Kopie der Reise',(await A.evaluate(()=>S.trips.length))===1&&(await B.evaluate(()=>S.trips.length))===1);
+ /* 8.75: Neustart, nur eigene Fahrkarten – Mitfahrende kommen allein aus trip_members (liegen nicht auf dem Gerät); Figuren müssen ohne weiteres Neuzeichnen erscheinen */
+ const ohneBen=x=>{const o={};for(const k in x)if(k!=='ben@x.de')o[k]=x[k];return o};
+ await A.evaluate(()=>{cur().days.forEach(d=>{if(d.tix)d.tix=Object.fromEntries(Object.entries(d.tix).filter(([k])=>k!=='ben@x.de'))});save()});
+ Object.values(trips).forEach(t=>t.data.days.forEach(d=>{if(d.tix)d.tix=ohneBen(d.tix)}));
+ await A.reload();await A.waitForSelector('#naechte .xrow',{state:'attached'});const vor=(await A.$$('#naechte .xrow .pp>span')).length;
+ const fig=await A.waitForFunction(()=>document.querySelectorAll('#naechte .xrow .pp>span').length===4,null,{timeout:15000}).then(()=>true,()=>false);
+ chk('Neustart ohne fremde Fahrkarten: Figuren erscheinen nach dem Laden der Mitfahrenden',fig,{vor,nach:(await A.$$('#naechte .xrow .pp>span')).length});
+ chk('… Ben dabei, noch nichts eingetragen',(await A.$$eval('#naechte .xrow .pp>span',x=>x.filter(e=>/noch nichts eingetragen/.test(e.title)).length))===2,await A.$$eval('#naechte .xrow .pp>span',x=>x.map(e=>e.title)));
  chk('Keine Skriptfehler',!A.errs.length&&!B.errs.length,[A.errs,B.errs]);
  console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`);await b.close();srv.close()});
