@@ -12,12 +12,14 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await ctx.addInitScript(([trip,LSK])=>{if(!localStorage.getItem('seeded')){localStorage.clear();localStorage.setItem('seeded',1);localStorage.setItem(LSK,JSON.stringify({trips:[trip],active:'t1',sync:{}}))}},[trip,LSK]);
  const errs=[];const open=async()=>{const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.dismiss());await pg.goto('http://localhost:8792/');await pg.waitForFunction(()=>typeof S!=='undefined'&&cur());await pg.waitForTimeout(300);return pg};
  const shut=pg=>pg.close({runBeforeUnload:true});
+ /* openM setzt 30 ms nach dem Öffnen den Fokus (erstes Feld bzw. Überschrift); erst danach tippen, sonst landet der Text im falschen Feld */
+ const settled=(pg,id)=>pg.waitForFunction(id=>document.getElementById(id).contains(document.activeElement),id,{timeout:5000});
  const draft=pg=>pg.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),DK);
  const sheet=pg=>pg.evaluate(()=>!document.getElementById('mDay').hidden&&D&&D.i);
  const setLS=(pg,v)=>pg.evaluate(([k,v])=>v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k),[DK,v]);
 
  /* 1: tippen, App „beendet“, neu geöffnet */
- let pg=await open();await pg.evaluate(()=>dayOpen(1));chk('Nur geöffnet, nichts geändert: kein Entwurf',!(await draft(pg)));
+ let pg=await open();await pg.evaluate(()=>dayOpen(1));await settled(pg,'mDay');chk('Nur geöffnet, nichts geändert: kein Entwurf',!(await draft(pg)));
  await pg.fill('#dTo','Bozen');await pg.click('#mDay [data-act=c-add]');await pg.fill('#cList [data-c="0"] [data-k=name]','Hotel Post');
  await pg.waitForFunction(k=>{const x=JSON.parse(localStorage.getItem(k)||'null');return x&&x.d.cands&&x.d.cands[0]&&x.d.cands[0].name==='Hotel Post'},DK);
  chk('Entwurf wird beim Tippen gesichert',(await draft(pg)).d.to==='Bozen');
@@ -33,11 +35,11 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Speichern: übernommen, Entwurf gelöscht',await pg.evaluate(()=>cur().days[1].to)==='Bozen'&&await pg.evaluate(()=>cur().days[1].cands[0].name)==='Hotel Post'&&!(await draft(pg)));
  await shut(pg);pg=await open();chk('Danach Neustart: kein Blatt offen',(await sheet(pg))===false);
  /* 3: Verwerfen löscht den Entwurf */
- await pg.evaluate(()=>dayOpen(0));await pg.fill('#dFrom','Reutte');await pg.waitForFunction(k=>!!localStorage.getItem(k),DK);
+ await pg.evaluate(()=>dayOpen(0));await settled(pg,'mDay');await pg.fill('#dFrom','Reutte');await pg.waitForFunction(k=>!!localStorage.getItem(k),DK);
  await pg.evaluate(()=>{dayCancel()});await pg.click('#mAsk [data-v=drop]');await pg.waitForFunction(()=>document.getElementById('mDay').hidden);
  chk('Verwerfen: Entwurf gelöscht, Reise unverändert',!(await draft(pg))&&await pg.evaluate(()=>cur().days[0].from)==='Füssen');
  /* 4: sofort nach dem Tippen beendet (vor der Wartezeit) – gesichert beim Verlassen der Seite */
- await pg.evaluate(()=>dayOpen(0));await pg.fill('#dKm','80');await shut(pg);pg=await open();await pg.waitForFunction(()=>!document.getElementById('mDay').hidden,null,{timeout:5000}).catch(()=>{});
+ await pg.evaluate(()=>dayOpen(0));await settled(pg,'mDay');await pg.fill('#dKm','80');await shut(pg);pg=await open();await pg.waitForFunction(()=>!document.getElementById('mDay').hidden,null,{timeout:5000}).catch(()=>{});
  chk('Sofort beendet: trotzdem wiederhergestellt',await sheet(pg)===0&&await pg.inputValue('#dKm')==='80',await sheet(pg));
  await pg.evaluate(()=>{dayCancel()});await pg.click('#mAsk [data-v=drop]');
  /* 5: verschobener Tag wird über die Kennung gefunden */
@@ -58,7 +60,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await pg.evaluate(()=>{closeM('mDay');D=null});
  const has=(pg,k)=>pg.evaluate(k=>!!localStorage.getItem(k),k);const isOpen=(pg,id)=>pg.evaluate(id=>!document.getElementById(id).hidden,id);
  const waitOpen=(pg,id)=>pg.waitForFunction(id=>!document.getElementById(id).hidden,id,{timeout:5000}).catch(()=>{});
- await pg.evaluate(()=>wizOpen('new'));chk('Neue Reise nur geöffnet: kein Entwurf',!(await has(pg,DW)));
+ await pg.evaluate(()=>wizOpen('new'));await settled(pg,'mWiz');chk('Neue Reise nur geöffnet: kein Entwurf',!(await has(pg,DW)));
  await pg.fill('#wName','Elbe 2028');await pg.fill('#wNotes','Treffpunkt Dresden Hbf');await pg.fill('#wArrD','2028-05-01');await pg.fill('#wStart','2028-05-02');
  await tap(pg,'#wNext');await pg.waitForSelector('#wBody [data-act=w-add]');await tap(pg,'#wBody [data-act=w-add][data-type=ride]');await pg.locator('#wBody [data-row] [data-k=to]').last().fill('Meißen');
  await shut(pg);pg=await open();await waitOpen(pg,'mWiz');
@@ -72,12 +74,12 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Anlegen: Reise da, Entwurf gelöscht',await pg.evaluate(()=>S.trips.some(t=>t.name==='Elbe 2028'&&t.days.some(d=>d.to==='Meißen')))&&!(await has(pg,DW)));
  await pg.evaluate(()=>{S.active='t1';render()});
  /* Reise bearbeiten */
- await pg.evaluate(()=>wizOpen('edit'));await pg.fill('#wNotes','Neuer Text');await shut(pg);pg=await open();await waitOpen(pg,'mWiz');
+ await pg.evaluate(()=>wizOpen('edit'));await settled(pg,'mWiz');await pg.fill('#wNotes','Neuer Text');await shut(pg);pg=await open();await waitOpen(pg,'mWiz');
  chk('Reise bearbeiten: wiederhergestellt, richtige Reise aktiv',await pg.evaluate(()=>W&&W.mode==='edit'&&W.t.id==='t1'&&W.t.notes==='Neuer Text'&&S.active==='t1'));
  await pg.evaluate(()=>{wizCancel()});await pg.waitForSelector('#mAsk');await tap(pg,'#mAsk [data-v=drop]');await pg.waitForFunction(()=>document.getElementById('mWiz').hidden);
  chk('Verwerfen: Entwurf gelöscht, Reise unverändert',!(await has(pg,DW))&&await pg.evaluate(()=>cur().notes)!=='Neuer Text');
  /* ---------- 8.56: Gefahrene Tour ---------- */
- await pg.evaluate(()=>{S.active='t1';render();gdOpen(cur().days.findIndex(d=>d.id==='d1'))});await tap(pg,'#mDone [data-act=gd-hand]');await pg.fill('#gdKm','74,5');await pg.fill('#gdMin','5:10');
+ await pg.evaluate(()=>{S.active='t1';render();gdOpen(cur().days.findIndex(d=>d.id==='d1'))});await settled(pg,'mDone');await tap(pg,'#mDone [data-act=gd-hand]');await pg.fill('#gdKm','74,5');await pg.fill('#gdMin','5:10');
  await tap(pg,'#mDone .stpick [data-v=kuchen]');await shut(pg);pg=await open();await waitOpen(pg,'mDone');
  const g=await pg.evaluate(()=>GD&&{mode:GD.mode,st:GD.st,km:document.getElementById('gdKm')&&document.getElementById('gdKm').value,min:document.getElementById('gdMin')&&document.getElementById('gdMin').value});
  chk('Gefahrene Tour: Blatt wieder offen mit km, Zeit und Stempel',g&&g.mode==='hand'&&g.km==='74,5'&&g.min==='5:10'&&g.st==='kuchen',g);
