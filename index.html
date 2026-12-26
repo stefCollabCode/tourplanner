@@ -537,7 +537,7 @@ label.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.73 „Kaffeetasse“ · 26.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.74 „Ohne Frühstück still“ · 26.12.2026';
 /* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
 const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;
@@ -865,12 +865,12 @@ document.addEventListener('mouseup',()=>{if(!RDR)return;if(RDR.mv)NOCLICK=Date.n
 /* Ampel: Form + Farbe, Status als Text für Bildschirmleser; abgesagt wie offen */
 const DOT={gebucht:'ok',spontan:'ok',reserviert:'ok',angefragt:'req',Idee:'idea'};
 const dotHTML=st=>`<span class="dot ${DOT[st]||'open'}" title="${esc(st||'offen')}" aria-hidden="true"></span><span class="sr">${esc(st||'offen')}</span>`;
-/* Frühstück inklusive: Kaffeetassen-Emoji statt Text (8.72 Croissant, 8.73 auf Wunsch der Nutzerin Tasse: „gut zu erkennen, nicht zu bunt“), Text für Bildschirmleser und Maus-Hinweis */
+/* Frühstück inklusive: Kaffeetassen-Emoji statt Text (8.72 Croissant, 8.73 auf Wunsch der Nutzerin Tasse: „gut zu erkennen, nicht zu bunt“; 8.74: ohne Frühstück steht nichts), Text für Bildschirmleser und Maus-Hinweis */
 const bfIC=()=>'<span class="bfc" title="Frühstück inklusive"><span aria-hidden="true">☕️</span><span class="sr">Frühstück inklusive</span></span>';
 /* Nacht: „Nacht · Fr → Sa“; gestrichelt, solange nicht gebucht (oder umbuchen) */
 function stayHTML(t,d,i){const a=d.acc,dd=dayDate(t,i),q=!!shiftOf(t,i)||!['gebucht','spontan'].includes(a.status),camp=a.kind==='camp';
  const wd=x=>wdOf(x).slice(0,2),sn=dd?`Nacht · ${wd(dd)} → ${wd(addDays(dd,1))}`:'Nacht';
- const sub=[[a.pp!=null?eur(num(a.pp))+' p. P.':'',camp?'Camping':a.bf==='ja'?bfIC():a.bf==='nein'?'ohne Frühstück':''],[a.by?esc(a.by):'',d.cands.length?d.cands.length+' Option(en)':'']].map(z=>z.filter(Boolean).join(' · ')).filter(Boolean).map(x=>`<div class="sub">${x}</div>`).join('');
+ const sub=[[a.pp!=null?eur(num(a.pp))+' p. P.':'',camp?'Camping':a.bf==='ja'?bfIC():''],[a.by?esc(a.by):'',d.cands.length?d.cands.length+' Option(en)':'']].map(z=>z.filter(Boolean).join(' · ')).filter(Boolean).map(x=>`<div class="sub">${x}</div>`).join('');
  return `<div class="stay${q?' q':''}"><div class="bed">${camp?IC.tent:IC.bed}</div><div class="si"><div class="sn">${sn}</div><div class="nm">${a.name&&safeUrl(a.link)?`<a class="nml" href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener">${esc(a.name)}<span aria-hidden="true"> ↗</span></a>`:a.name?esc(a.name):a.status==='spontan'?'Platz vor Ort':'Unterkunft noch offen'}</div>${sub}</div></div>`}
 /* Tageslicht am Etappenziel: NOAA „General Solar Position Calculations“ (gml.noaa.gov/grad/solcalc/solareqns.PDF), Zenit 90,833°; Uhrzeit des Geräts */
 const GO='09:00',toMin=s=>{const m=String(s||'').match(/^(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null},goOf=(t,d)=>(d&&d.go)||t.go||GO,hmS=m=>(m<0?'−':'')+hm(Math.abs(Math.round(m)));

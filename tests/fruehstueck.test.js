@@ -1,5 +1,5 @@
 /* Radpack-Test: fruehstueck (8.72) – „Frühstück inklusive“ als ☕️ auf der Etappenkarte, in der Nächte-Liste und in der Kostenaufstellung,
-   mit Text für VoiceOver und Maus-Hinweis; „ohne Frühstück“ bleibt Text, Camping zeigt kein Croissant.
+   mit Text für VoiceOver und Maus-Hinweis; „ohne Frühstück“ zeigt nichts (8.74), Camping zeigt kein Croissant.
    Aufruf: node tests/fruehstueck.test.js (Playwright + Chromium nötig) */
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..'),seed=require('./lib/seed.js');let pass=0,fail=0;const ok=(c,m)=>{c?pass++:fail++;console.log((c?'✅ ':'❌ ')+m)};
@@ -14,7 +14,8 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  const card=i=>pg.evaluate(i=>{const s=document.querySelector(`#rail .day[data-i="${i}"] .stay`);return s?{txt:s.textContent,bf:s.querySelectorAll('.bfc').length}:null},i);
  let c=await card(0);ok(c&&c.bf===1&&c.txt.includes('☕️'),'Karte mit Frühstück: Croissant');
  ok(c&&!c.txt.includes('Frühstück inkl.'),'Karte: kein Text „Frühstück inkl.“ mehr');
- c=await card(1);ok(c&&c.bf===0&&c.txt.includes('ohne Frühstück'),'ohne Frühstück: Text bleibt, kein Croissant');
+ c=await card(1);ok(c&&c.bf===0&&!/Frühstück/.test(c.txt),'ohne Frühstück: kein Text, keine Tasse (8.74)');
+ c=await card(3);ok(c&&c.bf===0&&!/Frühstück/.test(c.txt),'ohne Angabe: kein Text, keine Tasse');
  c=await card(2);ok(c&&c.bf===0&&c.txt.includes('Camping'),'Camping: kein Croissant');
  ok(await pg.evaluate(()=>[...document.querySelectorAll('.bfc')].every(e=>e.title==='Frühstück inklusive'&&e.querySelector('[aria-hidden="true"]').textContent==='☕️'&&e.querySelector('.sr').textContent==='Frühstück inklusive')),'VoiceOver liest „Frühstück inklusive“, Emoji ausgeblendet, Maus-Hinweis');
  await pg.click('[data-go="naechte"]');await pg.waitForSelector('.nrow');
