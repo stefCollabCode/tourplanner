@@ -186,6 +186,9 @@ td.r,th.r{text-align:right}tfoot td{font-weight:800;border-bottom:none}
 .nstat{display:flex;padding:14px 4px}.nstat div{flex:1;text-align:center}.nstat div+div{border-left:1px solid var(--line)}.nstat b{display:block;font-size:calc(22px + var(--dt));font-weight:800;font-variant-numeric:tabular-nums}.nstat small{color:var(--mut);font-size:calc(12.5px + var(--dt))}
 .nrow{display:flex;align-items:center;gap:12px;padding:11px 12px 11px 8px;cursor:pointer}.nrow+.nrow{border-top:1px solid var(--line)}
 .nrow .dd{width:46px;flex:0 0 46px;text-align:center;line-height:1.1}.nrow .dd small{display:block;font-size:calc(11.5px + var(--dt));font-weight:800;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}.nrow .dd b{font-size:calc(22px + var(--dt));font-weight:700}
+.newp{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:99px;background:var(--acc);color:#121714;font-size:calc(12px + var(--dt));font-weight:700;line-height:1.35;vertical-align:1px}
+.bkl .row{padding:10px 16px;min-height:calc(60px + var(--dt))}.bkl .row .fig{width:36px;height:36px;flex:0 0 36px}.bkl .row+.row::before{left:66px}
+.bkl .row .tx{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:1;min-width:0;line-height:1.3;text-align:left}.bkl .row .tx small{margin:0;padding:0;text-align:left;color:var(--mut);font-weight:400;font-size:calc(14px + var(--dt))}.bkh{margin:10px 16px 4px;font-size:calc(14px + var(--dt))}
 .nrow .tx{flex:1;min-width:0}.nrow .tx b{display:block;font-size:calc(16.5px + var(--dt));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nrow .tx small{color:var(--mut);font-size:calc(14px + var(--dt))}
 .st{font-size:calc(12.5px + var(--dt));font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto}.st.ok{color:var(--dot-ok);background:color-mix(in srgb,var(--dot-ok) 14%,transparent)}.st.req{color:var(--dot-req);background:color-mix(in srgb,var(--dot-req) 15%,transparent)}.st.open{color:var(--dot-open);background:color-mix(in srgb,var(--dot-open) 12%,transparent)}.st.idea{color:var(--mut);background:var(--paper2)}
 #naechte details.det{margin-top:14px}
@@ -512,6 +515,11 @@ label.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  <div class="dlg-body" id="tsBody"></div>
 </form></div>
 
+<div class="modal" id="mBk" hidden><form onsubmit="return false" class="sform"><!-- Neu gebucht (8.71) -->
+ <div class="dlg-head"><h3>Neu seit deinem letzten Besuch</h3><button type="button" class="btn ghost xbtn" data-act="bk-close" aria-label="Schließen">✕</button></div>
+ <div class="dlg-body" id="bkBody"></div>
+ <div class="dlg-foot"><div class="spacer"></div><button type="button" class="btn primary" data-act="bk-close">Alles klar</button></div>
+</form></div>
 <div class="modal" id="mHist" hidden><form onsubmit="return false" class="sform"><!-- Frühere Stände (8.68) -->
  <div class="dlg-head"><div><h3 id="hTitle">Frühere Stände</h3><p class="muted" id="hSub" style="margin:2px 0 0;font-size:calc(13.5px + var(--dt))"></p></div><button type="button" class="btn ghost xbtn" data-act="h-close" aria-label="Schließen">✕</button></div>
  <div class="dlg-body" id="hBody"></div>
@@ -529,7 +537,7 @@ label.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.70 „Wer hat noch kein Konto?“ · 25.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.71 „Neu gebucht“ · 26.12.2026';
 /* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
 const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;
@@ -581,7 +589,7 @@ const fin=v=>typeof v==='number'&&isFinite(v);
 const sAlt=a=>Array.isArray(a)&&a.length>1&&a.length<=5000&&a.every(fin)?a:null;
 const sLL=a=>Array.isArray(a)&&a.length>1&&a.length<=5000&&a.every(q=>Array.isArray(q)&&q.length===2&&q.every(fin))?a:null;
 function fixPlace(o,base,stats){o=Object.assign(base,o&&typeof o==='object'?o:{});for(const k of ['name','addr','link','by'])o[k]=sStr(o[k]);o.pp=sNum(o.pp);o.bf=sOne(o.bf,['','ja','nein'],'');o.kind=sOne(o.kind,['','camp'],'');o.status=sOne(o.status,stats,stats[0]);
- delete o.storno;delete o.note;if(o.bdate!==undefined){const b=sDate(o.bdate);if(b)o.bdate=b;else delete o.bdate}return o}
+ delete o.storno;delete o.note;if(o.bu!==undefined){const u=sStr(o.bu,64).trim();if(u)o.bu=u;else delete o.bu}if(o.bt!==undefined){const b=sStr(o.bt,40);if(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(b)&&!isNaN(Date.parse(b)))o.bt=b;else delete o.bt}if(o.bdate!==undefined){const b=sDate(o.bdate);if(b)o.bdate=b;else delete o.bdate}return o}
 /* An- und Rückreise je Person (Schlüssel: E-Mail, ohne Anmeldung „ich“): m = Verkehrsmittel, s = Ticket offen/gebucht, n = eigene Notiz */
 const TXM=['zug','auto','rad','andere'],TXL={zug:'Zug',auto:'Auto',rad:'Rad',andere:'Andere'};
 function fixTix(o){const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const [k,v] of Object.entries(o)){if(!k||k.length>200||!v||typeof v!=='object'||Array.isArray(v))continue;const n=sStr(v.n,300),e={m:sOne(v.m,TXM,'zug'),s:sOne(v.s,['offen','gebucht'],'offen')};if(n)e.n=n;const ab=sTime(v.ab),an=sTime(v.an);if(ab)e.ab=ab;if(an)e.an=an;r[k.toLowerCase()]=e}return r}
@@ -643,7 +651,7 @@ const dWk=iso=>wdOf(iso).slice(0,2)+' '+dShort(iso);
 const shiftTxt=(t,i,sh)=>`${t.days[i].acc.name||'Unterkunft'}: ${sh.st==='gebucht'?'gebucht':'angefragt'} für Nacht ${dWk(sh.old)}, jetzt ${dWk(sh.now)}`;
 function saveLocal(){S.trips.forEach(syncBD);try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Speichern im Browser nicht möglich: '+e.message,6000)}}
 /* Speichern: im Browser, danach (angemeldet) mit kurzer Verzögerung in die Cloud */
-function save(){saveLocal();cloudSoon()}
+function save(){try{bkStamp()}catch(e){console.error(e)}saveLocal();cloudSoon()}
 const cur=()=>S.trips.find(t=>t.id===S.active)||null;
 const dayDate=(t,i)=>t.start?addDays(t.start,i):'';
 const roomsOf=t=>Math.max(1,Math.round(num(t.rooms)||1));
@@ -1191,7 +1199,7 @@ function drawRelief(){const cv=$('#route canvas.relief');if(!cv)return;const key
 function paintRelief(cv,img){if(img.zf){cv.dataset.zf=img.zf.toFixed(2);cv.dataset.iv=img.iv}cv.width=img.width;cv.height=img.height;cv.getContext('2d').putImageData(img,0,0);cv.classList.add('on')}
 function mapHi(k){document.querySelectorAll('#route [data-rk]').forEach(e=>{const r=+e.dataset.rk;e.classList.toggle('hi',k===r);e.classList.toggle('dim',k!=null&&k!==r)});const m=$('#route .tmap');if(m)layoutMap(m,k)}
 const EMPTYSVG=`<svg viewBox="0 0 240 110" aria-hidden="true"><path d="M0 100 L40 70 L60 82 L100 30 L130 62 L150 50 L190 88 L240 60 L240 110 L0 110Z" fill="#3a6b52" opacity=".15"/><path d="M0 100 L40 70 L60 82 L100 30 L130 62 L150 50 L190 88 L240 60" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="30" r="5" fill="var(--acc)"/></svg>`;
-function render(){renderSel();const t=cur(),A=$('#app');if(t&&USER)pSumSync(t);if(!USER||!t)['mPack','mPackAdd','mPackT','mPackI'].forEach(id=>{const m=document.getElementById(id);if(m&&!m.hidden&&(!USER||id==='mPack'||id==='mPackAdd'))m.hidden=true});else{if(!$('#mPack').hidden)packRender();if(!$('#mPackT').hidden&&$('#mPackI').hidden)ptRender()}if(IO){IO.disconnect();IO=null}
+function render(){renderSel();if(USER)try{bkBase()}catch(e){}const t=cur(),A=$('#app');if(t&&USER)pSumSync(t);if(!USER||!t)['mPack','mPackAdd','mPackT','mPackI'].forEach(id=>{const m=document.getElementById(id);if(m&&!m.hidden&&(!USER||id==='mPack'||id==='mPackAdd'))m.hidden=true});else{if(!$('#mPack').hidden)packRender();if(!$('#mPackT').hidden&&$('#mPackI').hidden)ptRender()}if(IO){IO.disconnect();IO=null}
  const lk=locked();document.documentElement.classList.toggle('locked',lk);
  const F=$('#fAuth');
  if(lk){if(PG)pgOpen(null);$('#tDates').textContent='';if(F.parentElement.id==='lpage')return;
@@ -1249,8 +1257,8 @@ function nightsHTML(t,N,T){const c={gebucht:0,angefragt:0,offen:0};N.forEach(({d
   if(m!==mon){if(h)h+='</div>';h+=(m?`<p class="mhd">${m}</p>`:'')+'<div class="grp">';mon=m||' '}
   const dt=iso?new Date(iso+'T12:00:00'):null,place=d.to||d.from||'';
   if(tr)h+=trvRow(t,d,i,dt);if(!hasNight(t,i))return;
-  h+=`<div class="nrow" data-act="day" data-i="${i}" role="button" tabindex="0" aria-label="${esc((a.name||'Unterkunft')+' '+place)} bearbeiten"><div class="dd">${dt?`<small>${WDS[dt.getDay()]}</small><b>${dt.getDate()}</b>`:`<small>Nacht</small><b>${i+1}</b>`}</div>
-   <div class="tx"><b>${a.name?esc(a.name):a.status==='spontan'?'Vor Ort suchen':'Unterkunft suchen'}</b><small>${esc([d.type==='rest'?'Ruhetag':'',place,a.pp!=null?nf(num(a.pp),0)+' € p. P.':''].filter(Boolean).join(' · '))}</small></div><span class="tl ${cls[a.status]||'open'}" role="img" aria-label="${esc(a.status)}" title="${esc(a.status)}"></span>${IK.chev}</div>`});
+  h+=`<div class="nrow" data-act="day" data-i="${i}" role="button" tabindex="0" aria-label="${bkNew(t,d)?'Neu: ':''}${esc((a.name||'Unterkunft')+' '+place)} bearbeiten"><div class="dd">${dt?`<small>${WDS[dt.getDay()]}</small><b>${dt.getDate()}</b>`:`<small>Nacht</small><b>${i+1}</b>`}</div>
+   <div class="tx"><b>${a.name?esc(a.name):a.status==='spontan'?'Vor Ort suchen':'Unterkunft suchen'}</b><small>${bkNew(t,d)?'<span class="newp">Neu</span>':''}${esc([d.type==='rest'?'Ruhetag':'',place,a.pp!=null?nf(num(a.pp),0)+' € p. P.':''].filter(Boolean).join(' · '))}</small></div><span class="tl ${cls[a.status]||'open'}" role="img" aria-label="${esc(a.status)}" title="${esc(a.status)}"></span>${IK.chev}</div>`});
  if(h)h+='</div>';
  return `<div class="grp nstat"><div><b style="color:var(--dot-ok)">${c.gebucht}</b><small>gebucht</small></div><div><b style="color:var(--dot-req)">${c.angefragt}</b><small>angefragt</small></div><div><b style="color:var(--dot-open)">${c.offen}</b><small>offen</small></div><div><b>${nf(T.total,0)} €</b><small>${nf(T.pp,0)} € p. P.</small></div></div>${h}${T.missingPrice?`<p class="gnote">${T.missingPrice} ${T.missingPrice===1?'Nacht':'Nächte'} noch ohne Preis.</p>`:''}`}
 /* Reisetage in der Nächte-Liste: Datum wie die Nächte, eigenes Verkehrsmittel und Ticket, darunter alle Mitfahrenden */
@@ -1421,7 +1429,7 @@ function draftRestore(){const L=[];for(const k of Object.keys(DRAFTK)){let x=nul
   if(pObj(x.v))GDF.forEach(id=>{const e=document.getElementById(id);if(e&&typeof x.v[id]==='string')e.value=x.v[id].slice(0,300)});
   draftTell('Nicht gespeicherte Eingaben zur gefahrenen Tour wiederhergestellt.')}
  }catch(e){console.error(e);draftDel(k);['mDay','mWiz','mDone'].forEach(id=>{document.getElementById(id).hidden=true});D=W=GD=null}}
-function dayOpen(i){const t=cur();D={i,d:clone(t.days[i])};{const x=D.d.tix,k=meKey();if(USER&&x&&x.ich){if(!x[k])x[k]=x.ich;delete x.ich}}$('#dTitle').textContent=`${t.days[i].type==='ride'?'Etappe '+rideNo(t,i):dayName(t,i)} · ${dayLabel(t,i)}`;dayRender();{const n=t.days.length;$('#mDay [data-act=d-up]').disabled=i<=0;$('#mDay [data-act=d-down]').disabled=i>=n-1}openM('mDay')}
+function dayOpen(i){const t=cur();bkSeen(t,i);D={i,d:clone(t.days[i])};{const x=D.d.tix,k=meKey();if(USER&&x&&x.ich){if(!x[k])x[k]=x.ich;delete x.ich}}$('#dTitle').textContent=`${t.days[i].type==='ride'?'Etappe '+rideNo(t,i):dayName(t,i)} · ${dayLabel(t,i)}`;dayRender();{const n=t.days.length;$('#mDay [data-act=d-up]').disabled=i<=0;$('#mDay [data-act=d-down]').disabled=i>=n-1}openM('mDay')}
 function dayRender(){const t=cur(),d=D.d,a=d.acc,i=D.i,night=i<t.days.length-1;
  $('#dBody').innerHTML=`<div class="fgrid">${d.type==='travel'?tixHTML(t,d)+'<div class="fsec">Reisetag</div>':''}<div class="s4 place"><label class="f">Start<input id="dFrom" value="${esc(d.from)}"></label>
  <label class="f">Art<select id="dType">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}"${d.type===k?' selected':''}>${v}</option>`).join('')}</select></label>
@@ -1556,7 +1564,7 @@ const cloudClean=t=>!!USER&&!!S.sync[t.id]?.remote&&cloudHash(t)===S.sync[t.id].
 const isMember=t=>!!t&&!!USER&&!!S.sync[t.id]?.remote&&S.sync[t.id].owner!==USER.id;
 function cloudWant(t){if(USER){const m=SM(t.id);m.want=true;m.local=false}}
 function setSt(st,msg){CST=st;CMSG=msg||'';const d=$('#cDot');if(d)d.className='cd '+st;if(PG==='acct')acctRender()}
-function cloudErr(e){console.error(e);const m=String(e&&(e.message||e)||'');
+function cloudErr(e){console.error(e);const m=String(e&&(e.message||e)||'');setTimeout(bkShow,0);
  if(!navigator.onLine||e instanceof TypeError||/fetch|network|load failed|ohne Netz|Netz zu langsam/i.test(m))setSt('net','Offline – Änderungen werden abgeglichen, sobald Internet da ist.');else setSt('err','Abgleich fehlgeschlagen: '+m)}
 let CQ=Promise.resolve(),PUSHT=null;
 const cq=f=>CQ=CQ.then(f).catch(cloudErr);
@@ -1588,9 +1596,9 @@ async function cloudPull(fromPush){if(!USER||editOpen())return;setSt('busy');
   if(cloudHash(t)!==m.h){Object.assign(m,{remote:false,want:true,v:null,owner:''});msg.push(`„${t.name}“ ist nicht mehr geteilt; deine Änderungen werden als eigene Reise gespeichert.`)}
   else{S.trips=S.trips.filter(x=>x!==t);delete S.sync[t.id];gone++}}
  if(gone)msg.push(gone+(gone===1?' Reise wurde':' Reisen wurden')+' gelöscht oder nicht mehr mit dir geteilt.');
- if(!cur())S.active=S.trips[0]?.id||null;saveLocal();if(changed||gone||msg.length)render();if(msg.length)toast(msg.join(' '),8000);if(oldTodo&&!fromPush)cloudSoon();
+ if(!cur())S.active=S.trips[0]?.id||null;bkScan();saveLocal();if(changed||gone||msg.length)render();if(msg.length)toast(msg.join(' '),8000);if(oldTodo&&!fromPush)cloudSoon();
  await profPull();
- if(fromPush){setSt('ok');if(S.trips.some(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h))cloudSoon()}else await cloudPush()}
+ if(fromPush){setSt('ok');if(S.trips.some(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h))cloudSoon()}else await cloudPush();bkShow()}
 function cloudNow(show){if(!USER)return;cq(async()=>{await cloudPull();if(show&&CST==='ok')toast('Alles abgeglichen.')})}
 /* Nach dem Anmelden: Abgleich; Reisen, die nur auf diesem Gerät liegen, einmalig zum Hochladen anbieten */
 async function cloudLogin(){const u=USER;if(!u)return;
@@ -1603,7 +1611,7 @@ async function cloudLogout(){if(!sb)return;const b=$('#aBody .btn.danger');if(b)
  await CQ;try{await cloudPush()}catch(e){cloudErr(e)}
  const open=S.trips.filter(t=>cloudOn(t)&&cloudHash(t)!==S.sync[t.id].h);
  if(open.length&&!confirm(`${open.length} Reise(n) mit Änderungen sind noch nicht in der Cloud (keine Verbindung?). Beim Abmelden gehen diese Änderungen verloren. Trotzdem abmelden?`)){if(b)b.disabled=false;return}
- S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};NEU={};newDot();BASE={};try{localStorage.removeItem(BASEK)}catch(e){}PK=null;PON=false;pkSave();draftDel();DELT=[];HI=null;RAD=null;RADPULLED='';radSave();delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
+ S.trips=S.trips.filter(t=>!S.sync[t.id]?.remote&&!S.sync[t.id]?.want);S.sync={};MEMS={};NEU={};newDot();BASE={};try{localStorage.removeItem(BASEK)}catch(e){}PK=null;PON=false;pkSave();draftDel();BK=null;try{localStorage.removeItem(BKK)}catch(e){}DELT=[];HI=null;RAD=null;RADPULLED='';radSave();delete S.syncUser;if(!cur())S.active=S.trips[0]?.id||null;saveLocal();
  await sb.auth.signOut().catch(()=>{});USER=null;setSt('off');closeM('mAuth');render();toast('Abgemeldet. Reisen aus der Cloud wurden von diesem Gerät entfernt.',5000)}
 async function delTrip(t){if(!t)return;const m=S.sync[t.id],remote=USER&&m&&m.remote,member=isMember(t);
  if(!confirm(member?`Reise „${t.name}“ verlassen? Du siehst sie danach nicht mehr; die anderen behalten sie.`:remote?`Reise „${t.name}“ für alle löschen? Auch Mitfahrende verlieren den Zugriff.`:`Reise „${t.name}“ wirklich löschen?\n\nTipp: Vorher unter Konto › Sicherung alle Reisen als Datei sichern.`))return;
@@ -1738,6 +1746,52 @@ let PROF={},MEMS={},PROFWARN=false,NEU={};
 const SEENK=LS+'-seen',seenGet=()=>{try{return JSON.parse(localStorage.getItem(SEENK)||'null')}catch(e){return null}},seenPut=o=>{try{localStorage.setItem(SEENK,JSON.stringify(o))}catch(e){}};
 function seenMark(id){if(!NEU[id])return;delete NEU[id];const o=seenGet();if(o&&USER&&o.u===USER.id){o.s[id]=1;seenPut(o)}newDot()}
 function newDot(){const d=$('#nDot');if(d)d.hidden=!Object.keys(NEU).length}
+/* Neu gebucht (8.71): Wer eine Unterkunft bucht, storniert oder umbucht, schreibt Konto (bu) und Zeit (bt) an die Nacht.
+   Jedes Gerät merkt sich den zuletzt gesehenen Stand je Nacht (-bk: s = [Status, Name, bt]), sammelt Änderungen anderer in q
+   und zeigt sie beim Öffnen gesammelt in einem Blatt; „Neu“ (nw) steht in der Nächte-Liste, bis die Nacht geöffnet wurde.
+   Älterer Stamp (z. B. „Frühere Stände“ zurückgeholt) oder ohne Konto → keine Meldung, nur neuer Stand. */
+const BKK=LS+'-bk';let BK=null,BKOPEN=true;
+function bkGet(){if(!USER)return null;if(!BK){try{BK=JSON.parse(localStorage.getItem(BKK)||'null')}catch(e){BK=null}}
+ if(!pObj(BK)||BK.u!==USER.id||!pObj(BK.s)||!Array.isArray(BK.q)||!pObj(BK.nw))BK={u:USER.id,s:{},q:[],nw:{}};return BK}
+const bkPut=()=>{if(BK)try{localStorage.setItem(BKK,JSON.stringify(BK))}catch(e){}};
+const bkNights=t=>t.days.slice(0,-1).filter(d=>d&&d.acc);
+const bkSnap=t=>Object.fromEntries(bkNights(t).map(d=>[d.id,[d.acc.status,d.acc.name||'',d.acc.bt||'']]));
+/* Trips ohne gemerkten Stand: aktueller Stand gilt als gesehen (keine Flut alter Meldungen) */
+function bkBase(){const B=bkGet();if(!B)return;let ch=0;S.trips.forEach(t=>{if(!B.s[t.id]){B.s[t.id]=bkSnap(t);ch=1}});if(ch)bkPut()}
+/* Eigene Änderung (aus save): Konto und Zeit an die Nacht */
+function bkStamp(){const B=bkGet();if(!B)return;let ch=0;
+ S.trips.forEach(t=>{const SN=B.s[t.id];if(!SN){B.s[t.id]=bkSnap(t);ch=1;return}
+  bkNights(t).forEach(d=>{const a=d.acc,e=SN[d.id];if(!e&&!['gebucht'].includes(a.status)){SN[d.id]=[a.status,a.name||'',a.bt||''];ch=1;return}
+   if(e&&e[0]===a.status&&e[1]===(a.name||''))return;a.bu=USER.id;a.bt=new Date().toISOString();SN[d.id]=[a.status,a.name||'',a.bt];ch=1})});
+ if(ch)bkPut()}
+/* Nach dem Abgleich (vor jedem weiteren save): Änderungen anderer einsammeln */
+function bkScan(){const B=bkGet();if(!B)return;const ids=new Set(S.trips.map(t=>t.id));
+ for(const id of Object.keys(B.s))if(!ids.has(id)){delete B.s[id];delete B.nw[id]}B.q=B.q.filter(x=>ids.has(x.t));
+ S.trips.forEach(t=>{const SN=B.s[t.id];if(!SN){B.s[t.id]=bkSnap(t);return}const live=new Set();
+  bkNights(t).forEach(d=>{live.add(d.id);const a=d.acc,e=SN[d.id],nm=a.name||'';if(e&&e[0]===a.status&&e[1]===nm)return;
+   const bt=a.bt||'',fresh=a.bu&&a.bu!==USER.id&&bt&&(!e||!e[2]||bt>e[2]);SN[d.id]=[a.status,nm,bt];if(!fresh)return;
+   const og=!!e&&e[0]==='gebucht',ng=a.status==='gebucht';let k=null;
+   if(!og&&ng)k='b';else if(og&&ng&&e[1]!==nm)k='u';else if(og&&!ng)k='x';if(!k)return;
+   B.q=B.q.filter(x=>!(x.t===t.id&&x.d===d.id));B.q.push({t:t.id,d:d.id,k,w:a.bu,n:nm,o:e?e[1]:'',s:a.status,at:bt});(B.nw[t.id]=B.nw[t.id]||{})[d.id]=1});
+  for(const k of Object.keys(SN))if(!live.has(k))delete SN[k];if(B.nw[t.id])for(const k of Object.keys(B.nw[t.id]))if(!live.has(k))delete B.nw[t.id][k]});
+ B.q=B.q.slice(-30);bkPut()}
+const bkNew=(t,d)=>{const B=bkGet();return !!(B&&t&&d&&B.nw[t.id]&&B.nw[t.id][d.id])};
+function bkSeen(t,i){const B=bkGet(),d=t&&t.days[i];if(!B||!d||!B.nw[t.id]||!B.nw[t.id][d.id])return;delete B.nw[t.id][d.id];bkPut();document.querySelectorAll(`.nrow[data-i="${i}"] .newp`).forEach(e=>e.remove())}
+const BKX={offen:'wieder offen',angefragt:'jetzt angefragt','entfällt':'Nacht entfällt',spontan:'vor Ort suchen'};
+const bkWho=id=>PROF[id]?nameOf(id):'Jemand';
+function bkRows(){const B=bkGet();if(!B)return [];const out=[];
+ [...B.q].sort((a,b)=>a.at<b.at?1:-1).forEach(x=>{const t=S.trips.find(y=>y.id===x.t),i=t?t.days.findIndex(d=>d.id===x.d):-1;if(i<0||i>=t.days.length-1)return;out.push({x,t,i})});return out}
+/* Nur beim Öffnen (Start, zurück in die App), nie mitten in einer Eingabe */
+function bkShow(){if(!BKOPEN||!USER)return;if(document.getElementById('spl')){clearTimeout(bkShow.h);bkShow.h=setTimeout(bkShow,400);return}BKOPEN=false;
+ if(document.querySelector('.modal:not([hidden])'))return;const R=bkRows();if(!R.length){const B=bkGet();if(B&&B.q.length){B.q=[];bkPut()}return}
+ const many=new Set(R.map(r=>r.t.id)).size>1;
+ $('#bkBody').innerHTML=`<div class="box bkl">${R.map(({x,t,i})=>{const d=t.days[i],who=`<b>${esc(bkWho(x.w))}</b>`,n=x.n?`<b>${esc(x.n)}</b>`:'',o=x.o?esc(x.o):'';
+  const tx=x.k==='b'?`${who} hat ${n||'die Nacht'} gebucht`:x.k==='u'?`${who} hat umgebucht: jetzt ${n||'eine andere Unterkunft'}${o?' statt '+o:''}`:`${who} hat ${o?`<b>${o}</b>`:'die Buchung'} storniert`;
+  const iso=dayDate(t,i),sub=[iso?WDS[new Date(iso+'T12:00:00').getDay()]+' '+dShort(iso):dayLabel(t,i),d.to||d.from||'',x.k==='x'?BKX[x.s]||'':'',many?t.name||'':''].filter(Boolean).join(' · ');
+  return `<button type="button" class="row" data-act="bk-go" data-t="${esc(t.id)}" data-i="${i}">${figHTML(figOfId(x.w))}<span class="tx"><span>${tx}</span><small>${esc(sub)}</small></span>${IK.chev}</button>`}).join('')}</div><p class="muted bkh">Antippen öffnet die Nacht.</p>`;
+ openM('mBk')}
+function bkClose(){closeM('mBk');const B=bkGet();if(B){B.q=[];bkPut()}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')BKOPEN=true});
 try{PROF=JSON.parse(localStorage.getItem(LS+'-prof')||'{}')||{}}catch(e){}
 const savePROF=()=>{try{localStorage.setItem(LS+'-prof',JSON.stringify(PROF))}catch(e){}};
 const figOfId=id=>fixFig(PROF[id]&&PROF[id].f,id);
@@ -2383,6 +2437,7 @@ function act(a,el){const t=cur();if(W&&DIRTY_W.test(a)){W.dirty=1;setTimeout(dra
  case 'ts-del':{const x=tsTrip();closeM('mTrip');delTrip(x);break}
  case 'ts-hist':{const x=tsTrip();closeM('mTrip');if(x)histOpen(x.id);break}
  case 'h-close':closeM('mHist');HI=null;break;
+ case 'bk-close':bkClose();break;case 'bk-go':{const id=el.dataset.t,i=+el.dataset.i;bkClose();const tt=S.trips.find(x=>x.id===id);if(!tt||!tt.days[i])break;if(id!==S.active){S.active=id;SEL=null;saveLocal()}pgOpen(null);render();dayOpen(i);break}
  case 'h-pick':if(HI){HI.pick=+el.dataset.i;histAsk()}break;
  case 'h-back':if(HI){HI.pick=null;histRender()}break;
  case 'h-go':histGo();break;
