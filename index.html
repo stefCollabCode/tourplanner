@@ -537,7 +537,7 @@ label.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.72 „Croissant“ · 26.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.73 „Kaffeetasse“ · 26.12.2026';
 /* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
 const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;
@@ -865,8 +865,8 @@ document.addEventListener('mouseup',()=>{if(!RDR)return;if(RDR.mv)NOCLICK=Date.n
 /* Ampel: Form + Farbe, Status als Text für Bildschirmleser; abgesagt wie offen */
 const DOT={gebucht:'ok',spontan:'ok',reserviert:'ok',angefragt:'req',Idee:'idea'};
 const dotHTML=st=>`<span class="dot ${DOT[st]||'open'}" title="${esc(st||'offen')}" aria-hidden="true"></span><span class="sr">${esc(st||'offen')}</span>`;
-/* Frühstück inklusive: Croissant-Emoji statt Text (8.72, Wunsch der Nutzerin), Text für Bildschirmleser und Maus-Hinweis */
-const bfIC=()=>'<span class="bfc" title="Frühstück inklusive"><span aria-hidden="true">🥐</span><span class="sr">Frühstück inklusive</span></span>';
+/* Frühstück inklusive: Kaffeetassen-Emoji statt Text (8.72 Croissant, 8.73 auf Wunsch der Nutzerin Tasse: „gut zu erkennen, nicht zu bunt“), Text für Bildschirmleser und Maus-Hinweis */
+const bfIC=()=>'<span class="bfc" title="Frühstück inklusive"><span aria-hidden="true">☕️</span><span class="sr">Frühstück inklusive</span></span>';
 /* Nacht: „Nacht · Fr → Sa“; gestrichelt, solange nicht gebucht (oder umbuchen) */
 function stayHTML(t,d,i){const a=d.acc,dd=dayDate(t,i),q=!!shiftOf(t,i)||!['gebucht','spontan'].includes(a.status),camp=a.kind==='camp';
  const wd=x=>wdOf(x).slice(0,2),sn=dd?`Nacht · ${wd(dd)} → ${wd(addDays(dd,1))}`:'Nacht';

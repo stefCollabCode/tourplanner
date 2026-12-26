@@ -1,4 +1,4 @@
-/* Radpack-Test: fruehstueck (8.72) – „Frühstück inklusive“ als 🥐 auf der Etappenkarte, in der Nächte-Liste und in der Kostenaufstellung,
+/* Radpack-Test: fruehstueck (8.72) – „Frühstück inklusive“ als ☕️ auf der Etappenkarte, in der Nächte-Liste und in der Kostenaufstellung,
    mit Text für VoiceOver und Maus-Hinweis; „ohne Frühstück“ bleibt Text, Camping zeigt kein Croissant.
    Aufruf: node tests/fruehstueck.test.js (Playwright + Chromium nötig) */
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
@@ -12,11 +12,11 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  await pg.addInitScript(t=>{if(!localStorage.getItem('x')){localStorage.setItem('x',1);localStorage.setItem('bikepacking-planer-v2',JSON.stringify({v:2,active:t.id,trips:[t],sync:{}}))}},t);
  await pg.goto('http://localhost:8841/');await pg.waitForFunction(()=>document.querySelector('#rail .day .stay'));
  const card=i=>pg.evaluate(i=>{const s=document.querySelector(`#rail .day[data-i="${i}"] .stay`);return s?{txt:s.textContent,bf:s.querySelectorAll('.bfc').length}:null},i);
- let c=await card(0);ok(c&&c.bf===1&&c.txt.includes('🥐'),'Karte mit Frühstück: Croissant');
+ let c=await card(0);ok(c&&c.bf===1&&c.txt.includes('☕️'),'Karte mit Frühstück: Croissant');
  ok(c&&!c.txt.includes('Frühstück inkl.'),'Karte: kein Text „Frühstück inkl.“ mehr');
  c=await card(1);ok(c&&c.bf===0&&c.txt.includes('ohne Frühstück'),'ohne Frühstück: Text bleibt, kein Croissant');
  c=await card(2);ok(c&&c.bf===0&&c.txt.includes('Camping'),'Camping: kein Croissant');
- ok(await pg.evaluate(()=>[...document.querySelectorAll('.bfc')].every(e=>e.title==='Frühstück inklusive'&&e.querySelector('[aria-hidden="true"]').textContent==='🥐'&&e.querySelector('.sr').textContent==='Frühstück inklusive')),'VoiceOver liest „Frühstück inklusive“, Emoji ausgeblendet, Maus-Hinweis');
+ ok(await pg.evaluate(()=>[...document.querySelectorAll('.bfc')].every(e=>e.title==='Frühstück inklusive'&&e.querySelector('[aria-hidden="true"]').textContent==='☕️'&&e.querySelector('.sr').textContent==='Frühstück inklusive')),'VoiceOver liest „Frühstück inklusive“, Emoji ausgeblendet, Maus-Hinweis');
  await pg.click('[data-go="naechte"]');await pg.waitForSelector('.nrow');
  const rows=await pg.evaluate(()=>[...document.querySelectorAll('.nrow')].map(r=>r.querySelectorAll('.bfc').length));
  ok(rows[0]===1&&rows[1]===0&&rows[2]===0&&rows.slice(3).every(x=>x===0),'Nächte-Liste: Croissant nur bei Frühstück, nicht bei Camping: '+rows);
