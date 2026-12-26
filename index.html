@@ -537,7 +537,7 @@ label.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.74 „Ohne Frühstück still“ · 26.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.75 „Figuren gleich da“ · 26.12.2026';
 /* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
 const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;
@@ -1804,7 +1804,7 @@ const nameOf=id=>{const p=PROF[id];return (p&&p.n)||(p&&p.e?p.e.split('@')[0]:''
 const nameOfMail=m=>{const k=idOfMail(m);return k?nameOf(k):String(m||'').split('@')[0]};
 /* Wer hat die Reise erstellt? Geteilte Reise: Besitzer:in laut Cloud; sonst die angemeldete Person */
 const ownerOf=t=>{const m=t&&S.sync[t.id];return m&&m.remote&&m.owner?m.owner:USER?USER.id:null};
-async function profPull(){if(!USER||!sb)return;try{const before=JSON.stringify(PROF);
+async function profPull(){if(!USER||!sb)return;try{const before=JSON.stringify(PROF),memK=()=>JSON.stringify(Object.keys(MEMS).sort().map(k=>[k,[...MEMS[k]].sort()])),mb=memK();
  let [p,mm]=await Promise.all([sb.from('profiles').select('id,email,fig,nick'),sb.from('trip_members').select('trip_id,email,created_at,invited_by')]);
  if(p.error&&/nick/.test(p.error.message||''))p=await sb.from('profiles').select('id,email,fig');
  if(!mm.error){MEMS={};mm.data.forEach(r=>(MEMS[r.trip_id]=MEMS[r.trip_id]||[]).push(r.email))}
@@ -1813,7 +1813,8 @@ async function profPull(){if(!USER||!sb)return;try{const before=JSON.stringify(P
  /* Spitznamen und Figuren stehen auch auf den Karten (Zielkarte, Reisetage): bei Änderung alles neu zeichnen */
  const pc=await packPull().catch(e=>{console.error(e);return false});if(pc)pSumSync(cur());
  if(RADPULLED!==USER.id){RADPULLED=USER.id;radPull().catch(e=>console.error(e))}
- if(pc||JSON.stringify(PROF)!==before)render();pagesRender()}catch(e){console.error(e)}}
+ /* auch wenn nur die Mitfahrenden neu sind: die Liste liegt nicht auf dem Gerät, Figuren unter An-/Rückreise kommen sonst erst beim nächsten Neuzeichnen (bis 8.74) */
+ if(pc||JSON.stringify(PROF)!==before||memK()!==mb)render();pagesRender()}catch(e){console.error(e)}}
 /* Neue Einladungen: pro Gerät gemerkt. Beim ersten Mal gelten nur Einladungen der letzten 14 Tage als neu. */
 function newCheck(rows){const me=String(USER.email||'').toLowerCase();let o=seenGet();const first=!o||o.u!==USER.id;if(first)o={u:USER.id,s:{},t:{}};
  const lim=Date.now()-14*864e5,tell=[];NEU={};
