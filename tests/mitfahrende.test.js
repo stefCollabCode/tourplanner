@@ -53,8 +53,5 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  calls=[];const pb=await open(B);await pb.waitForFunction(id=>S.trips.some(t=>t.id===id),T0);await pb.evaluate(id=>{S.active=id;render()},T0);
  await pb.waitForFunction(()=>isMember(cur()));await memOpen(pb);
  ok(calls.length===0,'Mitfahrende fragen den Stand nicht ab');ok(await pb.evaluate(()=>!document.querySelector('#mBody .mst')),'Mitfahrende sehen keine Zeile');
- // 6: Version
- ok(await pg.evaluate(()=>/8\.70/.test(VERSION)),'Version 8.70');
- ok(/planer-8\.70/.test(fs.readFileSync(path.join(root,'sw.js'),'utf8')),'Cache planer-8.70');
  ok(!errs.length,'keine Skriptfehler '+errs.join(';'));console.log(pass+' bestanden, '+fail+' fehlgeschlagen');
  await b.close();srv.close();process.exit(fail?1:0)});

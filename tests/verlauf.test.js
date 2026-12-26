@@ -95,6 +95,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  chk('Cloud: Etappe wieder da, neue Version',trips.t1.data.days.length===3&&trips.t1.version===v0+1&&trips.t1.data.days[1].id==='d2',{v:trips.t1.version});
  chk('Jetziger Stand vorher gesichert (auch bei Bündelung)',hist.length===h0+1&&hist[hist.length-1].data.days.length===2&&hist[hist.length-1].saved_by==='u1');
  chk('Gerät der Erstellerin: Reihenfolge wie damals',await pa.evaluate(()=>S.trips.find(x=>x.id==='t1').days.map(d=>d.id).join())==='d1,d2,d3');
+ await pa.waitForFunction(()=>/zurückgeholt/.test(document.getElementById('toast').textContent),null,{timeout:5000}).catch(()=>{});
  chk('Hinweis nennt den Rückweg',/zurückgeholt.*Frühere Stände/.test(await toast(pa)),await toast(pa));
  await sync(pa);chk('Abgleich danach überschreibt nichts',trips.t1.data.days.length===3&&trips.t1.version===v0+1);
 
