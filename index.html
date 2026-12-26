@@ -89,7 +89,7 @@ main{max-width:1280px;margin:0 auto}
 .mini{display:block;width:100%;height:58px}
 .minil{display:flex;justify-content:space-between;font-size:calc(10.5px + var(--dt));color:var(--mut);margin-top:2px}
 .stay{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--paper);position:relative;min-height:66px}.stay.q{background:var(--warn-soft);border:1.5px dashed var(--acc-tx);padding:10.5px 12.5px}.stay .bed{flex:none;width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;color:var(--ink);font-size:calc(22px + var(--dt))}.stay.q .bed{background:var(--card);color:var(--acc-tx)}.stay .si{min-width:0;flex:1}.stay .sn{font-size:calc(12.5px + var(--dt));color:var(--mut)}.stay .nml{display:inline-block;padding:4px 0;margin:-4px 0;color:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}.stay .nml span{font-size:.85em;color:var(--mut)}
-.stay .nm{font-weight:700;font-size:calc(15px + var(--dt));line-height:1.2}.stay .sub{font-size:calc(12.5px + var(--dt));color:var(--mut);margin-top:2px}
+.stay .nm{font-weight:700;font-size:calc(15px + var(--dt));line-height:1.2}.stay .sub{font-size:calc(12.5px + var(--dt));color:var(--mut);margin-top:2px}.bfc{white-space:nowrap}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;box-sizing:border-box}.dot.ok{background:var(--dot-ok)}.dot.req{border:2px solid var(--dot-req);background:linear-gradient(90deg,var(--dot-req) 50%,transparent 50%)}.dot.open{border:2px solid var(--dot-open)}.dot.idea{border:2px dashed var(--dot-idea)}
 .note{margin-top:10px;font-size:calc(13px + var(--dt));background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:8px 10px}.note.shift{font-weight:700;border:1.5px solid var(--warn)}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
@@ -537,7 +537,7 @@ label.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.71 „Neu gebucht“ · 26.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.72 „Croissant“ · 26.12.2026';
 /* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
 const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;
@@ -865,10 +865,12 @@ document.addEventListener('mouseup',()=>{if(!RDR)return;if(RDR.mv)NOCLICK=Date.n
 /* Ampel: Form + Farbe, Status als Text für Bildschirmleser; abgesagt wie offen */
 const DOT={gebucht:'ok',spontan:'ok',reserviert:'ok',angefragt:'req',Idee:'idea'};
 const dotHTML=st=>`<span class="dot ${DOT[st]||'open'}" title="${esc(st||'offen')}" aria-hidden="true"></span><span class="sr">${esc(st||'offen')}</span>`;
+/* Frühstück inklusive: Croissant-Emoji statt Text (8.72, Wunsch der Nutzerin), Text für Bildschirmleser und Maus-Hinweis */
+const bfIC=()=>'<span class="bfc" title="Frühstück inklusive"><span aria-hidden="true">🥐</span><span class="sr">Frühstück inklusive</span></span>';
 /* Nacht: „Nacht · Fr → Sa“; gestrichelt, solange nicht gebucht (oder umbuchen) */
 function stayHTML(t,d,i){const a=d.acc,dd=dayDate(t,i),q=!!shiftOf(t,i)||!['gebucht','spontan'].includes(a.status),camp=a.kind==='camp';
  const wd=x=>wdOf(x).slice(0,2),sn=dd?`Nacht · ${wd(dd)} → ${wd(addDays(dd,1))}`:'Nacht';
- const sub=[[a.pp!=null?eur(num(a.pp))+' p. P.':'',camp?'Camping':a.bf==='ja'?'Frühstück inkl.':a.bf==='nein'?'ohne Frühstück':''],[a.by?esc(a.by):'',d.cands.length?d.cands.length+' Option(en)':'']].map(z=>z.filter(Boolean).join(' · ')).filter(Boolean).map(x=>`<div class="sub">${x}</div>`).join('');
+ const sub=[[a.pp!=null?eur(num(a.pp))+' p. P.':'',camp?'Camping':a.bf==='ja'?bfIC():a.bf==='nein'?'ohne Frühstück':''],[a.by?esc(a.by):'',d.cands.length?d.cands.length+' Option(en)':'']].map(z=>z.filter(Boolean).join(' · ')).filter(Boolean).map(x=>`<div class="sub">${x}</div>`).join('');
  return `<div class="stay${q?' q':''}"><div class="bed">${camp?IC.tent:IC.bed}</div><div class="si"><div class="sn">${sn}</div><div class="nm">${a.name&&safeUrl(a.link)?`<a class="nml" href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener">${esc(a.name)}<span aria-hidden="true"> ↗</span></a>`:a.name?esc(a.name):a.status==='spontan'?'Platz vor Ort':'Unterkunft noch offen'}</div>${sub}</div></div>`}
 /* Tageslicht am Etappenziel: NOAA „General Solar Position Calculations“ (gml.noaa.gov/grad/solcalc/solareqns.PDF), Zenit 90,833°; Uhrzeit des Geräts */
 const GO='09:00',toMin=s=>{const m=String(s||'').match(/^(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null},goOf=(t,d)=>(d&&d.go)||t.go||GO,hmS=m=>(m<0?'−':'')+hm(Math.abs(Math.round(m)));
@@ -1258,7 +1260,7 @@ function nightsHTML(t,N,T){const c={gebucht:0,angefragt:0,offen:0};N.forEach(({d
   const dt=iso?new Date(iso+'T12:00:00'):null,place=d.to||d.from||'';
   if(tr)h+=trvRow(t,d,i,dt);if(!hasNight(t,i))return;
   h+=`<div class="nrow" data-act="day" data-i="${i}" role="button" tabindex="0" aria-label="${bkNew(t,d)?'Neu: ':''}${esc((a.name||'Unterkunft')+' '+place)} bearbeiten"><div class="dd">${dt?`<small>${WDS[dt.getDay()]}</small><b>${dt.getDate()}</b>`:`<small>Nacht</small><b>${i+1}</b>`}</div>
-   <div class="tx"><b>${a.name?esc(a.name):a.status==='spontan'?'Vor Ort suchen':'Unterkunft suchen'}</b><small>${bkNew(t,d)?'<span class="newp">Neu</span>':''}${esc([d.type==='rest'?'Ruhetag':'',place,a.pp!=null?nf(num(a.pp),0)+' € p. P.':''].filter(Boolean).join(' · '))}</small></div><span class="tl ${cls[a.status]||'open'}" role="img" aria-label="${esc(a.status)}" title="${esc(a.status)}"></span>${IK.chev}</div>`});
+   <div class="tx"><b>${a.name?esc(a.name):a.status==='spontan'?'Vor Ort suchen':'Unterkunft suchen'}</b><small>${bkNew(t,d)?'<span class="newp">Neu</span>':''}${esc([d.type==='rest'?'Ruhetag':'',place,a.pp!=null?nf(num(a.pp),0)+' € p. P.':''].filter(Boolean).join(' · '))}${a.bf==='ja'&&a.kind!=='camp'?' · '+bfIC():''}</small></div><span class="tl ${cls[a.status]||'open'}" role="img" aria-label="${esc(a.status)}" title="${esc(a.status)}"></span>${IK.chev}</div>`});
  if(h)h+='</div>';
  return `<div class="grp nstat"><div><b style="color:var(--dot-ok)">${c.gebucht}</b><small>gebucht</small></div><div><b style="color:var(--dot-req)">${c.angefragt}</b><small>angefragt</small></div><div><b style="color:var(--dot-open)">${c.offen}</b><small>offen</small></div><div><b>${nf(T.total,0)} €</b><small>${nf(T.pp,0)} € p. P.</small></div></div>${h}${T.missingPrice?`<p class="gnote">${T.missingPrice} ${T.missingPrice===1?'Nacht':'Nächte'} noch ohne Preis.</p>`:''}`}
 /* Reisetage in der Nächte-Liste: Datum wie die Nächte, eigenes Verkehrsmittel und Ticket, darunter alle Mitfahrenden */
@@ -1290,7 +1292,7 @@ function tixHTML(t,d){const me=meKey(),X=d.tix||{},x=X[me],sf=x&&(x.m==='auto'||
  ${x?`<label class="f"><input id="dTixN" value="${esc(x.n||'')}" placeholder="Deine Notiz, z. B. ICE 512, Wagen 7" aria-label="Deine Notiz"></label>`:''}
  ${O.length?`<p class="lbl">Die anderen</p><div class="grp">${O.map(e=>{const y=X[e],ys=y&&(y.m==='auto'||y.m==='rad');return `<div class="orow">${figHTML(figOfMail(e))}<div class="nm">${esc(whoName(e))}<small>${esc(y?TXL[y.m]+(tixTime(y)?' · '+tixTime(y):'')+(y.m==='auto'?' · fährt selbst':y.m==='rad'?' · mit dem Rad':'')+(y.n?' · '+y.n:''):'noch nichts eingetragen')}</small></div>${y&&!ys?`<span class="tl ${y.s==='gebucht'?'ok':'open'}" role="img" aria-label="Ticket ${y.s==='gebucht'?'gebucht':'offen'}" title="Ticket ${y.s==='gebucht'?'gebucht':'offen'}"></span>`:''}</div>`}).join('')}</div><p class="gnote">Jede Person trägt ihre eigene ${esc(dayName(t,D.i))} ein. Die anderen siehst du hier nur.</p>`:''}</div>`}
 function costTable(t,T){const rows=t.days.map((d,i)=>({d,i})).filter(x=>hasNight(t,x.i));
- return `<table><thead><tr><th>Nacht</th><th>Ort</th><th>Unterkunft</th>${t.tent?'<th>Art</th>':''}<th><span class="sr">Status</span></th><th class="r">p. P.</th><th class="r">gesamt</th></tr></thead><tbody>${rows.map(({d,i})=>{const a=d.acc;return `<tr data-act="day" data-i="${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(dayLabel(t,i)+' '+(d.to||d.from||''))} bearbeiten"><td>${dayLabel(t,i)}</td><td>${esc(d.to||d.from)}</td><td>${esc(a.name)||'<span class="muted">'+(a.status==='spontan'?'vor Ort':'offen')+'</span>'}</td>${t.tent?`<td>${a.kind==='camp'?'Camping':'Haus'}</td>`:''}<td>${dotHTML(a.status==='entfällt'?'offen':a.status)}</td><td class="r">${a.pp!=null?eur(num(a.pp)):'–'}</td><td class="r">${a.pp!=null?eur(num(a.pp)*(num(t.persons)||0)):'–'}</td></tr>`}).join('')}</tbody>
+ return `<table><thead><tr><th>Nacht</th><th>Ort</th><th>Unterkunft</th>${t.tent?'<th>Art</th>':''}<th><span class="sr">Status</span></th><th class="r">p. P.</th><th class="r">gesamt</th></tr></thead><tbody>${rows.map(({d,i})=>{const a=d.acc;return `<tr data-act="day" data-i="${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(dayLabel(t,i)+' '+(d.to||d.from||''))} bearbeiten"><td>${dayLabel(t,i)}</td><td>${esc(d.to||d.from)}</td><td>${esc(a.name)||'<span class="muted">'+(a.status==='spontan'?'vor Ort':'offen')+'</span>'}${a.bf==='ja'&&a.kind!=='camp'?' '+bfIC():''}</td>${t.tent?`<td>${a.kind==='camp'?'Camping':'Haus'}</td>`:''}<td>${dotHTML(a.status==='entfällt'?'offen':a.status)}</td><td class="r">${a.pp!=null?eur(num(a.pp)):'–'}</td><td class="r">${a.pp!=null?eur(num(a.pp)*(num(t.persons)||0)):'–'}</td></tr>`}).join('')}</tbody>
  <tfoot><tr><td colspan="${t.tent?5:4}">Summe</td><td class="r">${eur(T.pp)}</td><td class="r">${eur(T.total)}</td></tr></tfoot></table><p class="muted">Nicht enthalten: An- und Rückreise, Verpflegung.</p>`}
 
 /* ---------- Ebenen (ohne <dialog>) ---------- */

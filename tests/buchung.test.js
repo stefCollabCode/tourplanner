@@ -98,6 +98,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];fs.readFile(path.j
  A2.on('dialog',d=>d.accept());await A2.evaluate(()=>cloudLogout());await A2.waitForFunction(()=>!USER);
  chk('Abmelden löscht den gemerkten Stand',await A2.evaluate(()=>!localStorage.getItem(LS+'-bk')&&BK===null));
  // 13: Version
- chk('Version 8.71',await B.evaluate(()=>/8\.71/.test(VERSION)));chk('Cache planer-8.71',/planer-8\.71/.test(fs.readFileSync(path.join(root,'sw.js'),'utf8')));
+ {const v=await B.evaluate(()=>(VERSION.match(/Version (\d+)\.(\d+)/)||[]).slice(1).join('.')),c=(fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/planer-(\d+\.\d+)/)||[])[1],n=x=>{const[a,b]=String(x).split('.');return +a*1000+ +b};
+ chk('Version ab 8.71 ('+v+')',n(v)>=n('8.71'));chk('Cache passt zur Version (planer-'+c+')',c===v)}
  }catch(e){fail++;console.log('❌ Abbruch',e.message)}
  chk('keine Skriptfehler',!errs.length,errs);console.log(pass+' bestanden, '+fail+' fehlgeschlagen');await b.close();srv.close();process.exit(fail?1:0)});
