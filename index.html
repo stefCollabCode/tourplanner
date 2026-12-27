@@ -537,7 +537,7 @@ label.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.76 „Ohne Bucher-Namen“ · 26.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.77 „Gleiche Höhe“ · 26.12.2026';
 /* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
 const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;
@@ -903,15 +903,21 @@ function sunTimes(iso,lat,lng,tz){if(!iso||lat==null||lng==null)return null;cons
  p=lat*Math.PI/180,c=Math.cos(90.833*Math.PI/180)/(Math.cos(p)*Math.cos(dc))-Math.tan(p)*Math.tan(dc);if(!(c>-1&&c<1))return null;
  const ha=Math.acos(c)*180/Math.PI,off=tzOff(tz,u+720*6e4),loc=m=>Math.round(m+off);
  return {rise:loc(720-4*(lng+ha)-eq),set:loc(720-4*(lng-ha)-eq)}}
+/* Hinweis zur Ortszeit unter dem Tageslichtbalken (8.77): nur wenn die Uhrzeit am Ziel an diesem Tag wirklich von der Gerätezeit abweicht
+   (Wien/Rom/Paris vom deutschen Gerät aus: nichts); hat irgendeine Etappe der Reise den Hinweis, bekommen die übrigen eine leere Zeile, damit alle Karten gleich hoch bleiben */
+function tzHint(t,d,i){const iso=dayDate(t,i),la=num(d.eLat??d.sLat),lo=num(d.eLng??d.sLng),tz=tzRes(d.country,la,lo,iso);
+ if(typeof tz==='number')return 'ungefähre Ortszeit (UTC'+(tz<0?'−':'+')+Math.abs(tz/60)+', ohne Sommerzeit)';
+ if(!tz)return '';
+ const ms=iso?Date.parse(iso+'T12:00:00Z'):Date.now();return tzOff(tz,ms)===-new Date(ms).getTimezoneOffset()?'':'Ortszeit '+tz.split('/').pop().replace(/_/g,' ')}
 function sunHTML(t,d,i){const la=num(d.eLat??d.sLat),lo_=num(d.eLng??d.sLng),tz=tzRes(d.country,la,lo_,dayDate(t,i)),s=sunTimes(dayDate(t,i),la,lo_,tz),min=num(d.min);if(!s||!(min>0))return '';
  const s0=toMin(goOf(t,d))??540,s1=s0+min,buf=s.set-s1,lo=Math.min(240,s.rise-30,s0),hi=Math.max(1320,s.set+30,s1),P=m=>(m-lo)/(hi-lo)*100,f=x=>x.toFixed(2);
  const cols=buf>=0?`${s0-lo}fr minmax(max-content,${min}fr) minmax(max-content,${buf}fr) ${hi-s.set}fr`:`${s0-lo}fr minmax(max-content,${min}fr) max-content ${hi-s1}fr`;
  const tr='☀\uFE0E '+hm(s.rise),ts='☾\uFE0E '+hm(s.set),tg='Start '+hm(s0),te=hm(s1),W=x=>x.length*2+1;
  const cs=Math.max(P(s0),W(tr)+W(tg)/2),up=100-W(ts)-W(te)/2,ce=Math.min(Math.max(P(s1),cs+W(tg)/2+W(te)/2),up),showE=ce>=cs+W(tg)/2+W(te)/2-.01;
- const devTz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return ''}})(),tzt=typeof tz==='number'?'ungefähre Ortszeit (UTC'+(tz<0?'−':'+')+Math.abs(tz/60)+', ohne Sommerzeit)':tz?(tz===devTz?'':'Ortszeit '+tz.split('/').pop().replace(/_/g,' ')):(d.country?'Zeitzone dieses Landes unbekannt – Zeiten in Gerätezeit':'');
- return `<div class="sunl"${tzt?` title="${esc(tzt)}"`:''}><div class="sunv" style="grid-template-columns:${cols}"><span></span><b>${hm(min)} h</b><span class="buf${buf<0?' neg':''}">Puffer ${hmS(buf)} h</span><span></span></div>
+ const tzt=tzHint(t,d,i),ttl=tzt||(tz==null&&d.country?'Zeitzone dieses Landes unbekannt – Zeiten in Gerätezeit':''),tzr=!tzt&&rideList(t).some(r=>r.d!==d&&num(r.d.min)>0&&tzHint(t,r.d,r.i));
+ return `<div class="sunl"${ttl?` title="${esc(ttl)}"`:''}><div class="sunv" style="grid-template-columns:${cols}"><span></span><b>${hm(min)} h</b><span class="buf${buf<0?' neg':''}">Puffer ${hmS(buf)} h</span><span></span></div>
  <div class="sunt" aria-hidden="true"><i style="left:${f(P(s.rise))}%;width:${f(P(s.set)-P(s.rise))}%"></i><b style="left:${f(P(s0))}%;width:${f(P(s1)-P(s0))}%"></b></div>
- <div class="sunk"><span class="l">${tr}</span><span class="g" style="left:${f(cs)}%">${tg}</span>${showE?`<span class="e" style="left:${f(ce)}%">${te}</span>`:''}<span class="r">${ts}</span></div>${tzt&&tz?`<div class="sunz">${esc(tzt)}</div>`:''}</div>`}
+ <div class="sunk"><span class="l">${tr}</span><span class="g" style="left:${f(cs)}%">${tg}</span>${showE?`<span class="e" style="left:${f(ce)}%">${te}</span>`:''}<span class="r">${ts}</span></div>${tzt?`<div class="sunz">${esc(tzt)}</div>`:tzr?'<div class="sunz" aria-hidden="true">&nbsp;</div>':''}</div>`}
 function miniSVG(d){const p=profOf(d),a=p.alt,mn=Math.min(...a),mx=Math.max(...a),W=300,H=58,c=cColor(d.country);
  const pts=a.map((v,j)=>[(j/(a.length-1)*W).toFixed(1),(H-3-(v-mn)/((mx-mn)||1)*(H-10)).toFixed(1)]).map(q=>q.join(',')).join(' ');
  return `<svg class="mini" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}" fill="${c}" opacity=".18"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" vector-effect="non-scaling-stroke" ${p.real?'':'stroke-dasharray="5 4"'}/></svg>
