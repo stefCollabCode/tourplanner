@@ -537,7 +537,7 @@ label.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="supabase.js"></script>
 <script>
 'use strict';
-const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.77 „Gleiche Höhe“ · 26.12.2026';
+const LS='bikepacking-planer-v2',VERSION='Radpack · Version 8.78 „Gleiche Schrift“ · 01.01.2027';
 /* Entwürfe offener Blätter (8.51/8.56, siehe draftPut) */
 const DRAFTK={day:LS+'-draft',wiz:LS+'-draftw',gd:LS+'-draftg'},DRAFTMAX=7*864e5,DRAFTM={day:'mDay',wiz:'mWiz',gd:'mDone'};
 const EXAMPLE=/*EXAMPLE*/null;
@@ -1235,13 +1235,28 @@ function render(){renderSel();if(USER)try{bkBase()}catch(e){}const t=cur(),A=$('
  MAPSEL=SEL;if(R.length){$('#ridge').innerHTML=ridgeSVG(t,SEL);ridgeShow(SEL,false);$('#rwrap').addEventListener('scroll',ridgeEdge,{passive:true})}
  mapFit();layoutBadges();drawRelief();pagesRender();
 radFit();ridgeSync();if(!$('#rail')){markOn();return}
- const rail=$('#rail');const pick=()=>{if(Date.now()<LOCK)return;const best=railPick(rail);
+ destFit();const rail=$('#rail');const pick=()=>{if(Date.now()<LOCK)return;const best=railPick(rail);
   if(!best)return;rail.querySelectorAll('.day').forEach(c=>c.classList.toggle('on',c===best));const k=+best.dataset.k,nk=k>=0?k:null,z=k===-2,pk=k===-3;if(nk!==SEL||z!==ZON||pk!==PON){ZON=z;PON=pk;setSel(nk)}};
  rail.addEventListener('scroll',()=>{railNav();if(!radBlend.f)radBlend.f=requestAnimationFrame(()=>{radBlend.f=0;radBlend();headBlend()});clearTimeout(pick.h);pick.h=setTimeout(pick,90)},{passive:true});
  /* 8.62: Am Mac öffnet eine Reise (einmal je Reise) mit der Packliste links an der Kante, damit das Foto gleich da ist (Wunsch der Nutzerin); am iPhone wie bisher die Startkarte in der Mitte */
  if(railWide()&&rail.querySelector('.day.pack')&&PONINIT!==t.id){PONINIT=t.id;if(SEL==null&&!ZON&&!PON){PON=true;setSel(null)}}
  const sc=SEL!=null?rail.querySelector(`.day[data-k="${SEL}"]`):ZON?rail.querySelector('.day.ziel'):PON?rail.querySelector('.day.pack'):rail.querySelector('.day.start');if(sc)rail.scrollLeft=railX(rail,sc);markOn();
  railNav();radBlend();headBlend.k=null;headBlend()}
+/* 8.78: Ortsnamen aller Etappenkarten einer Reise in einer gemeinsamen Größe (Wunsch der Nutzerin: überall gleich).
+   Passen alle in eine Zeile bei ≥ 77 % der Grundgröße (39 px → 30 px), gilt die größte solche Größe (nie größer als heute).
+   Sonst bekommen alle Karten Platz für zwei Zeilen, in der größten Größe, bei der jeder Name in zwei Zeilen passt (bei großer iPhone-Textgröße notfalls bis 60 %).
+   Gemessen wird am echten Text (Schrift, Textgröße des iPhones, Kartenbreite); Ergebnis je Namen/Breite gemerkt. Start-/Zielkarte bleiben. */
+function destFit(){const L=[...document.querySelectorAll('#rail .day.ride .dest')];if(!L.length)return;
+ L.forEach(e=>{e.style.fontSize='';e.style.minHeight=''});const cs=getComputedStyle(L[0]),base=parseFloat(cs.fontSize),w=L[0].clientWidth;if(!base||!w)return;
+ const key=[base,w,...L.map(e=>e.textContent)].join('|');let r=destFit.c&&destFit.c.k===key?destFit.c.r:null;
+ if(!r){const MIN=Math.round(base*.77*2)/2,s=document.createElement('span');s.style.cssText=`font:${cs.font};letter-spacing:${cs.letterSpacing};white-space:nowrap;position:absolute;left:-9999px;top:0;visibility:hidden`;document.body.append(s);
+  let fit=base;for(const e of L){s.textContent=e.textContent;const x=s.getBoundingClientRect().width;if(x>e.clientWidth-1)fit=Math.min(fit,base*(e.clientWidth-1)/x)}s.remove();fit=Math.floor(fit*2)/2;
+  if(fit>=MIN)r={fs:Math.min(base,fit),two:false};
+  else{const ok=f=>L.every(e=>{e.style.fontSize=f+'px';return e.getBoundingClientRect().height<=2*(parseFloat(getComputedStyle(e).lineHeight)||f)+1});let f=base;while(f>base*.6&&!ok(f))f-=.5;r={fs:f,two:true}}
+  destFit.c={k:key,r}}
+ L.forEach(e=>{e.style.fontSize=r.fs!==base?r.fs+'px':'';if(r.two)e.style.minHeight=2*(parseFloat(getComputedStyle(e).lineHeight)||r.fs)+'px'});
+ /* Zeile „aus …“ darunter genauso: bricht eine um, bekommen alle Platz für gleich viele Zeilen */
+ const F=L.map(e=>e.nextElementSibling).filter(e=>e&&e.classList.contains('from'));F.forEach(e=>e.style.minHeight='');const fh=Math.max(...F.map(e=>e.getBoundingClientRect().height));if(F.some(e=>e.getBoundingClientRect().height<fh-1))F.forEach(e=>e.style.minHeight=fh+'px')}
 /* Knöpfe « » am Rand der Kartenleiste: nur sichtbar, wenn es in diese Richtung noch Karten gibt */
 function railNav(){const r=$('#rail');if(!r)return;{const L=r.querySelector('.day:last-of-type'),pl=parseFloat(getComputedStyle(r).paddingLeft)||0;r.classList.toggle('fit',!!L&&railWide()&&L.offsetLeft+L.offsetWidth<=r.clientWidth-pl+1)}const w=r.parentElement,m=r.scrollWidth-r.clientWidth;w.querySelector('.rnav.l').hidden=r.scrollLeft<=railS(r)+2;w.querySelector('.rnav.r').hidden=m<=2||r.scrollLeft>=m-2}
 /* Scroll-Stelle, an der die Startkarte in der Mitte steht (davor liegt nur noch die Packliste) */
@@ -1965,7 +1980,7 @@ function radFit(){document.documentElement.style.setProperty('--vw',document.doc
 function radBlend(){const b=$('#tour');if(!b||!$('#radph'))return;const r=$('#rail'),p=r&&r.querySelector('.day.pack');let f=PON&&SEL==null?1:0;
  if(p&&r.querySelector('.day.start')){const s=railS(r),p0=Math.max(0,railX(r,p));if(s>p0+1)f=Math.min(1,Math.max(0,(s-r.scrollLeft)/(s-p0)));if(f>.98)f=1;if(f<.02)f=0}
  b.style.setProperty('--pf',f.toFixed(3));b.classList.toggle('pmix',f>0&&f<1||(f===1)!==b.classList.contains('pon'));if(innerWidth>=900)ridgeSync(true)}/* 8.66: Profil wird mit dem Finger schmaler/breiter, viewBox folgt der Breite (Höhe bleibt) */
-addEventListener('resize',()=>radFit());
+addEventListener('resize',()=>{destFit();radFit()});
 const radUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 /* 8.31: Foto laden (Ausrichtung wie aufgenommen), auf höchstens 2000 px als Arbeitskopie */
 async function radLoad(f){let src;try{src=await createImageBitmap(f,{imageOrientation:'from-image'})}
